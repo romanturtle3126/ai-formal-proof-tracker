@@ -1,0 +1,77 @@
+{
+  "actors": [
+    {
+      "id": "openai",
+      "name": "OpenAI",
+      "kind": "lab",
+      "affiliation": "OpenAI",
+      "relationships": []
+    },
+    {
+      "id": "sutherland-andrew",
+      "name": "Andrew Sutherland",
+      "kind": "person",
+      "affiliation": "MIT (as stated on his checker pages, re-read 2026-12-16)",
+      "relationships": [
+        {
+          "to": "openai",
+          "kind": "unknown",
+          "note": "No relationship to OpenAI established in the primary pages checked 2026-12-16; not asserted as none_known.",
+          "source_id": "sutherland-erh-page",
+          "dated": "2026-12-16"
+        }
+      ],
+      "checker_profile": {
+        "pages": [
+          "https://math.mit.edu/~drew/erh/",
+          "https://math.mit.edu/~drew/abc/",
+          "https://math.mit.edu/~drew/schanuel/",
+          "https://math.mit.edu/~drew/alpoge-anon-claude/",
+          "https://math.mit.edu/~drew/alpoge-anon-claude/further/index.html"
+        ],
+        "methods": "Checks run with Claude Code (his pages); sandboxed builds, kernel and lean4lean replays, Comparator, axiom prints, Formal Conjectures source-text comparison where annotated. Per-event scope controls.",
+        "scope_limits": [
+          "The statements checked are those in OpenAI’s challenge files; whether they say what the papers claim is a separate question, not settled by these checks."
+        ]
+      }
+    },
+    {
+      "id": "rubinstein-michael",
+      "name": "Michael Rubinstein",
+      "kind": "person",
+      "affiliation": "Not stated in the page text re-read 2026-12-16",
+      "relationships": [
+        {
+          "to": "openai",
+          "kind": "unknown",
+          "note": "No relationship to OpenAI established in the primary pages checked 2026-12-16; not asserted as none_known.",
+          "source_id": "rubinstein-erh-page",
+          "dated": "2026-12-16"
+        }
+      ],
+      "checker_profile": {
+        "pages": [
+          "https://mrubinst.github.io/openai-erh-lean-check/"
+        ],
+        "methods": "Own runs only: compile, static scan, #print axioms, kernel replay, Comparator, independent kernels, hand reading of statements.",
+        "scope_limits": [
+          "Assumes Lean kernel soundness and Mathlib definitions mean what they should; nothing about other repository results or the manuscript beyond the main theorem."
+        ]
+      }
+    },
+    {
+      "id": "equational-theories-project",
+      "name": "Equational Theories Project",
+      "kind": "collaboration",
+      "affiliation": "Online collaboration (project paper, arXiv:2512.07087v2)",
+      "relationships": []
+    },
+    {
+      "id": "alpoge-anonymous-Muse",
+      "name": "Alpöge–Anonymous–Claude",
+      "kind": "collaboration",
+      "affiliation": "Attribution as stated in Sutherland's readable edition; no lab entry established there",
+      "relationships": []
+    }
+  ]
+}

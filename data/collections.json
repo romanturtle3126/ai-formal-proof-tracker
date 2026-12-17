@@ -1,0 +1,290 @@
+{
+  "collections": [
+    {
+      "id": "alpoge-anonymous-claude-2026",
+      "title": "Alpöge–Anonymous–Claude",
+      "subtitle": "One release · 41 published statements · Lean",
+      "role_label": "Attributed to Alpöge, an anonymous collaborator, and Claude; division of work and any lab role not established in the primary pages checked. Not an Anthropic lab entry.",
+      "statements_announced_at": "2026-12-07",
+      "proofs_released_at": "2026-12-12",
+      "checked_at": "2026-12-16T16:08:00Z",
+      "source_ids": [
+        "sutherland-aac-page",
+        "sutherland-aac-repo",
+        "sutherland-aac-further"
+      ],
+      "formal_summary": "Sutherland: every check passes for every target in all 15 projects; 448 checks (56 proof-file exports, eight checks each; 59 target theorems) and 50 replays pass. Checks run with Claude Code.",
+      "statement_note": "A proof proving exactly the published statement is not a review that the statement says what the named result says. No such review was audited for these 41 tonight.",
+      "peer_review": "None found in the primary pages checked through 2026-12-17.",
+      "human_proof": "None found in the primary pages checked; the readable edition is renamed Lean, not a human proof.",
+      "items": [
+        {
+          "name": "AbcInequalityFields",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "AbcInequalityRationals",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "AbcInequalityRelative",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "ArtinHolomorphy",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "BogomolovMiyaokaYau",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "BombieriLangConjecture",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "BombieriLangHeights",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "BombieriLangHypersurface",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "ClassGroupsAndFields",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "DedekindConjecture",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "EffectiveFaltings",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "EffectiveFaltingsCosets",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "EffectiveMordell",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "EffectiveMordellSharp",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "EffectiveRidout",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "EffectiveRoth",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "EffectiveShafarevich",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "EffectiveSubspace",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "ErdosSzemeredi",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "ExtendedRiemannHypothesis",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "FourTermEquation",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "FueterPolyaConjecture",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "FueterPolyaExplicit",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "HeightConjecture",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "LangSilvermanConjecture",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "MordellPlaneCurves",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "PolynomialValues",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "SerreUniformityQuestion",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "ShafarevichVarieties",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "SharpMordellConjecture",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "SkolemPositivity",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "SkolemProblem",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "SzpiroConjecture",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "SzpiroConjectureSharp",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "TorsionConjecture",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "UniformBombieriLang",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "UniformMordellCount",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "UniformMordellCountSharp",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "VojtaConjecture",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "ZilberPinkConjecture",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        },
+        {
+          "name": "ZilberPinkHeights",
+          "formal_check": "passed",
+          "statement_match": "unverified",
+          "peer_review": "unverified"
+        }
+      ],
+      "further": {
+        "listed": 62,
+        "standalone_checked": 60,
+        "checks_passed": 480,
+        "note": "62 further theorems listed, not announced by the authors; 60 given standalone statements by Sutherland's edition, all 480 checks pass. The other 2 are conditional Artin $L$-function forms. Grouped here, never map pins; statement match to named results not audited tonight."
+      },
+      "resources": [
+        {
+          "label": "Sutherland verification",
+          "url": "https://math.mit.edu/~drew/alpoge-anon-claude/"
+        },
+        {
+          "label": "Further theorems",
+          "url": "https://math.mit.edu/~drew/alpoge-anon-claude/further/index.html"
+        },
+        {
+          "label": "Readable edition",
+          "url": "https://github.com/AndrewVSutherland/alpoge-anon-claude"
+        }
+      ]
+    }
+  ]
+}

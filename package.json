@@ -1,0 +1,23 @@
+{
+  "name": "ai-formal-proof-tracker",
+  "version": "1.1.1",
+  "private": true,
+  "description": "Map of major AI-produced mathematical proofs with formal artifacts: formal check, statement match, and peer review kept separate.",
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "build-data": "node scripts/build-data.mjs",
+    "build": "node scripts/materialize-assets.mjs && node scripts/validate.mjs && node scripts/build-data.mjs",
+    "serve": "python3 -m http.server 8000 --directory www",
+    "playtest": "node scripts/playtest-graph-c.mjs",
+    "cap:sync": "npx cap sync",
+    "materialize-assets": "node scripts/materialize-assets.mjs",
+    "encode-binary-assets": "node scripts/encode-binary-assets.mjs"
+  },
+  "dependencies": {
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/android": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}

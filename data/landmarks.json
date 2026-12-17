@@ -1,0 +1,46 @@
+{
+  "landmarks": [
+    {
+      "id": "goldbach",
+      "name": "Goldbach",
+      "fields": [
+        "number-theory"
+      ],
+      "position": {
+        "x": 82,
+        "y": 262
+      },
+      "statement_summary": "Every even integer greater than $2$ is a sum of two primes. Open in the December 2026 status record checked.",
+      "source_id": "open-status-2026",
+      "status_checked_at": "2026-12-17"
+    },
+    {
+      "id": "twin-primes",
+      "name": "Twin primes",
+      "fields": [
+        "number-theory"
+      ],
+      "position": {
+        "x": 398,
+        "y": 345
+      },
+      "statement_summary": "Infinitely many prime pairs differ by $2$. Open in the December 2026 status record checked.",
+      "source_id": "open-status-2026",
+      "status_checked_at": "2026-12-17"
+    },
+    {
+      "id": "collatz",
+      "name": "Collatz",
+      "fields": [
+        "number-theory"
+      ],
+      "position": {
+        "x": 278,
+        "y": 418
+      },
+      "statement_summary": "The $3n+1$ iteration reaches $1$ from every positive integer. Open in the December 2026 status record checked.",
+      "source_id": "open-status-2026",
+      "status_checked_at": "2026-12-17"
+    }
+  ]
+}

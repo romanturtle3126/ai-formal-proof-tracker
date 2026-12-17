@@ -1,0 +1,473 @@
+{
+  "claims": [
+    {
+      "id": "openai-extended-riemann-2026",
+      "title": "Extended Riemann hypothesis",
+      "claim_summary": "OpenAI claims: for every number field, every zero of the analytic continuation of its Dedekind zeta function in the critical strip has real part $\\tfrac12$; the Lean material also states classical RH, GRH for primitive Dirichlet characters, and Hecke and Artin $L$-function statements (family 384).",
+      "lab": "OpenAI",
+      "lab_id": "openai",
+      "authors": [],
+      "ai_role": {
+        "primary": "ai_discovered_proof",
+        "secondary": [],
+        "source_id": "openai-math-repository",
+        "note": "Repository-level primary text, re-read 2026-12-16: the repository 'contains mathematical manuscripts and supporting proof artifacts produced by an unnamed internal OpenAI model'; 'the vast majority of results were obtained with the same procedure using an unreleased internal OpenAI model' posed about 4,000 problems. Per-manuscript procedure for this claim is not individually stated, and the README names exceptions (a zero-free region for the Riemann zeta function and Hodge Conjecture for CM abelian varieties); classification rests on the repository-level statement and should be confirmed per manuscript."
+      },
+      "proof_assistant": "Lean",
+      "result_class": "research",
+      "release_id": "openai-2026-12-12-manuscripts",
+      "targets_landmark_id": null,
+      "fields": [
+        "number-theory"
+      ],
+      "secondary_fields": [
+        "analysis"
+      ],
+      "position": {
+        "x": 175,
+        "y": 160,
+        "placed_by": "hand",
+        "note": "Number theory, upper area; analytic number theory."
+      },
+      "artifact": {
+        "repository": "https://github.com/openai/math",
+        "public": true,
+        "access_note": null,
+        "family": "384",
+        "commit": "0a7d702ba75db81ba09de7600adeefcd637588c1"
+      },
+      "challenges": [
+        {
+          "id": "extended-riemann-hypothesis",
+          "name": "ExtendedRiemannHypothesis",
+          "named_result": "RH, GRH for primitive Dirichlet characters, and ERH for Dedekind zeta functions"
+        },
+        {
+          "id": "hecke-artin",
+          "name": "HeckeArtin",
+          "named_result": "Hecke and Artin $L$-functions"
+        }
+      ],
+      "resources": [
+        {
+          "kind": "repository",
+          "label": "openai/math",
+          "url": "https://github.com/openai/math"
+        },
+        {
+          "kind": "repository",
+          "label": "Scope document docs/384.md (pinned)",
+          "url": "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/docs/384.md"
+        },
+        {
+          "kind": "checker_page",
+          "label": "Andrew Sutherland — ERH verification status",
+          "url": "https://math.mit.edu/~drew/erh/"
+        },
+        {
+          "kind": "statement_review",
+          "label": "Michael Rubinstein — OpenAI ERH Lean Check",
+          "url": "https://mrubinst.github.io/openai-erh-lean-check/"
+        }
+      ],
+      "settlement_requirements": [
+        {
+          "id": "erh-statement",
+          "track": "statement_match",
+          "requirement": "No further statement-match evidence is named as missing in v0: Rubinstein hand-read the statements (2026-12-12) under his stated trust base; his limits stand: assumes Lean kernel soundness and Mathlib definitions mean what they should, and says nothing about the manuscript beyond the main theorem.",
+          "basis": "Recorded checker caveat and track definition (spec §4.8).",
+          "source_id": "rubinstein-erh-page",
+          "recorded_at": "2026-12-16",
+          "satisfied_by_event_id": null
+        },
+        {
+          "id": "erh-peer-review",
+          "track": "peer_review",
+          "requirement": "A journal or equivalent expert peer-review record. None found in the sources checked through 2026-12-16.",
+          "basis": "Track definition; absence in sources checked, not proof none exists.",
+          "source_id": "rubinstein-erh-page",
+          "recorded_at": "2026-12-16",
+          "satisfied_by_event_id": null
+        }
+      ],
+      "statement_view": {
+        "ordinary_statement": "For every number field $K$, all zeros of the Dedekind zeta function in the critical strip $0 < \\operatorname{Re} s < 1$ have real part $\\tfrac12$.",
+        "ordinary_kind": "paraphrase of the challenge file docstring",
+        "formal_text": "def ExtendedRiemannHypothesis (K : Type*) [Field K] [NumberField K] : Prop :=\n  ∀ Z : ℂ → ℂ, IsDedekindZeta K Z → ∀ s : ℂ, 0 < s.re → s.re < 1 → Z s = 0 → s.re = 1 / 2\n\ntheorem extended_riemann_hypothesis (K : Type*) [Field K] [NumberField K] : ExtendedRiemannHypothesis K",
+        "declaration": "OAI.NumberTheory.ERH.extended_riemann_hypothesis",
+        "file": "lean/ComparatorChallenges/ExtendedRiemannHypothesis.lean",
+        "repository": "https://github.com/openai/math",
+        "commit": "0a7d702ba75db81ba09de7600adeefcd637588c1",
+        "url": "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/ComparatorChallenges/ExtendedRiemannHypothesis.lean#L110-L111",
+        "proof_assistant": "Lean v4.34.1",
+        "captured_at": "2026-12-16T22:05:00-05:00",
+        "note": "Short excerpt only; IsDedekindZeta and other definitions are in the pinned file. Challenge file uses sorry in place of proofs."
+      },
+      "entered": {
+        "approved_by": "aaron",
+        "approved_at": "2026-12-16",
+        "inclusion_note": "Audited claim; Aaron directed local v0 with the audited claims (spec §3.1.1, §10.1)."
+      },
+      "node_glyph": "$\\zeta$"
+    },
+    {
+      "id": "openai-abc-2026",
+      "title": "$abc$ conjecture",
+      "claim_summary": "OpenAI claims: $abc$ over the integers in classical, effective and optimal forms, higher $abc$, and the four-term exception (family 383, as described on Sutherland's page).",
+      "lab": "OpenAI",
+      "lab_id": "openai",
+      "authors": [],
+      "ai_role": {
+        "primary": "ai_discovered_proof",
+        "secondary": [],
+        "source_id": "openai-math-repository",
+        "note": "Repository-level primary text, re-read 2026-12-16: the repository 'contains mathematical manuscripts and supporting proof artifacts produced by an unnamed internal OpenAI model'; 'the vast majority of results were obtained with the same procedure using an unreleased internal OpenAI model' posed about 4,000 problems. Per-manuscript procedure for this claim is not individually stated, and the README names exceptions (a zero-free region for the Riemann zeta function and Hodge Conjecture for CM abelian varieties); classification rests on the repository-level statement and should be confirmed per manuscript."
+      },
+      "proof_assistant": "Lean",
+      "result_class": "research",
+      "release_id": "openai-2026-12-12-manuscripts",
+      "targets_landmark_id": null,
+      "fields": [
+        "number-theory"
+      ],
+      "secondary_fields": [
+        "algebraic-geometry"
+      ],
+      "position": {
+        "x": 325,
+        "y": 260,
+        "placed_by": "hand",
+        "note": "Number theory, toward algebraic geometry border (Diophantine)."
+      },
+      "artifact": {
+        "repository": "https://github.com/openai/math",
+        "public": true,
+        "access_note": null,
+        "family": "383",
+        "commit": "d8a83e95f2784780115951f4e26343f0de305676"
+      },
+      "challenges": [
+        {
+          "id": "classical-abc",
+          "name": "ClassicalABC",
+          "named_result": "$abc$ conjecture, classical form"
+        },
+        {
+          "id": "effective-abc",
+          "name": "EffectiveABC",
+          "named_result": "Effective / explicit $abc$"
+        },
+        {
+          "id": "sharp-higher-abc",
+          "name": "SharpHigherABC",
+          "named_result": "Higher $abc$"
+        },
+        {
+          "id": "minimal-four-term-exception",
+          "name": "MinimalFourTermException",
+          "named_result": "Four-term exceptional locus"
+        }
+      ],
+      "resources": [
+        {
+          "kind": "repository",
+          "label": "openai/math",
+          "url": "https://github.com/openai/math"
+        },
+        {
+          "kind": "repository",
+          "label": "Scope document docs/383.md (pinned)",
+          "url": "https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/docs/383.md"
+        },
+        {
+          "kind": "checker_page",
+          "label": "Andrew Sutherland — $abc$ verification status",
+          "url": "https://math.mit.edu/~drew/abc/"
+        }
+      ],
+      "settlement_requirements": [
+        {
+          "id": "abc-statement",
+          "track": "statement_match",
+          "requirement": "Expert statement-fidelity review beyond the ClassicalABC Formal Conjectures source-text match: EffectiveABC, SharpHigherABC and MinimalFourTermException, and whether the challenge statements say what the papers claim.",
+          "basis": "Recorded checker caveat and track definition (spec §4.8).",
+          "source_id": "sutherland-abc-page",
+          "recorded_at": "2026-12-16",
+          "satisfied_by_event_id": null
+        },
+        {
+          "id": "abc-peer-review",
+          "track": "peer_review",
+          "requirement": "A journal or equivalent expert peer-review record. None found in the sources checked through 2026-12-16.",
+          "basis": "Track definition; absence in sources checked, not proof none exists.",
+          "source_id": "sutherland-abc-page",
+          "recorded_at": "2026-12-16",
+          "satisfied_by_event_id": null
+        }
+      ],
+      "statement_view": {
+        "ordinary_statement": "For every positive real $\\varepsilon$, only finitely many coprime positive triples $a+b=c$ satisfy $c > \\operatorname{rad}(abc)^{1+\\varepsilon}$.",
+        "ordinary_kind": "paraphrase of the challenge file docstring",
+        "formal_text": "theorem abc (ε : ℝ) (hε : 0 < ε) :\n    {(a, b, c) : ℕ × ℕ × ℕ | 0 < a ∧ 0 < b ∧ 0 < c ∧ ({a, b, c} : Set ℕ).Pairwise Nat.Coprime ∧\n    a + b = c ∧ (radical <| a * b * c : ℝ)^(1 + ε) < c}.Finite",
+        "declaration": "OAI.NumberTheory.ABC.abc",
+        "file": "lean/ComparatorChallenges/ClassicalABC.lean",
+        "repository": "https://github.com/openai/math",
+        "commit": "d8a83e95f2784780115951f4e26343f0de305676",
+        "url": "https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/ComparatorChallenges/ClassicalABC.lean#L46-L66",
+        "proof_assistant": "Lean v4.34.1",
+        "captured_at": "2026-12-16T22:05:00-05:00",
+        "note": "ClassicalABC only; radical/quality definitions and variants in the pinned file. Challenge file uses sorry in place of proofs."
+      },
+      "entered": {
+        "approved_by": "aaron",
+        "approved_at": "2026-12-16",
+        "inclusion_note": "Audited claim; Aaron directed local v0 with the audited claims (spec §3.1.1, §10.1)."
+      },
+      "node_glyph": "$a{+}b{=}c$"
+    },
+    {
+      "id": "openai-schanuel-2026",
+      "title": "Schanuel's conjecture",
+      "claim_summary": "OpenAI claims: complex Schanuel, algebraic independence of $e$ and $\\pi$, $e^{e}$, four exponentials, and complex logarithms (family 382, as described on Sutherland's page); nine listed challenges.",
+      "lab": "OpenAI",
+      "lab_id": "openai",
+      "authors": [],
+      "ai_role": {
+        "primary": "ai_discovered_proof",
+        "secondary": [],
+        "source_id": "openai-math-repository",
+        "note": "Repository-level primary text, re-read 2026-12-16: the repository 'contains mathematical manuscripts and supporting proof artifacts produced by an unnamed internal OpenAI model'; 'the vast majority of results were obtained with the same procedure using an unreleased internal OpenAI model' posed about 4,000 problems. Per-manuscript procedure for this claim is not individually stated, and the README names exceptions (a zero-free region for the Riemann zeta function and Hodge Conjecture for CM abelian varieties); classification rests on the repository-level statement and should be confirmed per manuscript."
+      },
+      "proof_assistant": "Lean",
+      "result_class": "research",
+      "release_id": "openai-2026-12-12-manuscripts",
+      "targets_landmark_id": null,
+      "fields": [
+        "number-theory"
+      ],
+      "secondary_fields": [],
+      "position": {
+        "x": 165,
+        "y": 340,
+        "placed_by": "hand",
+        "note": "Number theory; transcendence theory (tag, not a drawn territory in v0)."
+      },
+      "artifact": {
+        "repository": "https://github.com/openai/math",
+        "public": true,
+        "access_note": null,
+        "family": "382",
+        "commit": "0a7d702ba75db81ba09de7600adeefcd637588c1"
+      },
+      "challenges": [
+        {
+          "id": "schanuel",
+          "name": "Schanuel",
+          "named_result": "Schanuel's conjecture"
+        },
+        {
+          "id": "schanuel-discrepancies",
+          "name": "SchanuelDiscrepancies",
+          "named_result": "Exponential discrepancies"
+        },
+        {
+          "id": "algebraic-independence-e-pi",
+          "name": "AlgebraicIndependenceEPi",
+          "named_result": "Algebraic independence of $e$ and $\\pi$"
+        },
+        {
+          "id": "algebraic-independence-exp-pi",
+          "name": "AlgebraicIndependenceExpPi",
+          "named_result": "Algebraic independence involving $e^{\\beta}$ and $\\pi$"
+        },
+        {
+          "id": "transcendental-exp-exp",
+          "name": "TranscendentalExpExp",
+          "named_result": "Transcendence of $e^{e}$"
+        },
+        {
+          "id": "exponential-powers",
+          "name": "ExponentialPowers",
+          "named_result": "Exponential powers"
+        },
+        {
+          "id": "four-exponentials",
+          "name": "FourExponentials",
+          "named_result": "Four exponentials conjecture"
+        },
+        {
+          "id": "complex-four-exponentials",
+          "name": "ComplexFourExponentials",
+          "named_result": "Strong complex four exponentials"
+        },
+        {
+          "id": "complex-logarithms",
+          "name": "ComplexLogarithms",
+          "named_result": "Algebraic independence of complex logarithms"
+        }
+      ],
+      "resources": [
+        {
+          "kind": "repository",
+          "label": "openai/math",
+          "url": "https://github.com/openai/math"
+        },
+        {
+          "kind": "repository",
+          "label": "Scope document docs/382.md (pinned)",
+          "url": "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/docs/382.md"
+        },
+        {
+          "kind": "checker_page",
+          "label": "Andrew Sutherland — Schanuel verification status",
+          "url": "https://math.mit.edu/~drew/schanuel/"
+        }
+      ],
+      "settlement_requirements": [
+        {
+          "id": "schanuel-formal",
+          "track": "formal_check",
+          "requirement": "A completed Lean-kernel whole-closure replay, or a primary checker account of why the completed lean4lean replay is sufficient for the stated scope.",
+          "basis": "Gap named by the recorded checker event.",
+          "source_id": "sutherland-schanuel-page",
+          "recorded_at": "2026-12-16",
+          "satisfied_by_event_id": null
+        },
+        {
+          "id": "schanuel-statement",
+          "track": "statement_match",
+          "requirement": "Expert hand review beyond Formal Conjectures source-text matches (main challenge plus AlgebraicIndependenceEPi, TranscendentalExpExp, FourExponentials annotated), including remaining challenges and whether challenge statements say what the papers claim.",
+          "basis": "Recorded checker caveat and track definition (spec §4.8).",
+          "source_id": "sutherland-schanuel-page",
+          "recorded_at": "2026-12-16",
+          "satisfied_by_event_id": null
+        },
+        {
+          "id": "schanuel-peer-review",
+          "track": "peer_review",
+          "requirement": "A journal or equivalent expert peer-review record. None found in the sources checked through 2026-12-16.",
+          "basis": "Track definition; absence in sources checked, not proof none exists.",
+          "source_id": "sutherland-schanuel-page",
+          "recorded_at": "2026-12-16",
+          "satisfied_by_event_id": null
+        }
+      ],
+      "statement_view": {
+        "ordinary_statement": "Given $n$ complex numbers linearly independent over $\\mathbb{Q}$, the field they generate with their exponentials has transcendence degree at least $n$ over $\\mathbb{Q}$.",
+        "ordinary_kind": "paraphrase of the challenge file docstring",
+        "formal_text": "theorem schanuel (n : ℕ) (z : Fin n → ℂ) (h : LinearIndependent ℚ z) :\n    n ≤ Algebra.trdeg ℚ (adjoin ℚ (Set.range z ∪ Set.range (cexp ∘ z)))",
+        "declaration": "OAI.NumberTheory.Transcendence.schanuel",
+        "file": "lean/ComparatorChallenges/Schanuel.lean",
+        "repository": "https://github.com/openai/math",
+        "commit": "0a7d702ba75db81ba09de7600adeefcd637588c1",
+        "url": "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/ComparatorChallenges/Schanuel.lean#L40-L41",
+        "proof_assistant": "Lean v4.34.1",
+        "captured_at": "2026-12-16T22:05:00-05:00",
+        "note": "Main challenge only. Challenge file uses sorry in place of proofs."
+      },
+      "entered": {
+        "approved_by": "aaron",
+        "approved_at": "2026-12-16",
+        "inclusion_note": "Audited claim; Aaron directed local v0 with the audited claims (spec §3.1.1, §10.1)."
+      },
+      "node_glyph": "$e^{z}$"
+    },
+    {
+      "id": "equational-theories-2025",
+      "title": "Equational Theories Project",
+      "claim_summary": "Classical automation, not AI discovery: a human collaboration using automated theorem provers determined all 22,028,942 implications between 4,694 magma laws of order at most $4$.",
+      "lab": "ETP",
+      "lab_id": "equational-theories-project",
+      "authors": [],
+      "ai_role": {
+        "primary": "classical_automation",
+        "secondary": [],
+        "source_id": "etp-paper",
+        "note": "Paper: extensive automated theorem provers; modern LLMs used only in a fairly limited fashion (interfaces, some code completion). Never label this AI discovery."
+      },
+      "proof_assistant": "Lean",
+      "result_class": "research",
+      "release_id": null,
+      "targets_landmark_id": null,
+      "fields": [
+        "universal-algebra-logic"
+      ],
+      "secondary_fields": [
+        "algebra"
+      ],
+      "position": {
+        "x": 400,
+        "y": 482,
+        "placed_by": "hand",
+        "note": "Universal algebra / logic territory."
+      },
+      "artifact": {
+        "repository": "https://teorth.github.io/equational_theories/",
+        "public": true,
+        "access_note": "Project site linked from the paper; no commit pinned in this audit."
+      },
+      "challenges": [
+        {
+          "id": "implication-graph",
+          "name": "Implication graph",
+          "named_result": "All implications between 4,694 magma laws of order at most $4$"
+        }
+      ],
+      "resources": [
+        {
+          "kind": "manuscript",
+          "label": "Project paper, arXiv:2512.07087v2",
+          "url": "https://arxiv.org/abs/2512.07087v2"
+        },
+        {
+          "kind": "repository",
+          "label": "Project site",
+          "url": "https://teorth.github.io/equational_theories/"
+        }
+      ],
+      "settlement_requirements": [
+        {
+          "id": "etp-formal",
+          "track": "formal_check",
+          "requirement": "An end-to-end Lean theorem, or independent audit of the external transitivity and duality extension from the Lean generating set to the full graph.",
+          "basis": "Paper states the extension is currently done by programs external to Lean.",
+          "source_id": "etp-paper",
+          "recorded_at": "2026-12-17",
+          "satisfied_by_event_id": null
+        },
+        {
+          "id": "etp-statement",
+          "track": "statement_match",
+          "requirement": "Independent statement-match review of the custom magma class and generated law definitions against the paper's definitions. None audited here.",
+          "basis": "Track definition; project self-description is not an independent review.",
+          "source_id": "etp-paper",
+          "recorded_at": "2026-12-17",
+          "satisfied_by_event_id": null
+        },
+        {
+          "id": "etp-peer",
+          "track": "peer_review",
+          "requirement": "A journal or equivalent record. arXiv v2 has no journal reference or DOI in the record checked 2026-12-17.",
+          "basis": "arXiv connector record checked 2026-12-17; absence, not proof none exists.",
+          "source_id": "etp-paper",
+          "recorded_at": "2026-12-17",
+          "satisfied_by_event_id": null
+        }
+      ],
+      "statement_view": {
+        "ordinary_statement": "For every pair of the 4,694 equational laws of order at most $4$, determine whether $E \\models E'$ for magmas $(M,\\diamond)$.",
+        "ordinary_kind": "paraphrase of the project paper; no formal text shown because no commit was pinned in this audit"
+      },
+      "human_proof": {
+        "label": "Human + blueprint",
+        "note": "Human-generated and automated proofs, with a human-readable blueprint (project paper)."
+      },
+      "entered": {
+        "approved_by": "aaron",
+        "approved_at": "2026-12-17",
+        "inclusion_note": "Aaron, 2026-12-17 01:57 ET: classical automation is in scope, labelled honestly."
+      },
+      "node_glyph": "$\\diamond$"
+    }
+  ]
+}

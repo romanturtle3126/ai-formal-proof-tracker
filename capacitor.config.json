@@ -1,0 +1,7 @@
+{
+  "appId": "io.github.aiformaltracker",
+  "appName": "AI Formal Proof Tracker",
+  "webDir": "www",
+  "backgroundColor": "#0D1020",
+  "android": { "allowMixedContent": false }
+}
