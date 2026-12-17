@@ -1,0 +1,882 @@
+{
+  "events": [
+    {
+      "challenge_results": [],
+      "caveats": [],
+      "trust_base": [],
+      "not_checked": [],
+      "supersedes": null,
+      "corrects": null,
+      "commit": "0a7d702ba75db81ba09de7600adeefcd637588c1",
+      "track_changes": [],
+      "id": "openai-extended-riemann-2026-2026-12-12-release",
+      "claim_id": "openai-extended-riemann-2026",
+      "kind": "claim_released",
+      "event_at": "2026-12-12T17:28:30Z",
+      "event_precision": "second",
+      "found_at": "2026-12-13T20:45:00-05:00",
+      "published_at": "2026-12-12T17:28:30Z",
+      "source_id": "openai-math-repository",
+      "actor_id": "openai",
+      "summary": "Manuscript and Lean formalization added to openai/math (December 12 release).",
+      "detail": "Commit 'Add December 12 mathematics manuscripts and Lean formalizations', as recorded in the daily check state and pinned on checker pages. A lab release is the claim, not an independent check; all tracks start unverified."
+    },
+    {
+      "challenge_results": [],
+      "caveats": [],
+      "trust_base": [],
+      "not_checked": [],
+      "supersedes": null,
+      "corrects": null,
+      "commit": "0a7d702ba75db81ba09de7600adeefcd637588c1",
+      "track_changes": [],
+      "id": "openai-abc-2026-2026-12-12-release",
+      "claim_id": "openai-abc-2026",
+      "kind": "claim_released",
+      "event_at": "2026-12-12T17:28:30Z",
+      "event_precision": "second",
+      "found_at": "2026-12-13T20:45:00-05:00",
+      "published_at": "2026-12-12T17:28:30Z",
+      "source_id": "openai-math-repository",
+      "actor_id": "openai",
+      "summary": "Manuscript and Lean formalization added to openai/math (December 12 release).",
+      "detail": "Commit 'Add December 12 mathematics manuscripts and Lean formalizations', as recorded in the daily check state and pinned on checker pages. A lab release is the claim, not an independent check; all tracks start unverified."
+    },
+    {
+      "challenge_results": [],
+      "caveats": [],
+      "trust_base": [],
+      "not_checked": [],
+      "supersedes": null,
+      "corrects": null,
+      "commit": "0a7d702ba75db81ba09de7600adeefcd637588c1",
+      "track_changes": [],
+      "id": "openai-schanuel-2026-2026-12-12-release",
+      "claim_id": "openai-schanuel-2026",
+      "kind": "claim_released",
+      "event_at": "2026-12-12T17:28:30Z",
+      "event_precision": "second",
+      "found_at": "2026-12-13T20:45:00-05:00",
+      "published_at": "2026-12-12T17:28:30Z",
+      "source_id": "openai-math-repository",
+      "actor_id": "openai",
+      "summary": "Manuscript and Lean formalization added to openai/math (December 12 release).",
+      "detail": "Commit 'Add December 12 mathematics manuscripts and Lean formalizations', as recorded in the daily check state and pinned on checker pages. A lab release is the claim, not an independent check; all tracks start unverified."
+    },
+    {
+      "challenge_results": [],
+      "caveats": [
+        "The statements checked are those in OpenAI’s challenge files; whether they say what the papers claim is a separate question, not settled by these checks."
+      ],
+      "trust_base": [
+        {
+          "item": "kernel_soundness",
+          "status": "assumed",
+          "note": "Proof-assistant kernel/checker soundness.",
+          "source_id": "sutherland-erh-page"
+        },
+        {
+          "item": "library_definitions",
+          "status": "unknown",
+          "note": "Library and project definitions meaning what they should. Not established from the record of this event.",
+          "source_id": "sutherland-erh-page"
+        },
+        {
+          "item": "axioms",
+          "status": "unknown",
+          "note": "Axioms present in the artifact. Not established from the record of this event.",
+          "source_id": "sutherland-erh-page"
+        },
+        {
+          "item": "sorry_or_escape_hatches",
+          "status": "unknown",
+          "note": "sorry, admitted goals, or equivalent escape hatches. Not established from the record of this event.",
+          "source_id": "sutherland-erh-page"
+        },
+        {
+          "item": "challenge_matched_to_manuscript",
+          "status": "not_checked",
+          "note": "Challenge file matched to the manuscript claim.",
+          "source_id": "sutherland-erh-page"
+        },
+        {
+          "item": "reference_library_comparison",
+          "status": "unknown",
+          "note": "Statement compared with a reference library, and by what method. Not established from the record of this event.",
+          "source_id": "sutherland-erh-page"
+        },
+        {
+          "item": "commit_toolchain_versions",
+          "status": "checked",
+          "note": "Commit 0a7d702ba75d recorded; toolchain detail for this page state not recorded.",
+          "source_id": "sutherland-erh-page"
+        },
+        {
+          "item": "incomplete_or_out_of_scope_checks",
+          "status": "unknown",
+          "note": "Checks that did not complete or were outside scope. Not established from the record of this event.",
+          "source_id": "sutherland-erh-page"
+        }
+      ],
+      "not_checked": [
+        "Whether challenge statements say what the papers claim."
+      ],
+      "supersedes": null,
+      "corrects": null,
+      "commit": "0a7d702ba75db81ba09de7600adeefcd637588c1",
+      "track_changes": [
+        {
+          "track": "formal_check",
+          "to": "passed",
+          "scope": "listed independent checks",
+          "gap": null
+        }
+      ],
+      "id": "openai-extended-riemann-2026-2026-12-12-sutherland",
+      "claim_id": "openai-extended-riemann-2026",
+      "kind": "independent_check",
+      "event_at": "2026-12-12T21:00:00Z",
+      "event_precision": "minute",
+      "found_at": "2026-12-13T20:45:00-05:00",
+      "published_at": "2026-12-12T21:00:00Z",
+      "source_id": "sutherland-erh-page",
+      "actor_id": "sutherland-andrew",
+      "summary": "All listed checks pass (page state recorded Dec 13; page has since been updated).",
+      "detail": "Dec 13 20:45 EST check recorded the page last updated 2026-12-12 21:00 UTC, all pass, with the statement-match caveat. Item-level trust-base detail for this earlier page state was not recorded, so it is unknown here rather than backfilled from the Dec 14 page."
+    },
+    {
+      "challenge_results": [
+        {
+          "challenge_id": "classical-abc",
+          "result": "passed",
+          "note": ""
+        },
+        {
+          "challenge_id": "effective-abc",
+          "result": "passed",
+          "note": ""
+        },
+        {
+          "challenge_id": "sharp-higher-abc",
+          "result": "passed",
+          "note": ""
+        },
+        {
+          "challenge_id": "minimal-four-term-exception",
+          "result": "failed",
+          "note": "Comparator auxiliary proof-term mismatch, same statement."
+        }
+      ],
+      "caveats": [
+        "The statements checked are those in OpenAI’s challenge files; whether they say what the papers claim is a separate question, not settled by these checks."
+      ],
+      "trust_base": [
+        {
+          "item": "kernel_soundness",
+          "status": "assumed",
+          "note": "Proof-assistant kernel/checker soundness.",
+          "source_id": "sutherland-abc-page"
+        },
+        {
+          "item": "library_definitions",
+          "status": "unknown",
+          "note": "Library and project definitions meaning what they should. Not established from the record of this event.",
+          "source_id": "sutherland-abc-page"
+        },
+        {
+          "item": "axioms",
+          "status": "unknown",
+          "note": "Axioms present in the artifact. Not established from the record of this event.",
+          "source_id": "sutherland-abc-page"
+        },
+        {
+          "item": "sorry_or_escape_hatches",
+          "status": "unknown",
+          "note": "sorry, admitted goals, or equivalent escape hatches. Not established from the record of this event.",
+          "source_id": "sutherland-abc-page"
+        },
+        {
+          "item": "challenge_matched_to_manuscript",
+          "status": "not_checked",
+          "note": "Challenge file matched to the manuscript claim.",
+          "source_id": "sutherland-abc-page"
+        },
+        {
+          "item": "reference_library_comparison",
+          "status": "unknown",
+          "note": "Statement compared with a reference library, and by what method. Not established from the record of this event.",
+          "source_id": "sutherland-abc-page"
+        },
+        {
+          "item": "commit_toolchain_versions",
+          "status": "checked",
+          "note": "December 12 commit; item-level detail for this earlier page state not recorded.",
+          "source_id": "sutherland-abc-page"
+        },
+        {
+          "item": "incomplete_or_out_of_scope_checks",
+          "status": "checked",
+          "note": "MinimalFourTermException Comparator rejection recorded above.",
+          "source_id": "sutherland-abc-page"
+        }
+      ],
+      "not_checked": [
+        "Whether challenge statements say what the papers claim."
+      ],
+      "supersedes": null,
+      "corrects": null,
+      "commit": "0a7d702ba75db81ba09de7600adeefcd637588c1",
+      "track_changes": [
+        {
+          "track": "formal_check",
+          "to": "partial",
+          "scope": "3 of 4 listed challenges pass",
+          "gap": "MinimalFourTermException fails Comparator on an auxiliary instance proof-term mismatch (same statement)."
+        }
+      ],
+      "id": "openai-abc-2026-2026-12-12-sutherland",
+      "claim_id": "openai-abc-2026",
+      "kind": "independent_check",
+      "event_at": "2026-12-12T21:39:00Z",
+      "event_precision": "minute",
+      "found_at": "2026-12-13T20:45:00-05:00",
+      "published_at": "2026-12-12T21:39:00Z",
+      "source_id": "sutherland-abc-page",
+      "actor_id": "sutherland-andrew",
+      "summary": "Three of four challenges pass; MinimalFourTermException rejected by Comparator on an auxiliary proof-term mismatch.",
+      "detail": "Encoded partial, not failed: three challenges passed every listed check and the fourth failed Comparator because an auxiliary instance had a different proof term in challenge and solution (same statement) — an auxiliary proof-term mismatch, not a false proof (spec §4.5, §9.2 'three of four'). The failure kind is named in the gap and challenge result."
+    },
+    {
+      "challenge_results": [
+        {
+          "challenge_id": "schanuel",
+          "result": "passed",
+          "note": "Every listed check passes (recorded state)."
+        },
+        {
+          "challenge_id": "schanuel-discrepancies",
+          "result": "passed",
+          "note": "Every listed check passes (recorded state)."
+        },
+        {
+          "challenge_id": "algebraic-independence-e-pi",
+          "result": "passed",
+          "note": "Every listed check passes (recorded state)."
+        },
+        {
+          "challenge_id": "algebraic-independence-exp-pi",
+          "result": "passed",
+          "note": "Every listed check passes (recorded state)."
+        },
+        {
+          "challenge_id": "transcendental-exp-exp",
+          "result": "passed",
+          "note": "Every listed check passes (recorded state)."
+        },
+        {
+          "challenge_id": "exponential-powers",
+          "result": "passed",
+          "note": "Every listed check passes (recorded state)."
+        },
+        {
+          "challenge_id": "four-exponentials",
+          "result": "passed",
+          "note": "Every listed check passes (recorded state)."
+        },
+        {
+          "challenge_id": "complex-four-exponentials",
+          "result": "passed",
+          "note": "Every listed check passes (recorded state)."
+        },
+        {
+          "challenge_id": "complex-logarithms",
+          "result": "passed",
+          "note": "Every listed check passes (recorded state)."
+        }
+      ],
+      "caveats": [
+        "The statements checked are those in OpenAI’s challenge files; whether they say what the papers claim is a separate question, not settled by these checks."
+      ],
+      "trust_base": [
+        {
+          "item": "kernel_soundness",
+          "status": "assumed",
+          "note": "Proof-assistant kernel/checker soundness.",
+          "source_id": "sutherland-schanuel-page"
+        },
+        {
+          "item": "library_definitions",
+          "status": "unknown",
+          "note": "Library and project definitions meaning what they should. Not established from the record of this event.",
+          "source_id": "sutherland-schanuel-page"
+        },
+        {
+          "item": "axioms",
+          "status": "unknown",
+          "note": "Axioms present in the artifact. Not established from the record of this event.",
+          "source_id": "sutherland-schanuel-page"
+        },
+        {
+          "item": "sorry_or_escape_hatches",
+          "status": "unknown",
+          "note": "sorry, admitted goals, or equivalent escape hatches. Not established from the record of this event.",
+          "source_id": "sutherland-schanuel-page"
+        },
+        {
+          "item": "challenge_matched_to_manuscript",
+          "status": "not_checked",
+          "note": "Challenge file matched to the manuscript claim.",
+          "source_id": "sutherland-schanuel-page"
+        },
+        {
+          "item": "reference_library_comparison",
+          "status": "unknown",
+          "note": "Statement compared with a reference library, and by what method. Not established from the record of this event.",
+          "source_id": "sutherland-schanuel-page"
+        },
+        {
+          "item": "commit_toolchain_versions",
+          "status": "checked",
+          "note": "Commit 0a7d702ba75d recorded.",
+          "source_id": "sutherland-schanuel-page"
+        },
+        {
+          "item": "incomplete_or_out_of_scope_checks",
+          "status": "checked",
+          "note": "Lean-kernel whole-closure replay still running.",
+          "source_id": "sutherland-schanuel-page"
+        }
+      ],
+      "not_checked": [
+        "Whether challenge statements say what the papers claim."
+      ],
+      "supersedes": null,
+      "corrects": null,
+      "commit": "0a7d702ba75db81ba09de7600adeefcd637588c1",
+      "track_changes": [
+        {
+          "track": "formal_check",
+          "to": "partial",
+          "scope": "9 listed challenges; lean4lean closure",
+          "gap": "Lean-kernel whole-closure replay still running."
+        }
+      ],
+      "id": "openai-schanuel-2026-2026-12-12-sutherland-running",
+      "claim_id": "openai-schanuel-2026",
+      "kind": "independent_check",
+      "event_at": "2026-12-12T22:01:00Z",
+      "event_precision": "minute",
+      "found_at": "2026-12-13T20:45:00-05:00",
+      "published_at": "2026-12-12T22:01:00Z",
+      "source_id": "sutherland-schanuel-page",
+      "actor_id": "sutherland-andrew",
+      "summary": "All 9 listed challenges pass their listed checks; lean4lean whole-closure replay passes; Lean-kernel whole-closure replay still running.",
+      "detail": "Page state recorded in the Dec 13 check (last updated 2026-12-12 22:01 UTC, running). Item-level trust-base detail for this earlier state was not recorded."
+    },
+    {
+      "challenge_results": [
+        {
+          "challenge_id": "extended-riemann-hypothesis",
+          "result": "passed",
+          "note": "Comparator passed; statements hand-read."
+        },
+        {
+          "challenge_id": "hecke-artin",
+          "result": "passed",
+          "note": "Comparator passed."
+        }
+      ],
+      "caveats": [
+        "Assumes the Lean kernel is sound and Mathlib definitions mean what they should.",
+        "Says nothing about the manuscript beyond the main theorem."
+      ],
+      "trust_base": [
+        {
+          "item": "kernel_soundness",
+          "status": "assumed",
+          "note": "Proof-assistant kernel/checker soundness.",
+          "source_id": "rubinstein-erh-page"
+        },
+        {
+          "item": "library_definitions",
+          "status": "assumed",
+          "note": "Library and project definitions meaning what they should.",
+          "source_id": "rubinstein-erh-page"
+        },
+        {
+          "item": "axioms",
+          "status": "checked",
+          "note": "Five theorems depend only on propext, Classical.choice, Quot.sound; no sorryAx.",
+          "source_id": "rubinstein-erh-page"
+        },
+        {
+          "item": "sorry_or_escape_hatches",
+          "status": "checked",
+          "note": "Static scan: sorry only in the two challenge files; no axiom/admit/native_decide etc. in the 1083 files.",
+          "source_id": "rubinstein-erh-page"
+        },
+        {
+          "item": "challenge_matched_to_manuscript",
+          "status": "not_checked",
+          "note": "Statements hand-read; nothing about the manuscript beyond the main theorem.",
+          "source_id": "rubinstein-erh-page"
+        },
+        {
+          "item": "reference_library_comparison",
+          "status": "not_applicable",
+          "note": "Hand reading, not a reference-library comparison.",
+          "source_id": "rubinstein-erh-page"
+        },
+        {
+          "item": "commit_toolchain_versions",
+          "status": "checked",
+          "note": "Commit 0a7d702ba75db81ba09de7600adeefcd637588c1; Lean v4.34.1; Mathlib d13f23b7.",
+          "source_id": "rubinstein-erh-page"
+        },
+        {
+          "item": "incomplete_or_out_of_scope_checks",
+          "status": "checked",
+          "note": "lean4lean v4.35.0 build could not read a 4.34 export (version mismatch, 'says nothing about the proof'); the 4.34 build passed.",
+          "source_id": "rubinstein-erh-page"
+        }
+      ],
+      "not_checked": [
+        "Other repository results.",
+        "The manuscript beyond the main theorem."
+      ],
+      "supersedes": null,
+      "corrects": null,
+      "commit": "0a7d702ba75db81ba09de7600adeefcd637588c1",
+      "track_changes": [
+        {
+          "track": "formal_check",
+          "to": "passed",
+          "scope": "both challenge files, five theorems",
+          "gap": null
+        },
+        {
+          "track": "statement_match",
+          "to": "passed",
+          "scope": "Riemann family, read by hand",
+          "gap": null
+        }
+      ],
+      "id": "openai-extended-riemann-2026-2026-12-12-rubinstein",
+      "claim_id": "openai-extended-riemann-2026",
+      "kind": "statement_review",
+      "event_at": "2026-12-12T22:19:00Z",
+      "event_precision": "minute",
+      "found_at": "2026-12-13T20:45:00-05:00",
+      "published_at": "2026-12-12T22:19:00Z",
+      "source_id": "rubinstein-erh-page",
+      "actor_id": "rubinstein-michael",
+      "summary": "All his ERH checks passed; theorem statements hand-read and marked as saying what they should.",
+      "detail": "Re-read 2026-12-16: 1083 modules compile, #print axioms only propext/Classical.choice/Quot.sound, kernel replay accepted every module, comparator accepted both challenge files, five checkers accepted the export, lean4lean (Lean 4.34) checked 820,536 declarations. RH is Mathlib's own RiemannHypothesis; ERH quantifies over every holomorphic continuation of Mathlib's Dedekind zeta series. Limits: assumes Lean kernel soundness and Mathlib definitions mean what they should; nothing about other repository results, and nothing about the manuscript beyond the main theorem."
+    },
+    {
+      "challenge_results": [
+        {
+          "challenge_id": "extended-riemann-hypothesis",
+          "result": "passed",
+          "note": "Matches Formal Conjectures by source text (dafc97c4)."
+        },
+        {
+          "challenge_id": "hecke-artin",
+          "result": "passed",
+          "note": "Every check passes."
+        }
+      ],
+      "caveats": [
+        "The statements checked are those in OpenAI’s challenge files; whether they say what the papers claim is a separate question, not settled by these checks."
+      ],
+      "trust_base": [
+        {
+          "item": "kernel_soundness",
+          "status": "assumed",
+          "note": "Proof-assistant kernel/checker soundness.",
+          "source_id": "sutherland-erh-page"
+        },
+        {
+          "item": "library_definitions",
+          "status": "unknown",
+          "note": "Library and project definitions meaning what they should. Not established from the record of this event.",
+          "source_id": "sutherland-erh-page"
+        },
+        {
+          "item": "axioms",
+          "status": "checked",
+          "note": "5 of 5 theorems depend on exactly propext, Classical.choice, Quot.sound.",
+          "source_id": "sutherland-erh-page"
+        },
+        {
+          "item": "sorry_or_escape_hatches",
+          "status": "checked",
+          "note": "Source scan reported; challenge files compiled against pristine Mathlib with 5 sorry warnings.",
+          "source_id": "sutherland-erh-page"
+        },
+        {
+          "item": "challenge_matched_to_manuscript",
+          "status": "not_checked",
+          "note": "Challenge file matched to the manuscript claim.",
+          "source_id": "sutherland-erh-page"
+        },
+        {
+          "item": "reference_library_comparison",
+          "status": "checked",
+          "note": "Source-text comparison to Formal Conjectures dafc97c4; not compiled one against the other.",
+          "source_id": "sutherland-erh-page"
+        },
+        {
+          "item": "commit_toolchain_versions",
+          "status": "checked",
+          "note": "Commit 0a7d702ba75d, Lean v4.34.1, Mathlib d13f23b7.",
+          "source_id": "sutherland-erh-page"
+        },
+        {
+          "item": "incomplete_or_out_of_scope_checks",
+          "status": "checked",
+          "note": "Bundled lean4lean cannot read Lean v4.34 exports; per-module lean4lean replay is the lean4lean check.",
+          "source_id": "sutherland-erh-page"
+        }
+      ],
+      "not_checked": [
+        "Whether challenge statements say what the papers claim."
+      ],
+      "supersedes": null,
+      "corrects": null,
+      "commit": "0a7d702ba75db81ba09de7600adeefcd637588c1",
+      "track_changes": [],
+      "id": "openai-extended-riemann-2026-2026-12-14-sutherland",
+      "claim_id": "openai-extended-riemann-2026",
+      "kind": "independent_check",
+      "event_at": "2026-12-14T01:05:00Z",
+      "event_precision": "minute",
+      "found_at": "2026-12-16T20:45:00-05:00",
+      "published_at": "2026-12-14T01:05:00Z",
+      "source_id": "sutherland-erh-page",
+      "actor_id": "sutherland-andrew",
+      "summary": "All checks finished, all pass; ExtendedRiemannHypothesis annotated as matching Formal Conjectures by source text.",
+      "detail": "Page last-updated timestamp; when it changed from the Dec 12 state is not established from the page itself. Re-read 2026-12-16: ExtendedRiemannHypothesis and HeckeArtin every check passes; every statement/definition of the ERH challenge has the same text as FormalConjectures/Millennium/RiemannHypothesis.lean at dafc97c4, source text compared, not compiled one against the other; a Lean Iff.rfl equivalence proof for the third statement is among the bridges. This did not change the verdict labels (already all-pass and hand-read), so no track change is recorded.",
+      "event_date_note": "Page last-updated timestamp."
+    },
+    {
+      "challenge_results": [
+        {
+          "challenge_id": "schanuel",
+          "result": "passed",
+          "note": "Matches Formal Conjectures."
+        },
+        {
+          "challenge_id": "schanuel-discrepancies",
+          "result": "passed",
+          "note": "Every check passes."
+        },
+        {
+          "challenge_id": "algebraic-independence-e-pi",
+          "result": "passed",
+          "note": "Matches Formal Conjectures."
+        },
+        {
+          "challenge_id": "algebraic-independence-exp-pi",
+          "result": "passed",
+          "note": "Every check passes."
+        },
+        {
+          "challenge_id": "transcendental-exp-exp",
+          "result": "passed",
+          "note": "Matches Formal Conjectures."
+        },
+        {
+          "challenge_id": "exponential-powers",
+          "result": "passed",
+          "note": "Every check passes."
+        },
+        {
+          "challenge_id": "four-exponentials",
+          "result": "passed",
+          "note": "Matches Formal Conjectures."
+        },
+        {
+          "challenge_id": "complex-four-exponentials",
+          "result": "passed",
+          "note": "Every check passes."
+        },
+        {
+          "challenge_id": "complex-logarithms",
+          "result": "passed",
+          "note": "Every check passes."
+        }
+      ],
+      "caveats": [
+        "The statements checked are those in OpenAI’s challenge files; whether they say what the papers claim is a separate question, not settled by these checks.",
+        "Not a verdict (of the out-of-memory kernel replay)."
+      ],
+      "trust_base": [
+        {
+          "item": "kernel_soundness",
+          "status": "assumed",
+          "note": "Proof-assistant kernel/checker soundness.",
+          "source_id": "sutherland-schanuel-page"
+        },
+        {
+          "item": "library_definitions",
+          "status": "unknown",
+          "note": "Library and project definitions meaning what they should. Not established from the record of this event.",
+          "source_id": "sutherland-schanuel-page"
+        },
+        {
+          "item": "axioms",
+          "status": "checked",
+          "note": "14 of 14 theorems depend on exactly propext, Classical.choice, Quot.sound.",
+          "source_id": "sutherland-schanuel-page"
+        },
+        {
+          "item": "sorry_or_escape_hatches",
+          "status": "checked",
+          "note": "Source scan reported; challenge files against pristine Mathlib, 14 sorry warnings.",
+          "source_id": "sutherland-schanuel-page"
+        },
+        {
+          "item": "challenge_matched_to_manuscript",
+          "status": "not_checked",
+          "note": "Challenge file matched to the manuscript claim.",
+          "source_id": "sutherland-schanuel-page"
+        },
+        {
+          "item": "reference_library_comparison",
+          "status": "checked",
+          "note": "Source text vs Formal Conjectures dafc97c4 for annotated challenges.",
+          "source_id": "sutherland-schanuel-page"
+        },
+        {
+          "item": "commit_toolchain_versions",
+          "status": "checked",
+          "note": "Commit 0a7d702ba75d, Lean v4.34.1, Mathlib d13f23b7.",
+          "source_id": "sutherland-schanuel-page"
+        },
+        {
+          "item": "incomplete_or_out_of_scope_checks",
+          "status": "checked",
+          "note": "Lean-kernel whole-closure replay OOM after 24 h 35 min, no declaration rejected.",
+          "source_id": "sutherland-schanuel-page"
+        }
+      ],
+      "not_checked": [
+        "Whether challenge statements say what the papers claim."
+      ],
+      "supersedes": null,
+      "corrects": null,
+      "commit": "0a7d702ba75db81ba09de7600adeefcd637588c1",
+      "track_changes": [
+        {
+          "track": "formal_check",
+          "to": "partial",
+          "scope": "9 listed challenges; lean4lean closure passed",
+          "gap": "Lean-kernel whole-closure replay did not complete (out of memory, no declaration rejected; not a verdict)."
+        },
+        {
+          "track": "statement_match",
+          "to": "partial",
+          "scope": "Main challenge source-text match to Formal Conjectures schanuel_conjecture at dafc97c4; three further challenges annotated as matching",
+          "gap": "Source-text comparison, not compiled against it; broader and paper match unverified; no expert hand review of remaining challenges found."
+        }
+      ],
+      "id": "openai-schanuel-2026-2026-12-14-sutherland-finished",
+      "claim_id": "openai-schanuel-2026",
+      "kind": "independent_check",
+      "event_at": "2026-12-14T01:05:00Z",
+      "event_precision": "minute",
+      "found_at": "2026-12-16T20:45:00-05:00",
+      "published_at": "2026-12-14T01:05:00Z",
+      "source_id": "sutherland-schanuel-page",
+      "actor_id": "sutherland-andrew",
+      "summary": "Every completed check passes; Lean-kernel whole-closure replay did not complete (out of memory, no declaration rejected). Main challenge matches Formal Conjectures by source text.",
+      "detail": "Re-read 2026-12-16: all 9 challenges every check passes; lean4lean whole-closure replay pass (1 h 5 min); Lean v4.34.1 kernel whole-closure replay: 384 GB machine ran out of memory, ended after 24 h 35 min, no declaration rejected — 'Not a verdict.' Main Schanuel same text as schanuel_conjecture in FormalConjectures/Wikipedia/Schanuel.lean at dafc97c4 (named schanuel in the challenge), source text compared, not compiled one against the other; AlgebraicIndependenceEPi, TranscendentalExpExp and FourExponentials also annotated matches Formal Conjectures.",
+      "event_date_note": "Page last-updated timestamp. When the page changed from the December 12 running state is not established from the page itself."
+    },
+    {
+      "challenge_results": [
+        {
+          "challenge_id": "classical-abc",
+          "result": "passed",
+          "note": "Matches Formal Conjectures by source text."
+        },
+        {
+          "challenge_id": "effective-abc",
+          "result": "passed",
+          "note": "Every check passes."
+        },
+        {
+          "challenge_id": "sharp-higher-abc",
+          "result": "passed",
+          "note": "Every check passes."
+        },
+        {
+          "challenge_id": "minimal-four-term-exception",
+          "result": "passed",
+          "note": "Every check passes."
+        }
+      ],
+      "caveats": [
+        "The statements checked are those in OpenAI’s challenge files; whether they say what the papers claim is a separate question, not settled by these checks."
+      ],
+      "trust_base": [
+        {
+          "item": "kernel_soundness",
+          "status": "assumed",
+          "note": "Proof-assistant kernel/checker soundness.",
+          "source_id": "sutherland-abc-page"
+        },
+        {
+          "item": "library_definitions",
+          "status": "unknown",
+          "note": "Library and project definitions meaning what they should. Not established from the record of this event.",
+          "source_id": "sutherland-abc-page"
+        },
+        {
+          "item": "axioms",
+          "status": "checked",
+          "note": "11 of 11 theorems depend on exactly propext, Classical.choice, Quot.sound.",
+          "source_id": "sutherland-abc-page"
+        },
+        {
+          "item": "sorry_or_escape_hatches",
+          "status": "checked",
+          "note": "Source scan reported; challenge files against pristine Mathlib, 11 sorry warnings.",
+          "source_id": "sutherland-abc-page"
+        },
+        {
+          "item": "challenge_matched_to_manuscript",
+          "status": "not_checked",
+          "note": "Challenge file matched to the manuscript claim.",
+          "source_id": "sutherland-abc-page"
+        },
+        {
+          "item": "reference_library_comparison",
+          "status": "checked",
+          "note": "ClassicalABC only, source text vs Formal Conjectures dafc97c4.",
+          "source_id": "sutherland-abc-page"
+        },
+        {
+          "item": "commit_toolchain_versions",
+          "status": "checked",
+          "note": "Commit d8a83e95f278, Lean v4.34.1, Mathlib d13f23b7.",
+          "source_id": "sutherland-abc-page"
+        },
+        {
+          "item": "incomplete_or_out_of_scope_checks",
+          "status": "checked",
+          "note": "Bundled lean4lean cannot read v4.34 exports; per-module replay passed.",
+          "source_id": "sutherland-abc-page"
+        }
+      ],
+      "not_checked": [
+        "Whether challenge statements say what the papers claim.",
+        "Statement fidelity of the other three challenges."
+      ],
+      "supersedes": null,
+      "corrects": null,
+      "commit": "d8a83e95f2784780115951f4e26343f0de305676",
+      "track_changes": [
+        {
+          "track": "formal_check",
+          "to": "passed",
+          "scope": "all 4 listed challenges",
+          "gap": null
+        },
+        {
+          "track": "statement_match",
+          "to": "partial",
+          "scope": "ClassicalABC source-text match only",
+          "gap": "Source-text comparison, not compiled against it; EffectiveABC, SharpHigherABC, MinimalFourTermException and paper match unverified."
+        }
+      ],
+      "id": "openai-abc-2026-2026-12-15-sutherland-rerun",
+      "claim_id": "openai-abc-2026",
+      "kind": "independent_check",
+      "event_at": "2026-12-15T14:23:00Z",
+      "event_precision": "minute",
+      "found_at": "2026-12-15T20:45:00-05:00",
+      "published_at": "2026-12-15T14:23:00Z",
+      "source_id": "sutherland-abc-page",
+      "actor_id": "sutherland-andrew",
+      "summary": "All four challenges pass listed checks on rerun; proofs unchanged.",
+      "detail": "Re-read 2026-12-16: no module these challenges import was edited and all four solution exports are byte-identical to Dec 12; only the MinimalFourTermException challenge file was edited so instance search finds the same terms. All checks rerun from scratch. ClassicalABC: every statement and definition it uses has the same text as FormalConjectures/Wikipedia/ABC.lean at dafc97c4; source text compared, not compiled one against the other."
+    },
+    {
+      "id": "etp-2025-04-14-goal",
+      "claim_id": "equational-theories-2025",
+      "kind": "claim_released",
+      "event_at": "2025-04-14",
+      "event_precision": "day",
+      "found_at": "2026-12-17",
+      "published_at": "2025-12-08",
+      "source_id": "etp-paper",
+      "actor_id": "equational-theories-project",
+      "summary": "Primary goal achieved: 22,028,942 magma-law implications determined",
+      "detail": "Project paper: 4,694 laws, human-generated and automated proofs. Classical automation, not AI discovery; LLMs had a fairly limited role.",
+      "commit": null,
+      "track_changes": [],
+      "challenge_results": [],
+      "caveats": [
+        "Finite-magma graph is separate: the paper reports all but two finite implications formalized."
+      ],
+      "trust_base": [],
+      "not_checked": [],
+      "supersedes": null,
+      "corrects": null
+    },
+    {
+      "id": "etp-2025-12-16-paper",
+      "claim_id": "equational-theories-2025",
+      "kind": "self_reported_check",
+      "event_at": "2025-12-16T14:29:54Z",
+      "event_precision": "second",
+      "found_at": "2026-12-17",
+      "published_at": "2025-12-16T14:29:54Z",
+      "source_id": "etp-paper",
+      "actor_id": "equational-theories-project",
+      "summary": "Paper v2: Lean generating set; full-graph extension external to Lean",
+      "detail": "10,657 positive and 586,925 negative implications formalized in Lean; lean4checker used against axioms outside a small trusted set; native_decide not permitted. Extension by transitivity and duality is done by programs external to Lean, so this tracker records formal check as partial, not an end-to-end pass.",
+      "commit": null,
+      "track_changes": [
+        {
+          "track": "formal_check",
+          "to": "partial",
+          "scope": "Lean generating set reported by the project",
+          "gap": "Full graph follows by external transitivity/duality programs; no end-to-end Lean theorem in the paper."
+        }
+      ],
+      "challenge_results": [],
+      "caveats": [
+        "Self-reported by the project; no independent checker audited here."
+      ],
+      "trust_base": [
+        {
+          "item": "lean_kernel",
+          "status": "assumed",
+          "note": "Lean plus lean4checker as described in the paper.",
+          "source_id": "etp-paper"
+        },
+        {
+          "item": "external_graph_extension",
+          "status": "not_checked",
+          "note": "Transitivity and duality extension outside Lean.",
+          "source_id": "etp-paper"
+        },
+        {
+          "item": "statement_meaning",
+          "status": "not_checked",
+          "note": "No independent statement review audited here.",
+          "source_id": "etp-paper"
+        }
+      ],
+      "not_checked": [
+        "Independent rebuild",
+        "Independent statement-match review"
+      ],
+      "supersedes": null,
+      "corrects": null
+    }
+  ]
+}

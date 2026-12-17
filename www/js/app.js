@@ -1,0 +1,734 @@
+"use strict";
+const D=window.TRACKER_DATA, CFG=window.TRACKER_CONFIG||{nodeStyle:"A"};
+const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const byId=(a,id)=>a.find(x=>x.id===id), claim=id=>byId(D.claims,id), actor=id=>byId(D.actors,id), source=id=>byId(D.sources,id);
+const ART={"openai-extended-riemann-2026":{img:"assets/erh-manuscript.png",ms:1,glyph:"\\zeta",alt:"Real manuscript first page with abstract",cap:"Manuscript · Apache-2.0"},
+"openai-abc-2026":{img:"assets/abc-manuscript.png",ms:1,glyph:"a{+}b{=}c",alt:"Real manuscript first page with abstract",cap:"Manuscript · Apache-2.0"},
+"openai-schanuel-2026":{img:"assets/schanuel-manuscript.png",ms:1,glyph:"e^{z}",alt:"Real manuscript first page with abstract",cap:"Manuscript · Apache-2.0"},
+"equational-theories-2025":{img:"assets/etp-graph.png",glyph:"\\diamond",alt:"Computed schematic of an implication graph",cap:"Computed schematic · static · not project data"}};
+const art=c=>ART[c.id]||{img:"assets/zeta-3d.png",glyph:"\\vdash",alt:"Computed mathematical diagram",cap:"Computed 3D · static"};
+function math(tex){try{return katex.renderToString(tex,{throwOnError:false})}catch(e){return esc(tex)}}
+function prose(s){return String(s??"").split(/(\$[^$]+\$)/g).map(p=>p.startsWith("$")&&p.endsWith("$")&&p.length>2?math(p.slice(1,-1)):esc(p)).join("")}
+const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fmt(iso,year){if(!iso)return"—";const d=new Date(iso.length===10?iso+"T12:00:00Z":iso);return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}${year?", "+d.getUTCFullYear():""}`}
+const LATEST=new Date(D.meta.data_date+"T23:59:00Z").getTime();
+const SNAPS=[...new Set(D.events.map(e=>e.event_at))].sort().map(t=>new Date(t).getTime()).concat(LATEST);
+let view={name:"map"}, tab="map", layers={research:true,competition:false,open:true}, snap=SNAPS.length-1, mapT=null, humanInfo=false;
+const eventsFor=(id,until=LATEST)=>D.events.filter(e=>e.claim_id===id&&new Date(e.event_at)<=until).sort((a,b)=>new Date(a.event_at)-new Date(b.event_at));
+function stateAt(c,until=LATEST){const st={formal_check:"unverified",statement_match:"unverified",peer_review:"unverified"};let released=null,lastChange=null,changes={};
+ for(const e of eventsFor(c.id,until)){if(e.kind==="claim_released")released=e;for(const t of e.track_changes||[]){st[t.track]=t.to;changes[t.track]={...t,event:e};lastChange=e}}
+ return{...st,released,lastChange,changes,until}}
+const STAGES=[["released","Released"],["formal_check","Formal"],["statement_match","Statement"],["peer_review","Peer review"]];
+const WORD={passed:"Passed",partial:"Partial",unverified:"Waiting",failed:"Failed",disputed:"Disputed",released:"Released"};
+function stageState(st,k){return k==="released"?(st.released?"released":"unverified"):st[k]}
+function waitingOn(st){const p=STAGES.slice(1).filter(([k])=>st[k]==="partial").map(([,n])=>n.toLowerCase());
+ if(p.length)return p.join(" + ")+(p.includes("statement")?" review":"");
+ const w=STAGES.slice(1).find(([k])=>st[k]!=="passed");return w?w[1].toLowerCase():"nothing recorded"}
+function daysAt(st){const t=st.lastChange||st.released;if(!t)return 0;return Math.max(0,Math.floor((st.until-new Date(t.event_at))/864e5))}
+function bar(c,st,labels=true,clickable=false){return `<div class="bar" role="group" aria-label="Milestone stages">${STAGES.map(([k,n])=>{const s=stageState(st,k);
+ const cur=s==="partial"||(s==="unverified"&&!STAGES.some(([x])=>stageState(st,x)==="partial"))?"cur":"";
+ const inner=`<div class="track">${s==="unverified"?"":`<div class="fill ${s}"></div>`}</div>${labels?`<div class="lab"><b>${n}</b>${k==="released"&&st.released?fmt(st.released.event_at):WORD[s]}</div>`:""}`;
+ return clickable?`<button class="seg ${cur}" data-stage="${k}" data-claim="${c.id}" aria-label="${n}: ${WORD[s]}. Show evidence">${inner}</button>`:`<div class="seg ${cur}">${inner}</div>`}).join("")}</div>`}
+const ROLE={classical_automation:"Classical automation",ai_formalized_human_proof:"AI formalized a human proof",ai_discovered_proof:"AI-discovered proof",human_ai_collaboration:"Human–AI collaboration"};
+function humanLane(c,compact){return `<button class="row" data-human="${c.id}" style="width:100%">
+ <span style="width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,#5C5A72,#7A6470);display:grid;place-items:center;font-size:18px;flex:none">✎</span>
+ <span style="flex:1"><b>Human proof</b><div class="small">${c.human_proof?esc(c.human_proof.label):"None found · checked "+fmt(D.meta.data_date)}</div>
+ ${compact?"":`<div class="track" style="margin-top:10px;background:#30313E"></div>`}</span><span class="chip">Parallel</span><span>›</span></button>`}
+function claimCard(c,until=LATEST){const st=stateAt(c,until);return `<div class="card">
+ <button data-claim-open="${c.id}" style="display:block;width:100%"><span class="hero ${art(c).ms?"ms":""}" style="display:block;${art(c).ms?"":"height:132px"}"><img src="${art(c).img}" alt="${esc(art(c).alt)}"></span>
+ <span style="display:block;padding:15px 17px 6px"><span class="title">${prose(c.title)}</span>
+ <span class="small" style="display:block;margin:5px 0 12px">${esc(c.lab)} · ${ROLE[c.ai_role.primary]||""} · ${esc(c.proof_assistant)} · waiting on ${waitingOn(st)} · ${daysAt(st)} day${daysAt(st)===1?"":"s"} at this stage</span></span></button>
+ <div style="padding:0 17px 14px">${bar(c,st,true,true)}</div></div>`}
+
+/* ---------- Catalogue (graph C) ----------
+   Aaron approved graph C only: 2D clustered discipline hubs with counts by
+   default, 3D one tap away, search and formal filters. The catalogue is a
+   dated snapshot, never timeline-scrubbed: most families have no established
+   public release date, so scrubbing them would invent history. Promoted
+   claims keep their own sourced event chronology on their claim pages. */
+const CAT=D.catalogue||{meta:{},openai:{families:[],manuscripts:[],challenges_pool_all_known:[],releases_history:[]},alpoge_collection:{},graph:{nodes:[],edges:[]}};
+const OA=CAT.openai||{}, FAMS=OA.families||[], MSS=OA.manuscripts||[], CHS=OA.challenges_pool_all_known||[];
+const CAT_DATE=CAT.meta?.as_of||D.meta.data_date;
+const CAT_COMMIT=CAT.meta?.openai_commit||"";
+const MS_BY_FAM={}, CH_BY_FAM={}, FAM_BY_ID={};
+FAMS.forEach(f=>FAM_BY_ID[f.id]=f);
+MSS.forEach(m=>{(MS_BY_FAM[m.family_id]??=[]).push(m)});
+CHS.forEach(c=>{if(c.family_id_mapped)(CH_BY_FAM[c.family_id_mapped]??=[]).push(c)});
+const LEAN_FAMS=FAMS.filter(f=>f.formal_artifact_doc_exists).length;
+const WAIT_FAMS=FAMS.length-LEAN_FAMS;
+const MAPPED_CH=CHS.filter(c=>c.family_id_mapped).length;
+const SUTH_FAMS=FAMS.filter(f=>(f.checker_progress?.sutherland_pages||[]).length);
+const SUTH_CH=OA.checker_counts?.sutherland_openai_challenges??30;
+/* Promoted claims sit INSIDE catalogue families; they are never extra nodes
+   and never added to the family count. Beal/FLT exist only as family 385. */
+const PROMOTED_IN=Object.fromEntries((CAT.promoted_overlays||[]).map(o=>[o.family_number,o.claim_id]));
+const FAMILY_OF_CLAIM=Object.fromEntries(Object.entries(PROMOTED_IN).map(([n,id])=>[id,n]));
+const DISCIPLINES=[...new Set(FAMS.map(f=>f.discipline))];
+const DISC_SHORT={"Number theory":"Number theory","Algebraic and complex geometry":"Alg. geom.","Algebra":"Algebra","Group theory":"Groups","Combinatorics":"Combinatorics","Convex and metric geometry":"Convex","Real and complex analysis":"Analysis","Functional analysis":"Functional","Partial differential equations":"PDE","Dynamical systems and ergodic theory":"Dynamics","Probability and statistical mechanics":"Probability","Differential geometry":"Diff. geom.","Topology":"Topology","Operator algebras":"Operator alg.","Mathematical physics":"Math physics","Mathematical logic":"Logic","Theoretical computer science":"Theory CS"};
+const DISC_COL={};DISCIPLINES.forEach((d,i)=>DISC_COL[d]=`hsl(${(i*137.5+210)%360} 32% 68%)`);
+const checkedCount=f=>(f.checker_progress?.challenges_with_independent_records||[]).length;
+const plural=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
+
+/* LaTeX from overview.tex: math through bundled KaTeX, TeX accents and
+   dashes in the surrounding words set as ordinary text. */
+const TEX_ACCENT={'"a':"ä",'"o':"ö",'"u':"ü",'"A':"Ä",'"O':"Ö",'"U':"Ü","'e":"é","'a":"á","'o":"ó","'E":"É","`e":"è","'i":"í","'u":"ú"};
+function texWords(s){
+ s=String(s??"").replace(/\\href\{([^}]+)\}\{([^}]+)\}/g,(m,u,t)=>"\u0001"+u+"\u0002"+t+"\u0003")
+  .replace(/\\H\{o\}/g,"ő").replace(/\{\\l\}/g,"ł").replace(/\{\\o\}|\\o\s/g,"ø")
+  .replace(/\\textquotesingle\s?/g,"'").replace(/\\(["'`][A-Za-z])/g,(m,k)=>TEX_ACCENT[k]||k[1])
+  .replace(/---/g,"—").replace(/--/g,"–").replace(/\\%/g,"%").replace(/\\&/g,"&").replace(/~/g," ");
+ return esc(s).replace(/\u0001([^\u0002]+)\u0002([^\u0003]+)\u0003/g,(m,u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t} ↗</a>`)}
+function safeMath(tex){try{return katex.renderToString(String(tex).replace(/\\gt\b/g,">").replace(/\\lt\b/g,"<"),{throwOnError:true})}
+ catch(e){return `<code class="texfallback">${esc(tex)}</code>`}}
+function texProse(s){return String(s??"").split(/(\$[^$]+\$)/g).map(p=>
+ p.startsWith("$")&&p.endsWith("$")&&p.length>2?safeMath(p.slice(1,-1)):texWords(p)).join("")}
+/* Plain text for canvas labels and aria: notation read, not raw delimiters. */
+function plainTex(s){return String(s??"")
+ .replace(/\$([^$]+)\$/g,(m,t)=>t.replace(/\\mathbb\s*\{?([A-Za-z])\}?/g,"$1").replace(/\\(log|exp|sin|cos|lim|max|min)\b/g," $1 ")
+  .replace(/\\[a-zA-Z]+/g," ").replace(/[{}\\^_]/g," ").replace(/\s+/g," ").trim())
+ .replace(/\\H\{o\}/g,"ő").replace(/\{\\l\}/g,"ł").replace(/\{\\o\}|\\o\s/g,"ø")
+ .replace(/\\textquotesingle\s?/g,"'").replace(/\\(["'`][A-Za-z])/g,(m,k)=>TEX_ACCENT[k]||k[1])
+ .replace(/--/g,"–").replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim()}
+/* CONTENTS abstracts: GitHub math ($`...`$) through KaTeX where it parses,
+   only <i>/<sub>/<sup> kept, everything else escaped text. A formula that
+   will not parse shows its LaTeX source, never a blank. */
+function abstractHTML(s){
+ const doc=new DOMParser().parseFromString(String(s??""),"text/html");
+ const text=t=>String(t).split(/(\$`[^`]+`\$|\$[^$]+\$)/g).map(p=>{
+   let m=p.match(/^\$`([^`]+)`\$$/)||p.match(/^\$([^$]+)\$$/);
+   return m?safeMath(m[1]):esc(p)}).join("");
+ const walk=n=>[...n.childNodes].map(c=>{
+   if(c.nodeType===3)return text(c.textContent);
+   if(c.nodeType!==1)return "";
+   const tag=c.tagName.toLowerCase(), inner=walk(c);
+   return tag==="i"||tag==="em"?`<em>${inner}</em>`:tag==="sub"?`<sub>${inner}</sub>`:tag==="sup"?`<sup>${inner}</sup>`:inner}).join("");
+ return walk(doc.body)}
+const stripMD=s=>String(s??"").replace(/\[([^\]]+)\]\([^)]+\)/g,"$1").replace(/\*\*/g,"").replace(/^\s*[-*]\s+/gm,"• ");
+
+const SNAPSHOT_LINE=`Catalogue snapshot · ${fmt(CAT_DATE,true)} · not timeline-scrubbed`;
+const UNKNOWN_LINE=`Exact formalized-manuscript count unknown: a Lean doc listed for a family is never an independent pass, and does not say every manuscript in it is formalized.`;
+
+function familyChips(f){const ch=checkedCount(f),p=PROMOTED_IN[f.family_number];
+ return `<span class="chip">${f.formal_artifact_doc_exists?"● Lean doc listed":"○ No Lean doc listed"}</span>`+
+ (ch?`<span class="chip chk">${plural(ch,"challenge")} with checker records</span>`:"")+
+ (p?`<span class="chip prom">Promoted claim inside</span>`:"")+
+ `<span class="chip">Peer review unverified</span>`}
+function familyRow(f){return `<button class="row famrow" data-family="${f.id}" data-testid="family-row-${f.family_number}">
+ <span class="famnum">${f.family_number}</span><span style="flex:1;min-width:0">
+ <b style="font-size:14.5px;line-height:1.35">${texProse(f.title_tex_verbatim_overview)}</b>
+ <span class="small" style="display:block;margin:3px 0 7px">${esc(f.discipline)} · ${plural((MS_BY_FAM[f.id]||[]).length,"manuscript")}</span>
+ <span class="chips">${familyChips(f)}</span></span><span>›</span></button>`}
+const prominence=(a,b)=>(checkedCount(b)>0)-(checkedCount(a)>0)||
+ (!!b.formal_artifact_doc_exists)-(!!a.formal_artifact_doc_exists)||a.family_number.localeCompare(b.family_number);
+
+/* Search index, built once: families, their manuscripts and exact-mapped
+   challenges, plus the collection, ETP and promoted claims. Unmapped
+   Comparator configs are reported as pool, never guessed onto a family. */
+let SEARCH_INDEX=null;
+function searchIndex(){if(SEARCH_INDEX)return SEARCH_INDEX;
+ SEARCH_INDEX=FAMS.map(f=>({kind:"family",id:f.id,f,
+  hay:(f.family_number+" "+f.title_verbatim_contents+" "+plainTex(f.title_tex_verbatim_overview)+" "+f.discipline+" "+
+   (MS_BY_FAM[f.id]||[]).map(m=>m.title_verbatim_contents+" "+m.abstract_verbatim_contents).join(" ")+" "+
+   (CH_BY_FAM[f.id]||[]).map(c=>c.name+" "+(c.yaml_declarations||[]).map(d=>d.declaration).join(" ")).join(" ")).toLowerCase()}));
+ D.claims.forEach(c=>SEARCH_INDEX.push({kind:"claim",id:c.id,c,hay:(plainTex(c.title)+" "+c.lab+" promoted claim "+(FAMILY_OF_CLAIM[c.id]?"family "+FAMILY_OF_CLAIM[c.id]:"")).toLowerCase()}));
+ (D.collections||[]).forEach(x=>SEARCH_INDEX.push({kind:"collection",id:x.id,x,hay:(x.title+" collection 41 statements levent").toLowerCase()}));
+ return SEARCH_INDEX}
+function runSearch(q){q=q.trim().toLowerCase();if(!q)return{items:[],pool:[]};
+ const terms=q.split(/\s+/);
+ const items=searchIndex().filter(e=>terms.every(t=>e.hay.includes(t)))
+  .sort((a,b)=>(a.kind==="family")-(b.kind==="family")||(a.f&&b.f?prominence(a.f,b.f):0));
+ const pool=CHS.filter(c=>!c.family_id_mapped&&terms.every(t=>(c.name+" "+(c.yaml_declarations||[]).map(d=>d.declaration).join(" ")).toLowerCase().includes(t)));
+ return{items,pool}}
+function searchResultsHTML(q){const{items,pool}=runSearch(q);
+ if(!q.trim())return "";
+ const rows=items.slice(0,14).map(e=>e.kind==="family"?familyRow(e.f):
+  e.kind==="claim"?`<button class="row" data-claim-open="${e.id}"><span class="famnum">★</span><span style="flex:1"><b>${prose(e.c.title)}</b>
+   <span class="small" style="display:block">Promoted claim${FAMILY_OF_CLAIM[e.id]?` · inside OpenAI family ${FAMILY_OF_CLAIM[e.id]}, not an extra family`:" · classical automation, formal partial"}</span></span><span>›</span></button>`
+  :`<button class="row" data-collection="${e.id}"><span class="famnum">41</span><span style="flex:1"><b>${esc(e.x.title)}</b>
+   <span class="small" style="display:block">One collection · not an Anthropic entry</span></span><span>›</span></button>`).join("");
+ return `<div class="searchhead">${items.length?`${plural(items.length,"result")}${items.length>14?" · first 14 shown":""}`:"No family, claim or collection matches."}</div>${rows}
+ ${pool.length?`<div class="small" style="padding:10px 18px">Also in the unmapped Comparator pool: ${pool.slice(0,6).map(c=>esc(c.name)).join(", ")}${pool.length>6?"…":""} — no family is guessed for ${pool.length===1?"it":"them"}.</div>`:""}`}
+
+
+/* Graph nodes: 380 OpenAI families + the Alpöge collection + ETP = 382,
+   around 17 source-discipline hubs. Deterministic layout (discipline grid,
+   golden-angle cluster order, jitter hashed from the stable id), so the
+   world never rearranges itself between visits or filters. Edges are
+   discipline membership from the source catalogue only — no similarity,
+   no inferred relationships, no lines to a lab. */
+function hash01(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return((h>>>0)%10000)/10000}
+const HUBS={},GNODES=[];let G_COLS=4,G_WORLD={w:1200,h:1500};
+(function buildGraph(){
+ DISCIPLINES.forEach((d,i)=>{
+  const t=Math.acos(1-2*(i+.5)/DISCIPLINES.length),p=i*2.39996;
+  HUBS[d]={d,x:0,y:0,x3:Math.sin(t)*Math.cos(p)*430,y3:Math.cos(t)*430,z3:Math.sin(t)*Math.sin(p)*430}});
+ /* Content nodes come from catalogue.graph itself (382): families carry
+    lean_doc, the collection and ETP carry lean_doc:null with
+    formal_waiting:false and their own formal_evidence — no Lean doc is
+    invented for them. Filters read formal_waiting. */
+ (CAT.graph?.nodes||[]).filter(n=>n.kind!=="discipline_hub").forEach(g=>{
+  const f=FAM_BY_ID[g.id];
+  GNODES.push({id:g.id,kind:g.kind==="catalogue_family"?"family":g.kind==="collection"?"collection":"claim",
+   f,num:g.family_number||(g.kind==="collection"?"41":"ETP"),d:g.discipline,
+   title:plainTex(g.label_tex||g.label||g.id),leanDoc:g.lean_doc,waiting:!!g.formal_waiting,
+   lean:!g.formal_waiting,formalEvidence:g.formal_evidence||(g.lean_doc?"lean_doc_listed":null),
+   checked:f?checkedCount(f):(g.checked_challenges||[]).length,
+   promoted:(g.promoted_claim_ids||[])[0]||null,major:!!g.prominent})});
+ if(!GNODES.length)FAMS.forEach(f=>GNODES.push({id:f.id,kind:"family",f,num:f.family_number,d:f.discipline,
+  title:plainTex(f.title_tex_verbatim_overview),leanDoc:!!f.formal_artifact_doc_exists,
+  waiting:!f.formal_artifact_doc_exists,lean:!!f.formal_artifact_doc_exists,
+  checked:checkedCount(f),promoted:PROMOTED_IN[f.family_number]||null}));
+ GNODES.forEach(n=>n.major=n.major||n.checked>0||!!n.promoted);
+ layoutGraph(4);
+})();
+/* Same deterministic clusters in a 4-column phone grid or a 6-column
+   wide grid; cluster order and jitter never change with data or filters. */
+function layoutGraph(cols){G_COLS=cols;
+ const rows=Math.ceil(DISCIPLINES.length/cols);
+ DISCIPLINES.forEach((d,i)=>{const row=(i/cols)|0,inRow=Math.min(cols,DISCIPLINES.length-row*cols);
+  HUBS[d].x=(cols-inRow)*150+((i%cols)+.5)*300;HUBS[d].y=(row+.5)*300});
+ G_WORLD={w:cols*300,h:rows*300};
+ const byD={};GNODES.forEach(n=>{(byD[n.d]??=[]).push(n)});
+ Object.values(byD).forEach(a=>a.forEach((n,i)=>{const h=HUBS[n.d];if(!h)return;
+  const ang=i*2.39996+(hash01(n.id)-.5)*.55, r=44+Math.sqrt(i+.6)*16.5+(hash01(n.id+"r")-.5)*12;
+  n.x=h.x+Math.cos(ang)*r*1.06;n.y=h.y+Math.sin(ang)*r*.94;
+  const rr=20+Math.sqrt(i+.6)*20;
+  n.x3=h.x3+Math.cos(ang)*rr;n.y3=h.y3+Math.sin(ang)*rr*.8;n.z3=h.z3+(hash01(n.id+"z")-.5)*130}))}
+const G={mode:"2d",filter:"all",query:"",scale:1,fit:1,ox:0,oy:0,ry:.6,rx:-.25,z3:1,fitted:false,sel:null,drawn:0,labels:0};
+const gVisible=n=>G.filter==="all"||(G.filter==="lean")===n.lean;
+let _qCache=["",null];
+const gQueryIds=()=>{if(_qCache[0]!==G.query)_qCache=[G.query,G.query.trim()?new Set(runSearch(G.query).items.map(e=>e.id)):null];return _qCache[1]};
+
+function mapScreen(){
+ return `<div id="mapwrap" data-testid="graph">
+ <div class="maphead"><h1>AI Formal Proof Tracker</h1>
+  <div class="small" data-testid="graph-counts">${FAMS.length} OpenAI families · ${MSS.length} manuscripts · ${DISCIPLINES.length} disciplines · Alpöge–Anonymous–Claude · ETP</div></div>
+ <div class="graphbar" role="group" aria-label="Graph filters and search">
+  ${[["all",`All ${GNODES.length}`],["lean","Lean/formal"],["waiting","Waiting"]].map(([k,n])=>
+   `<button class="gchip ${G.filter===k?"on":""}" data-gfilter="${k}" data-testid="filter-${k}" aria-pressed="${G.filter===k}">${n}</button>`).join("")}
+  <input id="gq" data-testid="graph-search" type="search" placeholder="⌕ Search" aria-label="Search families, manuscripts, challenges and claims" value="${esc(G.query)}" autocomplete="off">
+  <button class="gchip" id="gmode" data-testid="toggle-3d" aria-pressed="${G.mode==="3d"}">${G.mode==="3d"?"2D":"3D ⟳"}</button></div>
+ <div id="gcanvaswrap"><canvas id="gcanvas" data-testid="graph-canvas" role="img"
+   aria-label="Clustered graph of ${GNODES.length} nodes around ${DISCIPLINES.length} discipline hubs. The Claims tab has the same catalogue as a list."></canvas>
+  <div class="zoom"><button id="zin" data-testid="zoom-in" aria-label="Zoom in">+</button><button id="zout" data-testid="zoom-out" aria-label="Zoom out">−</button><button id="zreset" data-testid="zoom-reset" aria-label="Reset graph">⌂</button></div>
+  <div id="glegend">● Lean / formal&nbsp; ○ waiting&nbsp; <span class="ringkey"></span> checked / major</div>
+  <div id="gresults" data-testid="search-results" hidden></div></div>
+ <div class="sheet graphsheet"><div class="grab"></div>
+  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">
+   <span style="font-size:17px;font-weight:600;white-space:nowrap" data-testid="snapshot-label">Catalogue · ${fmt(CAT_DATE,true)}</span>
+   <span class="small" style="text-align:right">snapshot, not timeline-scrubbed</span></div>
+  <div class="small" style="margin-top:5px" data-testid="snapshot-note">${LEAN_FAMS} families with a Lean doc listed · ${WAIT_FAMS} without · exact formalized-manuscript count unknown. A Lean doc listed is never an independent pass.</div>
+  <details class="sheetdetails" data-testid="snapshot-details"><summary>What “Lean/formal” means</summary>
+   <div class="small" style="margin-top:4px">Lean/formal is those ${LEAN_FAMS} plus Alpöge and ETP, which have formal evidence but no Lean doc in the catalogue. The catalogue is a dated snapshot of the primary sources; promoted claims keep their own sourced event chronology. Tap a node for its page; tap a hub to zoom in.</div></details>
+ </div></div>`}
+
+/* Small claim-specific drawings inside major nodes (never flattened
+   notation): critical line, three powers, exponential curve, sphere,
+   implication diamond, statement cluster. */
+function glyphDrawing(ctx,n,x,y,r){if(r<5.5)return;ctx.save();ctx.strokeStyle="rgba(13,16,26,.85)";
+ ctx.fillStyle="rgba(13,16,26,.85)";ctx.lineWidth=1.3;const u=r*.55;
+ const line=(a,b,c,d)=>{ctx.beginPath();ctx.moveTo(x+a,y+b);ctx.lineTo(x+c,y+d);ctx.stroke()};
+ const dot=(a,b,s=1.4)=>{ctx.beginPath();ctx.arc(x+a,y+b,s,0,7);ctx.fill()};
+ if(n.num==="384"){line(0,-u,0,u);[-.6,0,.6].forEach(k=>dot(0,k*u))}
+ else if(n.num==="383"||n.num==="385"){[-.65,0,.65].forEach((k,i)=>line(k*u,u,k*u,u-(i+1)*u*.55))}
+ else if(n.num==="382"){ctx.beginPath();for(let i=0;i<=10;i++){const t=i/10,px=x-u+2*u*t,py=y+u-2*u*Math.pow(t,2.4);i?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.stroke()}
+ else if(n.num==="381"){ctx.beginPath();ctx.arc(x,y,u,0,7);ctx.stroke();ctx.beginPath();ctx.ellipse(x,y,u,u*.38,0,0,7);ctx.stroke()}
+ else if(n.kind==="claim"){line(0,-u,u,0);line(u,0,0,u);line(0,u,-u,0);line(-u,0,0,-u);dot(0,-u);dot(u,0);dot(0,u);dot(-u,0)}
+ else if(n.kind==="collection"){[[-.6,-.5],[.1,-.7],[.65,-.2],[-.3,.15],[.4,.35],[-.55,.65],[.15,.75]].forEach(([a,b])=>dot(a*u,b*u,1.5))}
+ ctx.restore()}
+
+function initMap(){const cv=$("#gcanvas");if(!cv)return;const ctx=cv.getContext("2d");
+ let W=0,H=0;
+ const fit=()=>{G.fit=Math.min(W/(G_WORLD.w+90),(H-38)/(G_WORLD.h+60));G.scale=G.fit;G.ox=W/2-G_WORLD.w/2*G.scale;G.oy=(H-38)/2-G_WORLD.h/2*G.scale;G.z3=1;G.ry=.6;G.rx=-.25;G.fitted=true};
+ const size=()=>{const r=cv.parentElement.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);
+  W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  const cols=W>H*1.15?6:4;
+  if(cols!==G_COLS){layoutGraph(cols);G.fitted=false}
+  if(!G.fitted)fit();else G.fit=Math.min(W/(G_WORLD.w+90),(H-38)/(G_WORLD.h+60))};
+ const proj3=o=>{let x=o.x3,y=o.y3,z=o.z3,a=x*Math.cos(G.ry)+z*Math.sin(G.ry);z=-x*Math.sin(G.ry)+z*Math.cos(G.ry);x=a;
+  a=y*Math.cos(G.rx)-z*Math.sin(G.rx);z=y*Math.sin(G.rx)+z*Math.cos(G.rx);y=a;
+  const k=Math.min(W,H*1.15)/1240*G.z3*1150/(1150+z);return{x:W/2+x*k,y:H/2+y*k,s:1150/(1150+z),z}};
+ const proj=n=>G.mode==="3d"?proj3(n):{x:n.x*G.scale+G.ox,y:n.y*G.scale+G.oy,s:1,z:0};
+ const hubP=d=>G.mode==="3d"?proj3(HUBS[d]):{x:HUBS[d].x*G.scale+G.ox,y:HUBS[d].y*G.scale+G.oy,s:1,z:0};
+ const zoomF=()=>G.mode==="3d"?G.z3:G.scale/G.fit;
+ function draw(){if(!W)size();ctx.clearRect(0,0,W,H);
+  const qids=gQueryIds(), zf=zoomF();
+  const items=GNODES.filter(gVisible).map(n=>({n,p:proj(n)})).sort((a,b)=>b.p.z-a.p.z);
+  G.drawn=items.length;G.labels=0;
+  ctx.lineWidth=.6;
+  items.forEach(({n,p})=>{const h=hubP(n.d);
+   ctx.strokeStyle=qids&&!qids.has(n.id)?"rgba(150,165,195,.04)":"rgba(150,165,195,.13)";
+   ctx.beginPath();ctx.moveTo(h.x,h.y);ctx.lineTo(p.x,p.y);ctx.stroke()});
+  const grow=Math.pow(Math.min(3.2,Math.max(1,zf)),.55);
+  items.forEach(({n,p})=>{const depth=G.mode==="3d"?Math.max(.25,Math.min(1,p.s*.95)):1;
+   let r=(n.major?7:n.lean?3.5:2.9)*(G.mode==="3d"?p.s*Math.pow(Math.min(2.4,Math.max(1,G.z3)),.5):grow);
+   if(n.major)r=Math.min(r,G.mode==="3d"?10:12.5);
+   ctx.globalAlpha=depth*(qids&&!qids.has(n.id)?.16:n.lean?1:.85);
+   ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);
+   if(n.lean){ctx.fillStyle=DISC_COL[n.d];ctx.fill()}else{ctx.strokeStyle=DISC_COL[n.d];ctx.lineWidth=1.2;ctx.stroke()}
+   if(n.checked||n.promoted||n.kind!=="family"){ctx.strokeStyle=n.promoted?"#E8E9EC":"#C9B078";ctx.lineWidth=n.promoted?1.8:1.3;
+    ctx.beginPath();ctx.arc(p.x,p.y,r+2.6,0,7);ctx.stroke()}
+   if(n.major)glyphDrawing(ctx,n,p.x,p.y,r);
+   n._p=p;n._r=r});
+  ctx.globalAlpha=1;ctx.textAlign="center";
+  /* Node labels by zoom, majors first, colliding labels yield. */
+  const taken=[],hubTaken=[];
+  const tryLabel=(text,x,y,font,color,list=taken)=>{ctx.font=font;const w=ctx.measureText(text).width;
+   const box={x:x-w/2-3,y:y-11,w:w+6,h:15};
+   if(box.x<2||box.x+box.w>W-2||box.y<2||box.y+box.h>H-44)return false;
+   if(list.some(b=>box.x<b.x+b.w&&b.x<box.x+box.w&&box.y<b.y+b.h&&b.y<box.y+box.h))return false;
+   list.push(box);if(list!==taken)taken.push(box);
+   ctx.strokeStyle="rgba(13,16,26,.95)";ctx.lineWidth=4;ctx.strokeText(text,x,y);
+   ctx.fillStyle=color;ctx.fillText(text,x,y);G.labels++;return true};
+  const visByD={};items.forEach(({n})=>visByD[n.d]=(visByD[n.d]||0)+1);
+  DISCIPLINES.forEach(d=>{const h=hubP(d);
+   if(G.mode==="3d"&&h.z>220){HUBS[d]._p=null;return}
+   HUBS[d]._p=h;HUBS[d]._r=G.mode==="3d"?Math.min(12.5,9*h.s):11.5*Math.min(1.5,Math.max(1,zf*.75));
+   taken.push({x:h.x-HUBS[d]._r,y:h.y-HUBS[d]._r,w:2*HUBS[d]._r,h:2*HUBS[d]._r});
+   hubTaken.push({x:h.x-HUBS[d]._r,y:h.y-HUBS[d]._r,w:2*HUBS[d]._r,h:2*HUBS[d]._r})});
+  /* Major circles reserve their space before NODE labels are placed, so a
+     node label is never drawn across a major node (B4). Hub labels use
+     hubTaken instead and paint over plain dots with a dark stroke. */
+  items.forEach(({n,p})=>{if(n.major)taken.push({x:p.x-(n._r||4)-2,y:p.y-(n._r||4)-2,w:2*(n._r||4)+4,h:2*(n._r||4)+4})});
+  DISCIPLINES.forEach(d=>{const h=HUBS[d]._p;if(!h)return;
+   const hr=HUBS[d]._r;
+   ctx.beginPath();ctx.arc(h.x,h.y,hr,0,7);ctx.fillStyle="#1C2331";ctx.fill();
+   ctx.strokeStyle=DISC_COL[d];ctx.lineWidth=1.4;ctx.stroke();
+   ctx.fillStyle="#E6E9F0";ctx.font="600 10.5px Roboto,sans-serif";
+   ctx.fillText(String(visByD[d]||0),h.x,h.y+3.5);HUBS[d]._p=h;HUBS[d]._r=hr;
+   if(!(G.mode==="3d"&&h.z>120)){
+    const lab=DISC_SHORT[d]||d,lf=`600 ${W<500?8.5:10}px Roboto,sans-serif`,
+     lc=G.mode==="3d"&&h.z>0?"#7D8798":"#C3CBDB";
+    /* Hub labels collide only against hub circles and other hub labels
+       (hubTaken): they are painted after the nodes with a dark stroke, so
+       they stay readable over plain dots, and all 17 survive the phone
+       default view. Node labels below still yield to major circles.
+       Below the hub first, then above, then a second row below. */
+    if(!tryLabel(lab,h.x,h.y+hr+13,lf,lc,hubTaken)&&!tryLabel(lab,h.x,h.y-hr-4,lf,lc,hubTaken))
+     tryLabel(lab,h.x,h.y+hr+27,lf,lc,hubTaken)}});
+  if(zf>1.35||qids){const order=[...items].sort((a,b)=>(b.n.major-a.n.major)||(b.n.checked-a.n.checked));
+   order.forEach(({n,p})=>{if(qids?!qids.has(n.id):(zf<2.3&&!n.major))return;
+    if(G.mode==="3d"&&p.z>160)return;
+    const t=(n.kind==="family"?n.num+" · ":"")+(n.title.length>38?n.title.slice(0,37)+"…":n.title);
+    tryLabel(t,p.x,p.y-(n._r||4)-6,(n.major?"600 ":"")+"10.5px Roboto,sans-serif",n.major?"#FFFFFF":"#C9CEDA")})}
+  window.__TRACKER_GRAPH_DRAW__=draw}
+ size();draw();
+ /* Controls stay local: typing or filtering never rebuilds the screen. */
+ const results=$("#gresults");
+ const showResults=()=>{const h=searchResultsHTML(G.query);results.innerHTML=h;results.hidden=!h};
+ showResults();
+ document.querySelectorAll("[data-gfilter]").forEach(b=>b.onclick=()=>{G.filter=b.dataset.gfilter;
+  document.querySelectorAll("[data-gfilter]").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b)});draw()});
+ $("#gq").addEventListener("input",e=>{G.query=e.target.value;showResults();draw()});
+ $("#gmode").onclick=e=>{G.mode=G.mode==="3d"?"2d":"3d";
+  e.currentTarget.textContent=G.mode==="3d"?"2D":"3D ⟳";e.currentTarget.setAttribute("aria-pressed",G.mode==="3d");draw()};
+ const zoomAt=(f,cx=W/2,cy=H/2)=>{if(G.mode==="3d"){G.z3=Math.min(3.2,Math.max(.55,G.z3*f))}
+  else{const ns=Math.min(G.fit*9,Math.max(G.fit*.6,G.scale*f));
+   G.ox=cx-(cx-G.ox)*ns/G.scale;G.oy=cy-(cy-G.oy)*ns/G.scale;G.scale=ns}draw()};
+ $("#zin").onclick=()=>zoomAt(1.35);$("#zout").onclick=()=>zoomAt(1/1.35);
+ $("#zreset").onclick=()=>{fit();draw()};
+ cv.addEventListener("wheel",e=>{e.preventDefault();const r=cv.getBoundingClientRect();
+  zoomAt(e.deltaY<0?1.14:1/1.14,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+ /* Pan / spin, pinch zoom, tap. One pointer drags, two pinch.
+    3D spin signs (Aaron's phone, Dec 17: the spin felt opposite to his
+    finger): measured with a real-input probe tracking the front-most node —
+    drag right +120px moved it LEFT 239px with ry+=dx (fixed: ry-=dx), while
+    drag down +110px moved it DOWN 124px with rx+=dy (kept). The playtest
+    re-asserts both directions from tracked node positions. */
+ const pts=new Map();let moved=0,pinch=0,mid=null;
+ cv.addEventListener("pointerdown",e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===1)moved=0;
+  try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+ cv.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;
+  const old=pts.get(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pts.size===1){const dx=e.clientX-old[0],dy=e.clientY-old[1];moved+=Math.abs(dx)+Math.abs(dy);
+   if(moved>3){if(G.mode==="3d"){G.ry-=dx*.008;G.rx=Math.max(-1.2,Math.min(1.2,G.rx+dy*.006))}
+    else{G.ox+=dx;G.oy+=dy}draw()}}
+  else if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),
+    m=[(a[0]+b[0])/2,(a[1]+b[1])/2],r=cv.getBoundingClientRect();moved=99;
+   if(pinch){if(G.mode!=="3d"&&mid){G.ox+=m[0]-mid[0];G.oy+=m[1]-mid[1]}
+    zoomAt(d/pinch,m[0]-r.left,m[1]-r.top)}
+   pinch=d;mid=m}});
+ const end=e=>{pts.delete(e.pointerId);if(pts.size<2){pinch=0;mid=null}};
+ cv.addEventListener("pointerup",e=>{const wasTap=moved<7&&pts.size===1;end(e);if(!wasTap)return;
+  const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  const hub=DISCIPLINES.find(d=>HUBS[d]._p&&Math.hypot(HUBS[d]._p.x-x,HUBS[d]._p.y-y)<Math.max(16,HUBS[d]._r||0));
+  if(hub&&G.mode==="2d"){const target=G.fit*3.4;G.scale=target;
+   G.ox=W/2-HUBS[hub].x*target;G.oy=H/2-HUBS[hub].y*target;draw();return}
+  let best=null,bd=28;
+  GNODES.filter(gVisible).forEach(n=>{if(!n._p)return;const d=Math.hypot(n._p.x-x,n._p.y-y);
+   const score=d-(n.major?5:0);if(score<bd){bd=score;best=n}});
+  if(best){G.sel=best.id;openNode(best)}});
+ cv.addEventListener("pointercancel",end);
+ cv.addEventListener("dblclick",e=>{const r=cv.getBoundingClientRect();
+  zoomAt(1.6,e.clientX-r.left,e.clientY-r.top)});
+ let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(document.body.contains(cv)){size();draw()}},120)})}
+function openNode(n){view=n.kind==="family"?{name:"family",id:n.id}:
+ n.kind==="collection"?{name:"collection",id:n.id}:{name:"claim",id:n.id};render()}
+
+
+/* ---------- Deep catalogue family page (7bA) ----------
+   Six separate rows, in words. No family verdict is derived, ever:
+   family_verdict is null in the data and checker records cover named
+   challenges at named commits only. */
+function progressRows(f){const t=f.tracks_display||{},cp=f.checker_progress||{};
+ const stmt=Array.isArray(t.statement_match)?t.statement_match:null;
+ const human=t.human_proof&&typeof t.human_proof==="object"?t.human_proof:null;
+ const rows=[
+  ["Released","released","In the catalogue",t.released],
+  ["Formal exists",f.formal_artifact_doc_exists?"listed":"waiting",
+   f.formal_artifact_doc_exists?"Lean doc listed — not a pass":"No Lean doc listed",
+   (t.formal_exists||"")+" · scope per manuscript: "+String(f.formal?.scope_per_manuscript||"").replaceAll("_"," ")+
+   ". "+(f.formal?.note||"")],
+  ["Independently checked",(cp.sutherland_pages||[]).length||(cp.other_primary||[]).length||(cp.isitsolved_receipts||[]).length?"records":"waiting",
+   checkedCount(f)?plural(checkedCount(f),"named challenge")+" with records":(cp.isitsolved_receipts||[]).length?"Automated receipt only":"No record in the audit",
+   (t.independently_checked||"")+". "+(cp.note||"Records cover the named challenges at the named commits only; no family-level verdict is derived.")],
+  ["Statement match",stmt?"records":"waiting",stmt?"Evidence for named challenges":"Unverified",
+   stmt?stmt.map(x=>x.challenge+": "+x.evidence).join(" "):t.statement_match],
+  ["Peer review","waiting","Unverified",t.peer_review],
+  ["Human proof",human?"records":"waiting",human?"Expert reading in progress — not a reconstruction":"None found / not assessed",
+   human?human.person+", "+human.date+": "+human.evidence:t.human_proof]];
+ return `<div class="card pad" data-testid="family-progress"><div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:6px">
+  <b>Progress, kept separate</b><span class="small">no family verdict</span></div>
+  ${rows.map(([name,state,word,detail])=>`<div class="prow">
+   <div class="prowhead"><b>${name}</b><span class="small">${esc(word)}</span></div>
+   <div class="track"><div class="fill ${state==="released"?"released":state==="listed"?"listed":state==="records"?"partial":""}"></div></div>
+   <p class="small" style="margin-top:6px">${prose(detail||"")}</p>
+   ${name==="Statement match"&&stmt?stmt.filter(x=>x.url).map(x=>`<p class="small"><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.challenge)} statement evidence ↗</a></p>`).join(""):""}
+   ${name==="Human proof"&&human?.url?`<p class="small"><a href="${esc(human.url)}" target="_blank" rel="noopener">Expert reading, primary page ↗</a></p>`:""}
+  </div>`).join("")}
+  <p class="small" style="margin-top:12px;color:#D3BE8D">⚠ Released, formal exists, independently checked, statement match, peer review and human proof are six different things. ${UNKNOWN_LINE}</p></div>`}
+
+function checkerCards(f){const cp=f.checker_progress||{};let out="";
+ out+=(cp.sutherland_pages||[]).map(s=>`<div class="card pad" data-testid="sutherland-${esc(s.page)}">
+  <div class="small">${esc(s.checker).toUpperCase()} · ${esc(s.page_date_utc)} UTC</div>
+  <b style="display:block;margin:6px 0">Sutherland page: ${esc(s.page)} — ${esc(s.current_state)}</b>
+  <p class="small">Commit checked <code>${esc(s.commit_checked)}</code>${CAT_COMMIT&&!CAT_COMMIT.startsWith(String(s.commit_checked).slice(0,8))?" — not the current catalogue commit":""} · Lean ${esc(s.lean||"")} · Mathlib <code>${esc(s.mathlib||"")}</code></p>
+  <p class="small" style="margin-top:7px"><b style="color:var(--txt)">Whole build:</b> ${prose(s.whole_build||"")}</p>
+  ${s.notes?`<p class="small" style="margin-top:7px;color:#D3BE8D">⚠ ${prose(s.notes)}</p>`:""}
+  <details><summary class="small">Checks run (${(s.checks||[]).length})</summary>
+   ${(s.checks||[]).map(c=>`<p class="small" style="margin-top:5px">· ${prose(c)}</p>`).join("")}</details>
+  <p class="small" style="margin-top:8px">⚠ ${prose(s.caveat||"")}</p>
+  <p style="margin-top:8px"><a href="${esc(s.url)}" target="_blank" rel="noopener">Checker page ↗</a></p></div>`).join("");
+ out+=(cp.other_primary||[]).map(s=>`<div class="card pad">
+  <div class="small">${esc(s.checker).toUpperCase()} · ${esc(s.page_date_utc||s.date||"")}${s.page_date_utc?" UTC":""}</div>
+  <p class="small" style="margin-top:7px">Commit <code>${esc(s.commit||"")}</code>${(s.challenges||[]).length?" · "+s.challenges.map(esc).join(", "):""}</p>
+  <p class="small" style="margin-top:7px">${prose(s.result||"")}</p>
+  ${s.statement_evidence?`<p class="small" style="margin-top:7px"><b style="color:var(--txt)">Statement:</b> ${prose(s.statement_evidence)}</p>`:""}
+  ${s.caveat?`<p class="small" style="margin-top:7px;color:#D3BE8D">⚠ ${prose(s.caveat)}</p>`:""}
+  <p style="margin-top:8px"><a href="${esc(s.url)}" target="_blank" rel="noopener">Primary checker page ↗</a></p></div>`).join("");
+ out+=(cp.isitsolved_receipts||[]).map(r=>`<div class="card pad">
+  <div class="small">ISITSOLVED AUTOMATED RECEIPT · <code>${esc(r.receipt_id)}</code></div>
+  <b style="display:block;margin:6px 0">${esc(r.verdict_verbatim_audit||"")}</b>
+  <p class="small">${esc(r.kind||"")}. Commit <code>${esc(r.commit||"")}</code>${r.modules_count?" · "+r.modules_count+" modules":""}${r.done_utc?" · "+esc(r.done_utc):""}</p>
+  ${(r.theorems||[]).length?`<p class="small" style="margin-top:6px">${r.theorems.map(t=>`<code>${esc(t)}</code>`).join("<br>")}</p>`:""}
+  <p class="small" style="margin-top:6px">Mapping: ${prose(r.mapping_basis||"")}. Build and axioms only — a memory or node failure is not a proof failure, and this is not a statement reading.</p></div>`).join("");
+ return out}
+
+function familyScreen(id){const f=FAM_BY_ID[id];if(!f)return `<div class="scroll"><div class="head"><h1>Family not in this snapshot</h1></div></div>`;
+ const ms=MS_BY_FAM[id]||[],cs=CH_BY_FAM[id]||[],prom=PROMOTED_IN[f.family_number],cp=f.checker_progress||{};
+ const missing=[];
+ if(!f.formal_artifact_doc_exists)missing.push("No Lean doc is listed for this family in the catalogue.");
+ else if(!f.lean_doc_parsed_partial)missing.push("This family's Lean doc was not read in the Dec 17 audit (38 of 253 docs read before a rate-limit hard stop), so per-manuscript formal scope is unverified.");
+ if(!checkedCount(f)&&!(cp.isitsolved_receipts||[]).length)missing.push("No independent checker record in the Dec 17 audit files.");
+ if(!Array.isArray(f.tracks_display?.statement_match))missing.push("No statement-match evidence beyond the lab's own files.");
+ missing.push("Peer review unverified — "+(/0 primary/.test(f.tracks_display?.peer_review||"")?"0 primary records found in the sources checked Dec 17, 2026, which is not “none exists”.":"not assessed per family in the Dec 17 audit."));
+ if(!(f.tracks_display?.human_proof&&typeof f.tracks_display.human_proof==="object"))
+  missing.push("Human proof: "+(f.tracks_display?.human_proof||"not assessed")+".");
+ return `<div class="scroll" data-testid="family-page-${f.family_number}">
+ <div class="head"><button class="back" data-go="${tab}">← Back</button>
+  <div class="small" style="letter-spacing:1.2px">OPENAI FAMILY ${f.family_number} · ${esc(f.discipline).toUpperCase()} · CATALOGUE RECORD, NOT A PROMOTED CLAIM</div>
+  <h1 style="margin-top:8px">${texProse(f.title_tex_verbatim_overview)}</h1>
+  <div class="sub">${plural(ms.length,"manuscript")} · ${SNAPSHOT_LINE}</div>
+  <div class="chips" style="margin-top:10px">${familyChips(f)}</div></div>
+ ${prom?`<div class="card"><button class="row" data-claim-open="${prom}" data-testid="promoted-inside">
+   <span class="famnum">★</span><span style="flex:1"><b>${prose(claim(prom).title)}</b>
+   <span class="small" style="display:block">Promoted claim inside this family — its own audited page, stage bars and manuscript hero. It is not an extra family and is never double-counted.</span></span><span>›</span></button></div>`:""}
+ ${f.family_number==="385"?`<div class="card pad"><b>Beal and Fermat live here only</b>
+   <p class="small" style="margin-top:6px">This catalogue family is the tracker's only Beal/FLT node. There is no separate promoted Beal or Fermat's Last Theorem claim, and no family verdict: the checker records below cover the named Beal and FermatLastTheorem challenges at the named commit.</p></div>`:""}
+ <div class="card pad"><div class="small" style="letter-spacing:1.2px">OPENAI CATALOGUE SUMMARY — LAB'S WORDING, NOT A TRACKER VERDICT</div>
+  <p style="margin-top:9px;line-height:1.65;font-size:14.5px">${texProse(f.summary_tex_verbatim_overview)}</p>
+  <p class="small" style="margin-top:10px">The lab's own caveats travel with it: “Not all have accompanying Lean formalizations.” “Some of the unformalized results could have issues.” Manuscripts are raw research data, not polished academic papers.</p></div>
+ ${progressRows(f)}
+ ${checkerCards(f)?`<div class="eyebrow">INDEPENDENT CHECKER RECORDS · NAMED CHALLENGES, NAMED COMMITS</div>${checkerCards(f)}`:""}
+ <div class="eyebrow">MANUSCRIPTS (${ms.length}) · ABSTRACTS AS TEXT, PINNED LINKS</div>
+ <div class="card pad" data-testid="family-manuscripts">${ms.map(m=>`<details class="msitem">
+   <summary>${abstractHTML(m.title_verbatim_contents)}${m.contents_suffix_note?` <span class="small">${esc(m.contents_suffix_note)}</span>`:""}</summary>
+   <p class="abstract">${abstractHTML(m.abstract_verbatim_contents)}</p>
+   <p class="small">Abstract verbatim from CONTENTS.md, notation set with KaTeX where it parses. Directory date ${esc(m.date_in_directory_name||"")} — not asserted as a public release date.</p>
+   <p class="small" style="margin-top:6px"><b style="color:var(--txt)">Formal scope:</b> ${esc(String(m.formal_scope||"").replaceAll("_"," "))}${(m.formal_scope_evidence||[]).length?" · "+m.formal_scope_evidence.map(esc).join("; "):""}<br>${esc(m.formal_scope_note||"")}</p>
+   <p style="margin-top:8px"><a href="${esc(m.manuscript_url_pinned)}" target="_blank" rel="noopener">Pinned manuscript ↗</a> <span class="small">${esc(m.manuscript_path)}</span></p>
+  </details>`).join("")}</div>
+ <div class="eyebrow">EXACT-MAPPED CHALLENGES (${cs.length})</div>
+ <div class="card pad" data-testid="family-challenges">${cs.length?cs.map(c=>`<details class="msitem">
+   <summary><code>${esc(c.name)}</code>${(c.checker_records||[]).length?` <span class="chip chk">checker record</span>`:""}</summary>
+   <p class="small" style="margin-top:7px"><b style="color:var(--txt)">Mapping basis:</b> ${prose(c.mapping_basis||"")}</p>
+   ${(c.yaml_declarations||[]).map(d=>`<p class="small" style="margin-top:5px"><code>${esc(d.declaration)}</code><br>${esc(d.file)}</p>`).join("")}
+   ${(c.checker_records||[]).map(r=>`<p class="small" style="margin-top:9px"><b style="color:var(--txt)">${esc(r.checker)}</b> · ${esc(r.page_date_utc)} UTC · commit <code>${esc(r.commit_checked)}</code><br>
+     ${prose(r.result_verbatim_audit||"")}${r.statement_evidence?"<br>Statement: "+prose(r.statement_evidence):""}<br>
+     <span style="color:#D3BE8D">⚠ ${prose(r.scope_note||"")}</span><br><a href="${esc(r.url)}" target="_blank" rel="noopener">Checker page ↗</a></p>`).join("")
+     ||`<p class="small" style="margin-top:7px">No independent record for this challenge in the Dec 17 audit. Listed is not checked.</p>`}
+   <p style="margin-top:8px"><a href="${esc(c.config_url_pinned)}" target="_blank" rel="noopener">Pinned Comparator config ↗</a></p>
+  </details>`).join("")
+  :`<p class="small">None exact-mapped in the audit files. ${CHS.length-MAPPED_CH} of ${CHS.length} known Comparator configs remain an unmapped pool — never guessed onto families.</p>`}</div>
+ <div class="eyebrow">WHAT IS MISSING</div>
+ <div class="card">${missing.map(m=>`<div class="timeline-row"><span>○</span><div class="small" style="flex:1">${prose(m)}</div></div>`).join("")}</div>
+ <div class="eyebrow">PRIMARY RESOURCES</div>
+ <div class="card">
+  ${f.lean_doc_url?`<div class="row"><a style="flex:1" href="${esc(f.lean_doc_url)}" target="_blank" rel="noopener">Pinned Lean doc, ${esc(f.lean_doc_path)} ↗</a></div>`:""}
+  <div class="row"><span class="small" style="flex:1">openai/math catalogue at pinned commit <code>${esc(CAT_COMMIT.slice(0,12))}</code> · CONTENTS.md and overview.tex · Apache-2.0. ${SNAPSHOT_LINE}.</span></div>
+  <div class="row"><a style="flex:1" href="https://github.com/openai/math" target="_blank" rel="noopener">openai/math — primary repository ↗</a></div></div>
+ <p class="small" style="padding:4px 24px">A formal pass alone does not settle a named conjecture, and this family has no derived verdict at all.</p></div>`}
+
+/* ---------- Screens ---------- */
+function catalogueCountsCard(){return `<div class="card pad" data-testid="catalogue-counts">
+ <b>OpenAI catalogue · ${fmt(CAT_DATE,true)} snapshot</b>
+ <div class="countgrid">
+  ${[[FAMS.length,"families"],[MSS.length,"manuscripts"],[DISCIPLINES.length,"disciplines"],
+     [LEAN_FAMS,"Lean doc listed"],[WAIT_FAMS,"no Lean doc listed"],[SUTH_FAMS.length,"Sutherland-checked families"]]
+    .map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join("")}</div>
+ <p class="small" style="margin-top:10px">${UNKNOWN_LINE} The lab's “~42%” has no numerator and is not encoded as a count. ${MAPPED_CH} of ${CHS.length} known Comparator configs are exact-mapped to families; ${CHS.length-MAPPED_CH} remain an unmapped pool. Pinned commit <code>${esc(CAT_COMMIT.slice(0,12))}</code>. ${SNAPSHOT_LINE}.</p></div>`}
+function sutherlandCaveats(){return `<p class="small" style="margin-top:8px;color:#D3BE8D">⚠ Commits differ per family (381 at 231fff3d; 382 and 384 at 0a7d702ba75d, not the current catalogue commit; 383 and 385 rerun at d8a83e95f278). Two whole-build non-completions travel with the records: the Schanuel leanchecker --fresh replay ran out of memory after 24h35m with no declaration rejected, and the Zilber–Pink leanchecker --fresh replay was interrupted after 7h and is not in its table. Checks were run with Claude Code: independence is from OpenAI, not from AI tooling. Statement match is separate; peer review 0 primary records found in the sources checked Dec 17, 2026 — unverified, not “none exists”.</p>`}
+function updates(){const evs=[...D.events].sort((a,b)=>new Date(b.event_at)-new Date(a.event_at));let day="";
+ return `<div class="scroll"><div class="head"><h1>Updates</h1><div class="sub">Primary developments only · ${SNAPSHOT_LINE}</div></div>
+ ${catalogueCountsCard()}
+ <div class="card pad" data-testid="sutherland-summary"><b>Sutherland: ${SUTH_FAMS.length} of ${FAMS.length} OpenAI families · ${SUTH_CH} challenges</b>
+  <p class="small" style="margin-top:6px">Families ${SUTH_FAMS.map(f=>f.family_number).join(", ")}. Per-challenge tables pass where listed; no family verdict is derived, and the other ${FAMS.length-SUTH_FAMS.length} families have no Sutherland page.</p>
+  ${sutherlandCaveats()}
+  <div class="chips" style="margin-top:10px">${SUTH_FAMS.map(f=>`<button class="chip chk" data-family="${f.id}">Family ${f.family_number} ›</button>`).join("")}</div></div>
+ ${(D.collections||[]).map(collectionCard).join("")}
+ <div class="eyebrow">PROMOTED CLAIMS · SOURCED EVENT CHRONOLOGY</div>
+ <p class="small" style="padding:0 24px 10px">Only promoted claims have an event chronology. The catalogue around them is a dated snapshot and is never scrubbed back in time.</p>
+ ${evs.map(e=>{const c=claim(e.claim_id),d=fmt(e.event_at),h=d!==day?(day=d,`<div class="eyebrow">${d.toUpperCase()}</div>`):"";
+  return `${h}<div class="card"><button data-claim-open="${c.id}" style="display:flex;gap:14px;padding:12px;width:100%">
+   <img class="thumb ${art(c).ms?"ms":""}" src="${art(c).img}" alt=""><span style="flex:1"><b style="line-height:1.35">${prose(c.title)}</b>
+   <span class="small" style="display:block;margin-top:4px">${prose(e.summary)}</span>
+   <span class="small">${esc(actor(e.actor_id)?.name||"")} · primary source</span></span></button>
+   <div style="padding:2px 14px 14px">${bar(c,stateAt(c,new Date(e.event_at).getTime()),false)}</div></div>`}).join("")}
+ <div class="eyebrow">OPENAI HISTORY HEADINGS (${(OA.releases_history||[]).length}) · LAB'S WORDING</div>
+ <p class="small" style="padding:0 24px 10px">The only dated catalogue headings in the source, withdrawals included. Directory dates are not release dates, and nothing here backdates the other families.</p>
+ <div class="card pad" data-testid="history-headings">${[...(OA.releases_history||[])].sort((a,b)=>b.date.localeCompare(a.date)).map(h=>`<details class="msitem">
+   <summary>${esc(h.heading_verbatim||h.date)}${(h.family_numbers_mentioned||[]).length?` <span class="small">· families ${h.family_numbers_mentioned.map(esc).join(", ")}</span>`:""}</summary>
+   <p class="small" style="margin-top:8px;white-space:pre-wrap">${esc(stripMD(h.text_verbatim_history||""))}</p>
+   ${(h.family_numbers_mentioned||[]).map(n=>{const f=FAMS.find(x=>x.family_number===n);return f?`<p style="margin-top:6px"><button class="chip" data-family="${f.id}">Family ${n} ›</button></p>`:""}).join("")}
+  </details>`).join("")}</div></div>`}
+
+let listFilter="all",listLimit=80,listQuery="";
+function catalogueListHTML(){
+ let fs=FAMS.filter(f=>listFilter==="all"||(listFilter==="lean")===!!f.formal_artifact_doc_exists);
+ if(listQuery.trim()){const ids=new Set(runSearch(listQuery).items.filter(e=>e.kind==="family").map(e=>e.id));fs=fs.filter(f=>ids.has(f.id))}
+ fs=[...fs].sort(prominence);
+ return `<div class="small" style="padding:0 24px 8px" data-testid="catalogue-list-count">${fs.length} families · checked first, then Lean doc listed, then formal-waiting · no score or ranking</div>
+ <div class="card">${fs.slice(0,listLimit).map(familyRow).join("")||`<div class="row"><span class="small">No family matches. Unmapped Comparator challenges stay in the pool, never guessed onto a family.</span></div>`}</div>
+ ${fs.length>listLimit?`<div style="padding:0 16px 14px"><button class="widebtn" data-list-more="1" data-testid="list-more">Show more · ${listLimit} of ${fs.length}</button></div>`:""}`}
+function claims(){return `<div class="scroll"><div class="head"><h1>Claims</h1>
+ <div class="sub" data-testid="claims-counts">${D.claims.length} promoted claims · 1 collection · ${FAMS.length} catalogue families · no scores. Extended Riemann, ${safeMath("abc")} and Schanuel sit inside families 384, 383 and 382 and are never double-counted.</div></div>
+ <div class="eyebrow">PROMOTED CLAIMS</div>
+ <div class="claimsgrid">${D.claims.map(c=>claimCard(c)).join("")}</div>${(D.collections||[]).map(collectionCard).join("")}
+ <div class="eyebrow">FULL OPENAI CATALOGUE · LIST EQUIVALENT OF THE GRAPH</div>
+ ${catalogueCountsCard()}
+ <div class="graphbar listbar" role="group" aria-label="Catalogue list filters">
+  ${[["all",`All ${FAMS.length}`],["lean","Lean listed"],["waiting","Waiting"]].map(([k,n])=>
+   `<button class="gchip ${listFilter===k?"on":""}" data-list-filter="${k}" data-testid="list-filter-${k}" aria-pressed="${listFilter===k}">${n}</button>`).join("")}
+  <input id="lq" data-testid="list-search" type="search" placeholder="⌕ Search" aria-label="Search the catalogue list" value="${esc(listQuery)}" autocomplete="off"></div>
+ <div id="catlist">${catalogueListHTML()}</div>
+ <div class="card">
+ <div class="row"><div style="flex:1"><b>Competition landmarks</b><div class="small">None in this build · no competition nodes on the graph</div></div></div>
+ <div class="row"><div style="flex:1"><b>Famous-conjecture landmarks</b><div class="small">${(D.landmarks||[]).map(l=>esc(l.name)).join(", ")} — open reference only, not graph nodes and carrying no verdicts</div></div></div></div></div>`}
+function initClaims(){const q=$("#lq");if(!q)return;
+ q.addEventListener("input",e=>{listQuery=e.target.value;listLimit=80;$("#catlist").innerHTML=catalogueListHTML()})}
+
+function labs(){const st=D.claims.filter(c=>c.lab_id==="openai").map(c=>stateAt(c));
+ return `<div class="scroll"><div class="head"><h1>Labs</h1><div class="sub">Labs and collaborations · no ranking, no scores, no reliability percentage</div></div>
+ <div class="card"><button data-go="lab" style="display:block;width:100%"><span class="hero" style="display:block;height:150px"><img src="assets/zeta-3d.png" alt=""></span>
+ <span style="display:flex;gap:14px;align-items:center;padding:18px"><span class="mono">OAI</span>
+ <span style="flex:1"><span class="title">OpenAI</span><span class="small" style="display:block" data-testid="lab-counts">${FAMS.length} families · ${MSS.length} manuscripts · ${DISCIPLINES.length} disciplines · 3 promoted claims inside them · Lean</span>
+ <span style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px"><span class="chip">${LEAN_FAMS} Lean doc listed</span>
+ <span class="chip">${WAIT_FAMS} formal-waiting</span><span class="chip chk">${SUTH_FAMS.length} Sutherland-checked families</span>
+ <span class="chip">${st.filter(s=>s.formal_check==="passed").length} promoted formal passed</span><span class="chip">peer unverified</span></span></span><span>›</span></span></button></div>
+ ${catalogueCountsCard()}
+ ${(D.collections||[]).map(collectionCard).join("")}
+ <div class="card"><button class="row" data-claim-open="equational-theories-2025"><span class="mono">ETP</span><span style="flex:1"><b>Equational Theories Project</b><div class="small">Classical automation · human collaboration · Lean · formal partial, graph extension external to Lean</div></span><span>›</span></button></div>
+ <div class="eyebrow">INDEPENDENT CHECKERS</div><div class="card">
+ ${D.actors.filter(a=>a.kind==="person").map(a=>`<button class="row" data-checker="${a.id}"><span class="mono" style="background:#303442;color:#B9C0CF">${esc(a.name.split(" ").map(x=>x[0]).join(""))}</span>
+  <span style="flex:1"><b>${esc(a.name)}</b><div class="small">${esc(a.affiliation)}${a.id==="sutherland-andrew"?` · ${SUTH_FAMS.length} OpenAI families, ${SUTH_CH} challenges`:""}</div></span><span>›</span></button>`).join("")}</div>
+</div>`}
+function lab(){return `<div class="scroll"><div class="head"><button class="back" data-go="labs">← Labs</button>
+ <div style="display:flex;gap:14px;align-items:center"><span class="mono">OAI</span><div><h1>OpenAI</h1>
+ <div class="sub">${FAMS.length} families · ${MSS.length} manuscripts · <span class="chip">Lean</span> · ${SNAPSHOT_LINE}</div></div></div></div>
+ ${catalogueCountsCard()}
+ <div class="card pad"><b>Coverage, plainly</b>
+  <p class="small" style="margin-top:6px">${LEAN_FAMS} families have a Lean doc listed and ${WAIT_FAMS} do not; 38 of the 253 Lean docs were read before a rate-limit hard stop, so the exact formalized-manuscript count is unknown and a Lean doc listed is never an independent pass. Sutherland has pages for ${SUTH_FAMS.length} families (${SUTH_CH} challenges); ${MAPPED_CH} of ${CHS.length} known Comparator configs are exact-mapped and ${CHS.length-MAPPED_CH} stay unmapped. Peer review: 0 primary records found in the sources checked Dec 17, 2026 for families 381–385, not assessed per family elsewhere. Human proof: no reconstruction found in the scope checked; one expert reading in progress on family 381.</p>
+  ${sutherlandCaveats()}</div>
+ <div class="eyebrow">PROMOTED CLAIMS, INSIDE THEIR FAMILIES</div>
+ ${D.claims.filter(c=>c.lab_id==="openai").map(c=>claimCard(c)).join("")}
+ <div class="card">
+  <button class="row" data-go="claims"><span style="flex:1"><b>Browse all ${FAMS.length} families</b><div class="small">The catalogue list, with search and formal filters</div></span><span>›</span></button>
+  <div class="row"><div style="flex:1"><b>Contributors / project leads</b>
+  <div class="small">Not named in the primary sources checked. The repository credits an unnamed internal model; no names are inferred.</div></div></div>
+  <div class="row"><div style="flex:1"><b>Lab caveats</b><div class="small">“Not all have accompanying Lean formalizations.” “Some of the unformalized results could have issues.” Manuscripts are raw research data, rather than polished academic papers.</div></div></div>
+  <div class="row"><a href="https://github.com/openai/math" target="_blank" rel="noopener">openai/math — primary repository ↗</a></div></div></div>`}
+function checker(id){const a=actor(id),evs=D.events.filter(e=>e.actor_id===id);
+ return `<div class="scroll">${id==="sutherland-andrew"?`<div class="card" style="margin-top:16px"><img class="photo" src="assets/sutherland.jpg" alt="Andrew Sutherland at MIT in 2016"><div class="small" style="padding:8px 14px">Ken Richardson · CC BY-SA 4.0 · Wikimedia Commons · cropped, same licence</div></div>`:""}<div class="head"><button class="back" data-go="labs">← Labs</button><h1>${esc(a.name)}</h1>
+ <div class="sub">${esc(a.affiliation)} · independent checker, not the lab</div></div>
+ <div class="card pad"><b>Method</b><p class="small" style="margin-top:6px">${prose(a.checker_profile?.methods||"")}</p>
+ ${(a.checker_profile?.scope_limits||[]).map(s=>`<p class="small" style="margin-top:10px">⚠ ${prose(s)}</p>`).join("")}
+ ${(a.checker_profile?.pages||[]).map(u=>`<p style="margin-top:10px"><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)} ↗</a></p>`).join("")}</div>
+ ${id==="sutherland-andrew"?`<div class="card pad" data-testid="checker-catalogue"><b>OpenAI catalogue: ${SUTH_FAMS.length} of ${FAMS.length} families · ${SUTH_CH} challenges</b>
+  <p class="small" style="margin-top:6px">Families ${SUTH_FAMS.map(f=>f.family_number).join(", ")}, across 8 pages. Records cover named challenges at named commits only; no family verdict is derived, and the rest of the catalogue has no Sutherland page.</p>
+  ${sutherlandCaveats()}
+  <div class="chips" style="margin-top:10px">${SUTH_FAMS.map(f=>`<button class="chip chk" data-family="${f.id}">Family ${f.family_number} ›</button>`).join("")}</div></div>`:""}
+ ${id==="rubinstein-michael"?`<div class="card pad"><b>OpenAI catalogue</b><p class="small" style="margin-top:6px">Duplicates family 384 only, 2 challenges, with the audit's one hand statement read. Statement evidence elsewhere is source-text or lab files, not a hand review.</p>
+  <div class="chips" style="margin-top:10px"><button class="chip chk" data-family="openai-family-384">Family 384 ›</button></div></div>`:""}
+ <div class="eyebrow">RECORDED CHECKS ON PROMOTED CLAIMS</div><div class="card">${evs.map(e=>`<button class="row" data-claim-open="${e.claim_id}">
+  <span style="flex:1"><b>${prose(claim(e.claim_id).title)}</b><div class="small">${fmt(e.event_at)} · ${prose(e.summary)}</div></span><span>›</span></button>`).join("")}</div></div>`}
+
+function collectionCard(x){const a=CAT.alpoge_collection||{},k=a.counts||{};
+ return `<div class="card"><button data-collection="${x.id}" style="display:block;width:100%">
+ <span class="hero" style="display:block;height:120px"><img src="assets/collection.png" alt="Computed schematic of 41 statements"></span>
+ <span style="display:block;padding:15px 17px"><span class="title">${esc(x.title)}</span>
+ <span class="small" style="display:block;margin:5px 0 10px">One collection · ${k.published_statements||41} published statements · ${k.target_theorems_reported||59} target theorems · ${k.further_listed||62} further listed, ${k.further_standalone||60} standalone · not an Anthropic entry</span>
+ <span style="display:flex;gap:7px;flex-wrap:wrap"><span class="chip">Formal passed · readable edition</span><span class="chip">Statement unverified</span><span class="chip">Peer unverified</span></span></span></button></div>`}
+function collectionScreen(id){const x=byId(D.collections,id),a=CAT.alpoge_collection||{},k=a.counts||{};
+ const items=a.published_statements||[],further=a.further_theorems||[];
+ return `<div class="scroll" data-testid="collection-page"><div class="hero"><img src="assets/collection.png" alt="Computed schematic of 41 statements"><span class="badge">Computed schematic · static</span></div>
+ <div class="head" style="padding-top:16px"><button class="back" data-go="${tab}">← Back</button><h1>${esc(x.title)}</h1>
+ <div class="sub">One collection, one graph node · Lean · not an Anthropic entry</div></div>
+ <div class="card pad"><b>Who did what</b><p class="small" style="margin-top:6px">${prose(a.authorship_label||x.role_label)}</p>
+ <p class="small" style="margin-top:10px">No model version, division of work, anonymous identity or lab role for this release in the primary sources checked. Affiliation leads for other projects are not evidence this is an Anthropic lab release.</p>
+ <p class="small" style="margin-top:10px">Statements ${fmt(x.statements_announced_at,true)} · proofs ${fmt(x.proofs_released_at,true)} · readable edition checked ${fmt(x.checked_at,true)}</p></div>
+ <div class="card pad" data-testid="collection-counts"><b>Counts, exactly</b>
+  <div class="countgrid">${[[k.published_statements||41,"published statements"],[k.proof_files||56,"proof files"],
+   [k.target_theorems_reported||59,"target theorems"],[k.per_target_checks_reported||448,"checks, 8 per proof file"],
+   [k.further_listed||62,"further listed"],[k.further_standalone||60,"further standalone"]]
+   .map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join("")}</div>
+  <p class="small" style="margin-top:10px">${esc(k.checks_arithmetic||"56 proof-file exports, 8 checks each")}. ${k.further_checks||480} further checks pass on the ${k.further_standalone||60} standalone theorems; the other 2 listed are conditional Artin forms. 41 plus 62 is not the total mathematics: the source holds unlisted internal theorems, and one announced candidate has no file.</p>
+  ${(a.more_than_41_plus_62||[]).map(m=>`<p class="small" style="margin-top:6px">· ${prose(m)}</p>`).join("")}</div>
+ <div class="card pad"><b>Formal check, statement, peer, human — separate</b><p class="small" style="margin-top:6px">${prose(x.formal_summary)}</p>
+ <p class="small" style="margin-top:10px;color:#D3BE8D">⚠ ${prose(x.statement_note)} Comparison checks prove exactly the published statement, not its intended meaning. Further theorems are unverified except partial Formal Conjectures bridges, and a bridge is not a proof check.</p>
+ <p class="small" style="margin-top:10px">Peer review and human proof: none found in the primary sources checked through Dec 17, 2026 — absence in sources checked, not proof of none. The readable edition is renamed Lean, not a human proof.</p></div>
+ <div class="eyebrow">${items.length||41} PUBLISHED STATEMENTS</div><div class="card">${(items.length?items:x.items).map(i=>`<div class="row"><span style="color:#8FB8AE">✓</span>
+  <div style="flex:1;min-width:0"><b style="font-size:14px;overflow-wrap:anywhere">${esc(i.name)}</b>
+  <div class="small">${esc(i.field_group_rubinstein||"")}${i.field_group_rubinstein?" · ":""}Formal passed · statement unverified · peer unverified</div></div></div>`).join("")}</div>
+ <div class="eyebrow">FURTHER THEOREMS · GROUPED IN THIS COLLECTION, NEVER PINS</div>
+ <div class="card pad"><b>${k.further_listed||x.further.listed} listed · ${k.further_standalone||x.further.standalone_checked} standalone</b>
+ <p class="small" style="margin-top:6px">${prose(x.further.note)}</p>
+ ${further.map(i=>`<details class="msitem"><summary>${esc(i.name)}${i.standalone_statement?"":` <span class="chip">conditional, no standalone statement</span>`}</summary>
+   <p class="small" style="margin-top:7px">${esc(i.editorial_group||"")} · edition-chosen name and statement, not announced by the authors.<br>
+   Formal: ${esc(i.formal_check||"")} · Statement: ${esc(i.statement_match||"")} · Peer: ${esc(i.peer_review||"")}${i.notes?"<br>"+prose(i.notes):""}</p></details>`).join("")}</div>
+ <div class="eyebrow">PRIMARY RESOURCES</div><div class="card">${(a.sources?.length?a.sources.map(u=>({label:u,url:u})):x.resources).map(r=>`<div class="row"><a style="flex:1" href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.label)} ↗</a></div>`).join("")}</div></div>`}
+
+function claimScreen(id){const c=claim(id),st=stateAt(c),evs=eventsFor(id),sv=c.statement_view||{};
+ const trust=[...evs].reverse().find(e=>(e.trust_base||[]).length);
+ const lag=STAGES.slice(1).map(([k,n])=>{const ch=st.changes[k];
+  return `<div class="row"><b style="flex:1">${n}</b><span class="small">${ch?WORD[ch.to]+" · "+fmt(ch.event.event_at)+" ("+Math.max(0,Math.round((new Date(ch.event.event_at)-new Date(st.released.event_at))/36e5))+" h after release)":"Waiting · "+daysAt({until:LATEST,lastChange:null,released:st.released})+" days since release"}</span></div>`}).join("");
+ return `<div class="scroll">
+ <div class="hero ${art(c).ms?"ms":""}"><img src="${art(c).img}" alt="${esc(art(c).alt)}"><span class="badge">${esc(art(c).cap)}</span></div>
+ <div class="head" style="padding-top:16px"><button class="back" data-go="${tab}">← Back</button>
+ <h1>${prose(c.title)}</h1><div class="sub">${esc(c.lab)} · <span class="chip">${esc(c.proof_assistant)}</span> · ${plural(c.challenges.length,"challenge")} · ${daysAt(st)} days at this stage</div></div>
+ ${FAMILY_OF_CLAIM[c.id]?`<div class="card"><button class="row" data-family="openai-family-${FAMILY_OF_CLAIM[c.id]}" data-testid="claim-family-link"><span class="famnum">${FAMILY_OF_CLAIM[c.id]}</span><span style="flex:1"><b>Catalogue family ${FAMILY_OF_CLAIM[c.id]}</b><span class="small" style="display:block">This promoted claim sits inside that family; the family page has every manuscript and checker record, with no family verdict. Not double-counted.</span></span><span>›</span></button></div>`:""}
+ <div class="card statement">${prose(sv.ordinary_statement||c.claim_summary)}<div class="small" style="margin-top:8px">${esc(sv.ordinary_kind||"")}</div></div>
+ <div class="card pad"><div style="display:flex;justify-content:space-between;margin-bottom:14px"><b>Progress</b><span class="small">Milestones, not a percentage · tap a stage</span></div>
+ ${bar(c,st,true,true)}
+ <div class="wait"><span class="dot"></span><div><b>Waiting on</b><div class="small">${waitingOn(st)} · peer review none found through ${fmt(D.meta.data_date)}</div></div></div></div>
+ <div class="card">${humanLane(c)}</div>
+ <div class="eyebrow">WHAT WOULD SETTLE THIS</div><div class="card">${c.settlement_requirements.map(s=>`<div class="timeline-row"><span>◎</span>
+   <div><b>${esc((STAGES.find(([k])=>k===s.track)||[])[1]||s.track)}</b><div class="small">${prose(s.requirement)}</div></div></div>`).join("")}</div>
+ ${sv.formal_text?`<div class="eyebrow">FORMAL STATEMENT · ${esc(sv.proof_assistant||c.proof_assistant).toUpperCase()}</div>
+ <div class="card pad"><pre>${esc(sv.formal_text)}</pre><p class="small" style="margin-top:10px">${esc(sv.declaration)} · ${esc(sv.file)}<br>${prose(sv.note||"")}</p>
+ <p style="margin-top:8px"><a href="${esc(sv.url)}" target="_blank" rel="noopener">Pinned challenge file ↗</a></p></div>`:""}
+ <div class="eyebrow">EVIDENCE TIMELINE</div><div class="card">${[...evs].reverse().map(e=>`<div class="timeline-row">
+   <span style="color:var(--blue)">◷</span><div style="flex:1"><b>${fmt(e.event_at,true)} · ${esc(actor(e.actor_id)?.name||"")}</b>
+   <div class="small">${prose(e.summary)}</div><div class="small" style="margin-top:5px">${prose(e.detail)}</div>
+   ${(e.caveats||[]).map(x=>`<div class="small" style="margin-top:5px;color:#D3BE8D">⚠ ${prose(x)}</div>`).join("")}
+   ${source(e.source_id)?`<div style="margin-top:6px"><a href="${esc(source(e.source_id).url)}" target="_blank" rel="noopener">Primary source ↗</a></div>`:""}</div></div>`).join("")}</div>
+ ${trust?`<div class="eyebrow">TRUST BASE · LATEST RECORDED CHECK</div><div class="card">${trust.trust_base.map(t=>`<div class="row">
+   <span>${t.status==="checked"?"✓":t.status==="assumed"?"◐":"○"}</span><div style="flex:1"><b style="font-size:14px">${esc(t.item.replace(/_/g," "))}</b>
+   <div class="small">${esc(t.status.replace(/_/g," "))} · ${prose(t.note)}</div></div></div>`).join("")}</div>`:""}
+ <div class="eyebrow">VERIFICATION LAG</div><div class="card">${lag}</div>
+ <div class="eyebrow">PRIMARY RESOURCES</div><div class="card">${c.resources.map(r=>`<div class="row"><a style="flex:1" href="${esc(r.url)}" target="_blank" rel="noopener">${prose(r.label)} ↗</a></div>`).join("")}</div>
+ <p class="small" style="padding:4px 24px">A formal pass alone does not settle a named conjecture. Offline data ${fmt(D.meta.data_date,true)}; primary pages rechecked ${fmt(D.meta.last_successful_check,true)}.</p></div>`}
+
+function stageScreen(id,k){const c=claim(id),st=stateAt(c),name=(STAGES.find(([x])=>x===k)||[])[1],s=stageState(st,k);
+ const evs=eventsFor(id).filter(e=>k==="released"?e.kind==="claim_released":
+  k==="formal_check"?(e.track_changes||[]).some(t=>t.track===k)||e.kind==="independent_check":
+  k==="statement_match"?(e.track_changes||[]).some(t=>t.track===k)||/Formal Conjectures/.test(e.summary):
+  (e.track_changes||[]).some(t=>t.track===k));
+ const settle=c.settlement_requirements.filter(x=>x.track===k);
+ return `<div class="scroll"><div class="head"><button class="back" data-claim-open="${id}">← ${prose(c.title)}</button>
+ <h1>${name}${k==="formal_check"?" check":k==="statement_match"?" match":""}</h1>
+ <div class="sub">${WORD[s]} · ${esc(c.proof_assistant)} · evidence below, caveats included</div></div>
+ <div class="card pad">${bar(c,st,true,true)}</div>
+ ${evs.length?evs.map(e=>{const ch=(e.track_changes||[]).find(t=>t.track===k);
+  return `<div class="card pad"><div class="small">${fmt(e.event_at,true).toUpperCase()} · ${esc(actor(e.actor_id)?.name||"")}</div>
+  <b style="display:block;margin:7px 0;line-height:1.45">${prose(e.summary)}</b>
+  ${ch?`<p class="small">✓ Scope: ${prose(ch.scope||"")}</p>${ch.gap?`<p class="small" style="color:#D3BE8D;margin-top:6px">◐ Did not settle: ${prose(ch.gap)}</p>`:""}`:""}
+  ${(e.challenge_results||[]).length?`<div style="margin-top:12px">${e.challenge_results.map(r=>{const chn=byId(c.challenges,r.challenge_id);
+    return `<div class="small" style="padding:4px 0">${r.result==="passed"?"✓":"◐"} <b style="color:var(--txt)">${esc(chn?.name||r.challenge_id)}</b> — ${prose(r.note||r.result)}</div>`}).join("")}</div>`:""}
+  <p class="small" style="margin-top:10px">${prose(e.detail)}</p>
+  ${(e.not_checked||[]).map(x=>`<p class="small" style="margin-top:6px">○ Not checked: ${prose(x)}</p>`).join("")}
+  ${(e.caveats||[]).map(x=>`<p class="small" style="margin-top:6px;color:#D3BE8D">⚠ ${prose(x)}</p>`).join("")}
+  ${source(e.source_id)?`<p style="margin-top:10px"><a href="${esc(source(e.source_id).url)}" target="_blank" rel="noopener">${esc(source(e.source_id).url)} ↗</a></p>`:""}</div>`}).join("")
+ :`<div class="card pad"><b>None found</b><p class="small" style="margin-top:6px">No ${name.toLowerCase()} record in the sources checked through ${fmt(D.meta.data_date,true)}. Absence of evidence, not proof none exists.</p></div>`}
+ ${settle.map(x=>`<div class="card pad"><b>What would settle this</b><p class="small" style="margin-top:6px">${prose(x.requirement)}</p></div>`).join("")}</div>`}
+
+function humanScreen(id){const c=claim(id),st=stateAt(c);
+ if(c.human_proof)return `<div class="scroll"><div class="head"><button class="back" data-claim-open="${id}">← ${prose(c.title)}</button><h1>Human proof</h1><div class="sub">${esc(c.human_proof.label)}</div></div><div class="card pad"><p class="small">${prose(c.human_proof.note)}</p><p class="small" style="margin-top:10px">Parallel lane: this does not replace the formal check or peer review.</p></div></div>`;
+ const steps=[["AI manuscript + formal artifact",fmt(st.released.event_at,true),true],["Proof outline","None found"],["Key lemmas explained","None found"],
+ ["Expert exposition","None found"],["Independent human proof","None found"],["Human paper","None found"]];
+ return `<div class="scroll"><div class="head"><button class="back" data-claim-open="${id}">← ${prose(c.title)}</button>
+ <div style="display:flex;align-items:start"><div style="flex:1"><h1>Human proof</h1><div class="sub">From ${esc(c.proof_assistant)} to reasoning people can read · checked ${fmt(D.meta.data_date)}</div></div>
+ <button class="info" id="humaninfo" aria-label="What counts as a human proof">ⓘ</button></div></div>
+ ${humanInfo?`<div class="card pad"><b>What counts</b><p class="small" style="margin-top:6px">A primary record of expert mathematicians constructing or explaining a human proof or its reasoning — an outline, exposition, or independent proof. It runs in parallel: it neither replaces the formal check nor counts as peer review. None was found in the sources checked through ${fmt(D.meta.data_date,true)}.</p></div>`:""}
+ <div class="card"><div class="hero ${art(c).ms?"ms":""}" style="${art(c).ms?"":"height:110px"}"><img src="${art(c).img}" alt=""></div><div style="padding:20px 4px 10px">
+ ${steps.map(([a,b,done],i)=>`<div style="display:flex;gap:16px;padding:0 20px"><div style="display:flex;flex-direction:column;align-items:center">
+  <div style="width:34px;height:34px;border-radius:50%;background:${done?"#7E97B0":"#30313E"};display:grid;place-items:center;font-weight:700;color:${done?"#0D1020":"#AEB6D6"}">${done?"✓":i}</div>
+  ${i<steps.length-1?`<div style="width:3px;height:34px;background:#30365A"></div>`:""}</div>
+  <div style="padding-top:4px"><b>${a}</b><div class="small">${b}</div></div></div>`).join("")}</div></div></div>`}
+
+/* ---------- Shell ---------- */
+const TABS=[["map","Map","◇"],["updates","Updates","◷"],["claims","Claims","☰"],["labs","Labs","⬡"]];
+function render(scrollTop=true){
+ $("#nav").innerHTML=TABS.map(([k,n,i])=>`<button data-tab="${k}" class="${tab===k?"on":""}" aria-current="${tab===k}"><span class="ic">${i}</span><span>${n}</span></button>`).join("");
+ const v=view;
+ $("#app").innerHTML=v.name==="map"?mapScreen():v.name==="updates"?updates():v.name==="claims"?claims():
+  v.name==="labs"?labs():v.name==="lab"?lab():v.name==="checker"?checker(v.id):
+  v.name==="family"?familyScreen(v.id):v.name==="collection"?collectionScreen(v.id):v.name==="claim"?claimScreen(v.id):v.name==="stage"?stageScreen(v.id,v.stage):humanScreen(v.id);
+ if(v.name==="map")initMap();
+ if(v.name==="claims")initClaims();
+ const hi=$("#humaninfo");if(hi)hi.onclick=()=>{humanInfo=!humanInfo;render(false)};
+ if(scrollTop){const s=$(".scroll");if(s)s.scrollTop=0}}
+document.addEventListener("click",e=>{
+ const t=e.target.closest("[data-tab],[data-claim-open],[data-stage],[data-human],[data-go],[data-checker],[data-collection],[data-layer],[data-family],[data-list-filter],[data-list-more]");if(!t)return;
+ if(t.dataset.listMore){listLimit+=80;const el=$("#catlist");if(el)el.innerHTML=catalogueListHTML();return}
+ else if(t.dataset.listFilter){listFilter=t.dataset.listFilter;listLimit=80;
+  document.querySelectorAll("[data-list-filter]").forEach(x=>{const on=x===t;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});
+  const el=$("#catlist");if(el)el.innerHTML=catalogueListHTML();return}
+ else if(t.dataset.family)view={name:"family",id:t.dataset.family};
+ else if(t.dataset.layer){layers[t.dataset.layer]=!layers[t.dataset.layer]}
+ else if(t.dataset.tab){tab=t.dataset.tab;view={name:tab};if(tab==="map")snap=SNAPS.length-1}
+ else if(t.dataset.stage)view={name:"stage",id:t.dataset.claim,stage:t.dataset.stage};
+ else if(t.dataset.human){view={name:"human",id:t.dataset.human};humanInfo=false}
+ else if(t.dataset.collection)view={name:"collection",id:t.dataset.collection};
+ else if(t.dataset.checker)view={name:"checker",id:t.dataset.checker};
+ else if(t.dataset.claimOpen)view={name:"claim",id:t.dataset.claimOpen};
+ else if(t.dataset.go){view={name:t.dataset.go};if(TABS.some(([k])=>k===t.dataset.go))tab=t.dataset.go}
+ render()});
+
+/* Unobtrusive QA hooks: state and node screen positions, no data mutation
+   beyond the same navigation a tap would do. */
+window.__TRACKER_QA__={
+ state:()=>({view:view.name,id:view.id||null,tab,mode:G.mode,filter:G.filter,query:G.query,
+  nodes:GNODES.length,families:FAMS.length,manuscripts:MSS.length,disciplines:DISCIPLINES.length,
+  leanFamilies:LEAN_FAMS,waitingFamilies:WAIT_FAMS,visible:G.drawn,labels:G.labels,
+  scale:+G.scale.toFixed(4),fit:+G.fit.toFixed(4),zoom:+(G.mode==="3d"?G.z3:G.scale/G.fit).toFixed(3),
+  ox:Math.round(G.ox),oy:Math.round(G.oy),ry:+G.ry.toFixed(3),rx:+G.rx.toFixed(3),z3:+G.z3.toFixed(3),sel:G.sel,cols:G_COLS,
+  snapshot:SNAPSHOT_LINE,commit:CAT_COMMIT}),
+ nodes:()=>GNODES.map(n=>({id:n.id,kind:n.kind,num:n.num,d:n.d,lean:n.lean,leanDoc:n.leanDoc,waiting:n.waiting,formalEvidence:n.formalEvidence,checked:n.checked,
+  promoted:n.promoted||null,major:!!n.major,visible:gVisible(n),
+  x:n._p?Math.round(n._p.x):null,y:n._p?Math.round(n._p.y):null,r:n._r?+n._r.toFixed(1):null})),
+ hubs:()=>DISCIPLINES.map(d=>({d,count:GNODES.filter(n=>n.d===d&&gVisible(n)).length,
+  x:HUBS[d]._p?Math.round(HUBS[d]._p.x):null,y:HUBS[d]._p?Math.round(HUBS[d]._p.y):null})),
+ search:q=>{const r=runSearch(q);return{items:r.items.map(e=>e.id),pool:r.pool.map(c=>c.name)}},
+ openFamily:id=>{view={name:"family",id};render()},
+ go:name=>{view={name};if(TABS.some(([k])=>k===name))tab=name;render()}};
+render();

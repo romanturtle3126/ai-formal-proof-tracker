@@ -1,0 +1,324 @@
+{
+  "fields": [
+    {
+      "id": "number-theory",
+      "name": "Number Theory",
+      "parent": null,
+      "color": "#3d5a73",
+      "polygon": [
+        [
+          30,
+          50
+        ],
+        [
+          430,
+          30
+        ],
+        [
+          470,
+          170
+        ],
+        [
+          440,
+          390
+        ],
+        [
+          300,
+          450
+        ],
+        [
+          60,
+          410
+        ],
+        [
+          25,
+          210
+        ]
+      ],
+      "label": {
+        "x": 240,
+        "y": 75
+      }
+    },
+    {
+      "id": "algebraic-geometry",
+      "name": "Algebraic Geometry",
+      "parent": null,
+      "color": "#5a4a6b",
+      "polygon": [
+        [
+          430,
+          30
+        ],
+        [
+          700,
+          25
+        ],
+        [
+          720,
+          160
+        ],
+        [
+          600,
+          230
+        ],
+        [
+          470,
+          170
+        ]
+      ],
+      "label": {
+        "x": 575,
+        "y": 80
+      }
+    },
+    {
+      "id": "analysis",
+      "name": "Analysis",
+      "parent": null,
+      "color": "#3f6258",
+      "polygon": [
+        [
+          700,
+          25
+        ],
+        [
+          975,
+          40
+        ],
+        [
+          980,
+          200
+        ],
+        [
+          820,
+          240
+        ],
+        [
+          720,
+          160
+        ]
+      ],
+      "label": {
+        "x": 845,
+        "y": 90
+      }
+    },
+    {
+      "id": "combinatorics",
+      "name": "Combinatorics",
+      "parent": null,
+      "color": "#6b5a3d",
+      "polygon": [
+        [
+          440,
+          390
+        ],
+        [
+          600,
+          230
+        ],
+        [
+          760,
+          300
+        ],
+        [
+          720,
+          470
+        ],
+        [
+          520,
+          500
+        ],
+        [
+          300,
+          450
+        ]
+      ],
+      "label": {
+        "x": 545,
+        "y": 385
+      }
+    },
+    {
+      "id": "discrete-geometry",
+      "name": "Discrete Geometry",
+      "parent": null,
+      "color": "#66504a",
+      "polygon": [
+        [
+          720,
+          160
+        ],
+        [
+          820,
+          240
+        ],
+        [
+          980,
+          200
+        ],
+        [
+          975,
+          380
+        ],
+        [
+          760,
+          300
+        ],
+        [
+          600,
+          230
+        ]
+      ],
+      "label": {
+        "x": 800,
+        "y": 270
+      }
+    },
+    {
+      "id": "algebra",
+      "name": "Algebra",
+      "parent": null,
+      "color": "#4a5d3f",
+      "polygon": [
+        [
+          25,
+          210
+        ],
+        [
+          60,
+          410
+        ],
+        [
+          300,
+          450
+        ],
+        [
+          280,
+          615
+        ],
+        [
+          35,
+          615
+        ]
+      ],
+      "label": {
+        "x": 150,
+        "y": 530
+      }
+    },
+    {
+      "id": "universal-algebra-logic",
+      "name": "Universal Algebra and Logic",
+      "parent": null,
+      "color": "#54496b",
+      "polygon": [
+        [
+          300,
+          450
+        ],
+        [
+          520,
+          500
+        ],
+        [
+          500,
+          615
+        ],
+        [
+          280,
+          615
+        ]
+      ],
+      "label": {
+        "x": 400,
+        "y": 592
+      }
+    },
+    {
+      "id": "probability",
+      "name": "Probability",
+      "parent": null,
+      "color": "#3d606b",
+      "polygon": [
+        [
+          520,
+          500
+        ],
+        [
+          720,
+          470
+        ],
+        [
+          760,
+          615
+        ],
+        [
+          500,
+          615
+        ]
+      ],
+      "label": {
+        "x": 625,
+        "y": 550
+      }
+    },
+    {
+      "id": "topology-geometry",
+      "name": "Topology and Differential Geometry",
+      "parent": null,
+      "color": "#5d4f3a",
+      "polygon": [
+        [
+          760,
+          300
+        ],
+        [
+          975,
+          380
+        ],
+        [
+          970,
+          615
+        ],
+        [
+          760,
+          615
+        ],
+        [
+          720,
+          470
+        ]
+      ],
+      "label": {
+        "x": 855,
+        "y": 480
+      }
+    },
+    {
+      "id": "theoretical-cs",
+      "name": "Theoretical Computer Science",
+      "parent": null,
+      "color": "#46536b",
+      "polygon": [
+        [
+          470,
+          170
+        ],
+        [
+          600,
+          230
+        ],
+        [
+          440,
+          390
+        ]
+      ],
+      "label": {
+        "x": 505,
+        "y": 255
+      }
+    }
+  ]
+}

@@ -1,0 +1,171 @@
+# Update log
+
+## 2026-12-17 — local web app build (data December 16, 2026)
+
+- Complete Material 3 web app in `www/` (Map / Updates / Claims / Labs),
+  repo-ready for Capacitor; no GitHub writes, no APK built in this lane.
+- Primary recheck 2026-12-17 01:52 ET: Sutherland ERH (page 2026-12-14 01:05
+  UTC), abc (2026-12-15 14:23 UTC), Schanuel (2026-12-14 01:05 UTC),
+  Rubinstein (2026-12-12 22:19 UTC), and openai/math current commit
+  `d8a83e95f278` — all unchanged from the December 16 data; no verdict changed.
+- Node style A per Aaron (glyph centre + lab badge, lab-identity fallback
+  only when no glyph/drawing is possible; plain-text OpenAI, no logo).
+- Stage bars are milestones in words, never percentages; human-proof lane
+  "none found"; 20 awaiting audit as titles only.
+
+## 2026-12-17 — scope expansion audit
+
+- ETP from arXiv:2512.07087v2 (2025-12-16): classical automation, formal
+  partial (external graph extension), statement/peer waiting.
+- Alpöge–Anonymous–Claude from Sutherland's MIT pages (2026-12-16 16:08 and
+  15:38 UTC) and readable-edition README (commit 91ea0fd9): 41 statements,
+  15 projects, 448 checks / 59 targets / 50 replays pass; 62 further listed,
+  60 standalone, 480 checks pass. No lab entry established.
+- Fermat from Sutherland's Beal page (2026-12-15 15:21 UTC): deduced from
+  claimed Beal, not a Wiles formalization; held with the Beal decision.
+
+## 2026-12-17 — full catalogue data (graph C, data lane)
+
+- Prior shipped app + APK v1.0.1 backed up first to
+  `../backups/app-v1.0.1-pre-graph-c-2026-12-17T1023ET/` (95 manifest
+  entries verified; APK sha256 8cd8d91c…3700).
+- Schema v2: `data/catalogue.json` imported reproducibly from the local
+  Dec 17 expansion audit (`scripts/build-data.mjs --import-audit`, no
+  network; the pending/quarantine `other` lane is stripped in the import).
+  380 OpenAI families / 752 manuscripts / 17 disciplines, 253 Lean doc
+  listed / 127 not, exact formalized count unknown (215 docs unfetched),
+  86 exact-mapped + 372 unmapped challenges, Sutherland 5 families / 30
+  challenges with OOM/interrupted/no-fresh caveats, Alpöge 41/59/62/60,
+  graph 382 content nodes + 17 hubs. Snapshot, not timeline-scrubbed.
+- Fixed the shipped Alpöge URL case (lowercase canonical) in sources,
+  collections and actors; validator now refuses the wrong case, family
+  verdicts, formalized counts, unbased mappings, scrubbed catalogues and
+  pending candidates. Validator clean; `www/data.js` minified, offline.
+
+## 2026-12-17 — graph C formal QA/fix (local Chromium only)
+
+- Durable `scripts/playtest-graph-c.mjs`, screenshots `playtest-graph-c/`
+  (32; old `playtest/` untouched). Real CDP input, phone 390x844 touch +
+  desktop 1440x900 mouse: **83/83** — counts 382/380/752/17, hub sums,
+  pan/pinch/wheel, filters All 382 / Lean/formal 255 / Waiting 127,
+  Schanuel + unmapped-pool search, hub zoom, node tap family 383
+  (Zilber-Pink caveats), 385, waiting 001, promoted cross-link/back,
+  Alpöge, ETP, 3D spin pixel+state change, Updates/Claims/Labs, no
+  range slider on Map/Updates and snapshot wording, KaTeX, no
+  pending-candidate/Nexus/Formal Papers text on the checked screens,
+  overflow/errors/offline, reload. Validator clean.
+- Bugs fixed (scenarios B1-B5 in the script header): graph "Lean listed"
+  implied 255 Lean docs -> "Lean/formal" with 253 + Alpöge/ETP (formal
+  evidence, lean_doc null) spelled out; Claims list filter jumped scroll
+  to top; phone default map dropped 2 hub labels + clipped search;
+  zoomed labels across major circles/under zoom buttons; "1 challenges".
+- Chromium-only perf (headless, --disable-gpu): script navigate+settle 970ms phone
+  viewport / 685ms desktop, mean of 30 canvas draws 0.72/0.66ms. Real device,
+  finger gestures, frame rate, physics feel, APK: unproven. No GitHub.
+
+## 2026-12-17 — graph C shipped locally + debug APK v1.1.0
+
+- Aaron approved graph C on Dec 17 morning for the real web/APK build:
+  full catalogue, formalized prominent and unformalized formal-waiting /
+  filterable, 2D clustered hubs by default with a 3D toggle. He disliked
+  the multicolour background and proposed the Obsidian-like clustered graph.
+- Counts / honesty: 382 content nodes + 17 discipline hubs; 380 OpenAI
+  families / 752 manuscripts; 253 with a Lean doc listed / 127 waiting.
+  Exact formalized count is unknown (215 docs unfetched), so no exact
+  formalized total is claimed. The "Lean/formal" filter shows 255 =
+  253 Lean-doc-listed + Alpöge and ETP (formal evidence, `lean_doc` null),
+  spelled out in the UI. Catalogue is a snapshot, not timeline-scrubbed
+  (no range slider on Map/Updates). Validator clean; pending/quarantine
+  candidates are stripped in the import and refused by the validator —
+  none shipped.
+- Backup before the change: `../backups/app-v1.0.1-pre-graph-c-2026-12-17T1023ET/`
+  (prior shipped app + APK v1.0.1).
+- QA: formal Chromium playtest **83/83**, phone 390x844 touch + desktop
+  1440x900 mouse, 32 screenshots in `playtest-graph-c/` (details in the
+  graph C formal QA/fix section above).
+- APK rebuilt locally from the current fixed `www/`:
+  `../apk-manual/build/ai-formal-proof-tracker-debug.apk`, versionName
+  1.1.0 / versionCode 3 (from 1.0.1 / 2), 2,261,128 bytes, sha256
+  `b4eb9e278b3f471fe4a98c264f55051b3012850ebc2778edeac5d9d0953b40d1`.
+  Placeholder package `io.github.aiformaltracker` unchanged, minSdk 24,
+  targetSdk 36, manual native WebView shell (not Capacitor/Gradle),
+  debug-signed, apksigner Verifies (v2 true, v3 true, 1 signer), no
+  permissions declared at all (no INTERNET). 38 `assets/www/` files;
+  every packaged file's sha256 matches the current shipped `www/`
+  (data.js `2c9e62b5…cfef1`, js/app.js `7ab91c28…f6c`,
+  css/app.css `06fad7f7…e97a9`). A `unzip | grep -q` pipefail/SIGPIPE race
+  in `build-apk.sh` verification was fixed (listing captured once); the
+  APK itself had no packaging issue and no web UI/data was changed.
+- Statically verified only. Unproven: install/launch on a real phone,
+  emulator run, finger pan/pinch, 3D spin feel / frame rate / physics,
+  safe-area/back behaviour, external links, on-device offline, and
+  legibility on a real screen. No GitHub fetches or writes, no publishing,
+  no contacts.
+
+## v1.1.1 (Dec 17, Aaron's real-phone fixes)
+
+- Aaron's phone test of v1.1.0: 2D pan/pinch smooth, hub/node taps correct,
+  Schanuel search/open/Android back alright, external links good, 3D fun —
+  but the 3D spin moved opposite to his finger, and his screenshot showed
+  the title clipped at the top, oversized 3D hubs/glyphs, and a Catalogue
+  sheet taking ~1/3 of the screen.
+- 3D spin: `G.ry -= dx*.008` (rx sign kept). Measured, not guessed: on
+  v1.1.0 a +120px right drag moved the front-most tracked node LEFT 239px
+  and a +110px down drag moved it DOWN 124px; after the fix the same drags
+  move it RIGHT 73px and DOWN 124px. Playtest B6 asserts both directions
+  from tracked node positions on phone and desktop.
+- Safe area: web CSS now pads the map header and section heads with
+  `env(safe-area-inset-top)`; the native shell also applies an initial
+  status-bar-height padding before the insets listener refines it.
+  Playtest B7 simulates a 34px inset (title top 48px, padding 48px) and
+  asserts no clipping at zero inset.
+- Polish, same graph C and data: 2D hubs 13 -> 11.5px, 3D hubs capped at
+  12.5px, major nodes capped at 10px in 3D / 12.5px in 2D; hub labels
+  collide only against hubs/labels (painted over plain dots with a dark
+  stroke), fall back below -> above -> second row, and far-side 3D hub
+  labels (z>120) are skipped; node labels still yield to major circles.
+  Catalogue sheet: short visible note + collapsed "What Lean/formal
+  means" details — phone canvas 465px at 390x844, 536px at 412x915.
+- QA: validator clean; playtest-graph-c 95/95 (phone 390x844 touch,
+  desktop 1440x900 mouse, plus a 412x915 phone-aspect subset), screenshots
+  inspected. Prior v1.1.0 app/APK backed up at
+  `backups/app-v1.1.0-pre-v1.1.1-2026-12-17/`.
+- APK rebuilt: versionName 1.1.1 / versionCode 4, 2,261,128 bytes, sha256
+  `b7388fd15f055335a598154eb92a82c9d30f18eae777ba59cab94670d1661823`,
+  package `io.github.aiformaltracker` unchanged, same debug key,
+  apksigner Verifies (v2/v3, 1 signer), no permissions at all, 38
+  `assets/www/` files all identical to shipped `www/`. Clean-named copy
+  at project root: `ai-formal-proof-tracker.apk` (same sha256).
+- Statically verified only; Aaron to retest 3D spin direction and the
+  title on his phone. No GitHub fetches or writes, no publishing.
+
+## Text-only repo rework (Dec 17, connector snapshot)
+
+- Aaron chose, over manually drag-uploading binaries, to rework the build so
+  a GitHub connector UTF-8 snapshot upload alone suffices.  Local only; no
+  GitHub fetches or writes.
+- Mechanism: all 29 used binaries (9 `www/assets` images — including the
+  Sutherland CC BY-SA photo and the manuscript/hero images — and 20 KaTeX
+  woff2 fonts; 1,687,287 bytes total) are stored as wrapped base64 UTF-8
+  payloads in `binary-assets/` with a size+SHA-256 `manifest.json`.
+  `scripts/materialize-assets.mjs` (dependency-free, no network) decodes and
+  hash-verifies them; `scripts/encode-binary-assets.mjs` regenerates payloads
+  after an intentional asset change.  Decoded binaries are `.gitignore`'d.
+  Base64 for every class was chosen over an npm-package restore for the fonts
+  because it is uniform, offline, and hash-exact — no CI network dependency.
+- One build command everywhere: `npm run build` = validate + build-data +
+  materialize-assets.  Pages workflow runs it before the Pages upload;
+  Android workflow runs it before `npm install` / Capacitor sync.
+- Clean-tree proof (scratch copy with all decoded binaries deleted):
+  `npm run build` regenerated 29/29 binaries byte-identical to the pre-rework
+  shipped files (SHA-256 vs backup `backups/app-pre-textonly-2026-12-17/`),
+  the regenerated `www/` tree is identical to the shipped tree, validator
+  clean, and the graph-C playtest against the materialized tree passed 95/95.
+- Snapshot simulation (repo set respecting `.gitignore`): **67 files,
+  11,216,039 bytes (10.70 MiB)** — within the connector limits (<= 2000 files,
+  <= 16 MiB); every file valid UTF-8; targeted credential scan clean (no
+  private keys, token formats, credential assignments, or surrogates; the
+  word "secret" occurs only inside catalogue manuscript titles); no keystore,
+  APKs, backups, or playtest screenshots in the set.
+- No `www/` content changed (byte-identical), so the v1.1.1 APK stands as
+  shipped; no APK rebuild was needed.

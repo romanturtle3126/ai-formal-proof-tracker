@@ -1,0 +1,26 @@
+{
+  "releases": [
+    {
+      "id": "openai-2026-12-12-manuscripts",
+      "title": "December 12 mathematics manuscripts and Lean formalizations",
+      "lab": "OpenAI",
+      "lab_id": "openai",
+      "source_id": "openai-math-repository",
+      "event_at": "2026-12-12T17:28:30Z",
+      "event_precision": "second",
+      "commit": "0a7d702ba75db81ba09de7600adeefcd637588c1",
+      "note": "Commit 'Add December 12 mathematics manuscripts and Lean formalizations' as recorded in the daily check state; commit hash also shown on checker pages and pinned repository links re-read 2026-12-16. Only the three audited claims are members in v0; the full catalog is not encoded."
+    },
+    {
+      "id": "openai-2026-12-14-manuscripts",
+      "title": "December 14 mathematics manuscripts and Lean formalizations (PR #9)",
+      "lab": "OpenAI",
+      "lab_id": "openai",
+      "source_id": "openai-math-repository",
+      "event_at": "2026-12-15T07:46:08Z",
+      "event_precision": "second",
+      "commit": "d8a83e95f2784780115951f4e26343f0de305676",
+      "note": "Merge commit recorded in the Dec 15 check state; repository current commit re-read 2026-12-16 matches. No v0 claim is a member: its manuscripts are quarantined candidates. The $abc$ rerun was at this commit, but $abc$ was released Dec 12."
+    }
+  ]
+}

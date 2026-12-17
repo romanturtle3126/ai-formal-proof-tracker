@@ -1,0 +1,289 @@
+{
+  "quarantine": [
+    {
+      "id": "openai-vojta-2026",
+      "kind": "candidate_claim",
+      "title": "Vojta (OpenAI, Dec 2026)",
+      "primary_links": [
+        "https://math.mit.edu/~drew/vojta/",
+        "https://github.com/openai/math"
+      ],
+      "reason": "Recorded but not audited (spec §3.1.2); Dec 14 snapshot may be stale. Enumerate challenges, read checker page fresh, separate tracks before any node.",
+      "status": "awaiting_aaron",
+      "recorded_at": "2026-12-16",
+      "verdicts": null
+    },
+    {
+      "id": "openai-effective-zilber-pink-2026",
+      "kind": "candidate_claim",
+      "title": "Effective Zilber–Pink (OpenAI)",
+      "primary_links": [
+        "https://math.mit.edu/~drew/zilber-pink/",
+        "https://github.com/openai/math"
+      ],
+      "reason": "Not audited; dated snapshot only. Re-verify fresh.",
+      "status": "awaiting_aaron",
+      "recorded_at": "2026-12-16",
+      "verdicts": null
+    },
+    {
+      "id": "openai-padic-schanuel-leopoldt-2026",
+      "kind": "candidate_claim",
+      "title": "$p$-adic Schanuel / Leopoldt (OpenAI)",
+      "primary_links": [
+        "https://math.mit.edu/~drew/leopoldt/",
+        "https://github.com/openai/math"
+      ],
+      "reason": "Not audited; decide with Aaron one node or two (spec §10.2).",
+      "status": "awaiting_aaron",
+      "recorded_at": "2026-12-16",
+      "verdicts": null
+    },
+    {
+      "id": "openai-beal-2026",
+      "kind": "candidate_claim",
+      "title": "Beal's conjecture (OpenAI, PR #9)",
+      "primary_links": [
+        "https://math.mit.edu/~drew/beal/",
+        "https://github.com/openai/math"
+      ],
+      "reason": "Primary Sutherland page found and read 2026-12-17 (page 2026-12-15 15:21 UTC). Node decision still Aaron's; Fermat corollary held with it. No verdict encoded in quarantine.",
+      "status": "awaiting_aaron",
+      "recorded_at": "2026-12-16",
+      "verdicts": null
+    },
+    {
+      "id": "openai-flt-2026",
+      "kind": "candidate_claim",
+      "title": "Fermat's Last Theorem from Beal (OpenAI) — node decision pending",
+      "primary_links": [
+        "https://math.mit.edu/~drew/beal/",
+        "https://github.com/openai/math"
+      ],
+      "reason": "Audited 2026-12-17 from Sutherland's primary page (2026-12-15 15:21 UTC, commit d8a83e95f278): NOT ai_formalized_human_proof and not a formalization of Wiles. Fermat is deduced in one short module from the claimed Beal proof, sharing all its mathematical content; statement is Mathlib's FermatLastTheorem. AI-formalized-human-proof is eligible in scope (Aaron 2026-12-17), but this material is not an example. Held with its parent Beal node decision rather than promoted alone as a corollary; no verdict encoded in quarantine.",
+      "status": "awaiting_aaron",
+      "recorded_at": "2026-12-16",
+      "verdicts": null
+    },
+    {
+      "id": "openai-family-385-others",
+      "kind": "candidate_claim",
+      "title": "Powerful progressions; simultaneous adelic comparison; absolute spectral height inequalities",
+      "primary_links": [
+        "https://github.com/openai/math"
+      ],
+      "reason": "Named in PR #9 record; no checker state on record. Research from repository catalog (752 manuscripts / 380 families per README re-read 2026-12-16 — catalog enumeration not done in v0).",
+      "status": "awaiting_aaron",
+      "recorded_at": "2026-12-16",
+      "verdicts": null
+    },
+    {
+      "id": "openai-full-catalog",
+      "kind": "candidate_claim",
+      "title": "Full December 12 / repository catalog",
+      "primary_links": [
+        "https://github.com/openai/math"
+      ],
+      "reason": "Audit covers three claims; catalog is authority for the rest. Enumerate and propose nodes to Aaron, do not assume a count from coverage.",
+      "status": "awaiting_aaron",
+      "recorded_at": "2026-12-16",
+      "verdicts": null
+    },
+    {
+      "id": "unresolved-lead-scientific-american-bugs",
+      "kind": "unresolved_lead",
+      "title": "Unspecified 'bugs in certain other proofs' (Scientific American)",
+      "primary_links": [
+        "https://www.scientificamerican.com/article/math-war-erupts-as-openai-undercuts-anthropic-proof-claims/"
+      ],
+      "reason": "Unresolved lead only (§1.3): names no proof, bug, checker or statement error; never mapped onto a claim.",
+      "status": "awaiting_aaron",
+      "recorded_at": "2026-12-16",
+      "verdicts": null
+    },
+    {
+      "id": "erdos-728",
+      "kind": "candidate_claim",
+      "title": "Erdős Problem #728",
+      "primary_links": [
+        "https://arxiv.org/abs/2601.07421v2"
+      ],
+      "reason": "Likely research candidate; 'major' debatable. Verify artifact, axioms, statement match, peer review, latest version. Candidate from spec §3.2, not an entry; no verdicts encoded.",
+      "status": "awaiting_aaron",
+      "recorded_at": "2026-12-16",
+      "verdicts": null
+    },
+    {
+      "id": "alphaproof-nexus",
+      "kind": "candidate_claim",
+      "title": "AlphaProof Nexus — Erdős and OEIS problems",
+      "primary_links": [
+        "https://arxiv.org/pdf/2605.22763",
+        "https://www.github.com/google-deepmind/alphaproof-nexus-results"
+      ],
+      "reason": "Split by individual result; team-expert statement validation (relationship matters). Candidate from spec §3.2, not an entry; no verdicts encoded.",
+      "status": "awaiting_aaron",
+      "recorded_at": "2026-12-16",
+      "verdicts": null
+    },
+    {
+      "id": "alphaproof-imo-2024",
+      "kind": "candidate_claim",
+      "title": "AlphaProof + AlphaGeometry 2, IMO 2024",
+      "primary_links": [
+        "https://pubmed.ncbi.nlm.nih.gov/41225005/"
+      ],
+      "reason": "Competition landmark class only; verify public Lean artifact. Candidate from spec §3.2, not an entry; no verdicts encoded.",
+      "status": "awaiting_aaron",
+      "recorded_at": "2026-12-16",
+      "verdicts": null
+    },
+    {
+      "id": "aristotle-imo-2025",
+      "kind": "candidate_claim",
+      "title": "Harmonic Aristotle, IMO 2025",
+      "primary_links": [
+        "https://arxiv.org/html/2510.01346v1"
+      ],
+      "reason": "Competition class; verify repository, geometry artifact, statement match. Candidate from spec §3.2, not an entry; no verdicts encoded.",
+      "status": "awaiting_aaron",
+      "recorded_at": "2026-12-16",
+      "verdicts": null
+    },
+    {
+      "id": "seed-prover-imo-2025",
+      "kind": "candidate_claim",
+      "title": "Seed-Prover + Seed-Geometry, IMO 2025",
+      "primary_links": [
+        "https://arxiv.org/abs/2507.23726v1"
+      ],
+      "reason": "Competition class; benchmark results do not qualify. Candidate from spec §3.2, not an entry; no verdicts encoded.",
+      "status": "awaiting_aaron",
+      "recorded_at": "2026-12-16",
+      "verdicts": null
+    },
+    {
+      "id": "alphageometry",
+      "kind": "candidate_claim",
+      "title": "AlphaGeometry (original)",
+      "primary_links": [
+        "https://pubmed.ncbi.nlm.nih.gov:443/38233616/"
+      ],
+      "reason": "Borderline; likely exclude if no standard proof-assistant artifact. Candidate from spec §3.2, not an entry; no verdicts encoded.",
+      "status": "awaiting_aaron",
+      "recorded_at": "2026-12-16",
+      "verdicts": null
+    },
+    {
+      "id": "gemini-deep-think-imo-2025",
+      "kind": "candidate_claim",
+      "title": "Gemini Deep Think, IMO 2025",
+      "primary_links": [
+        "https://deepmind.google/blog/advanced-version-of-gemini-with-deep-think-officially-achieves-gold-medal-standard-at-the-international-mathematical-olympiad/"
+      ],
+      "reason": "Near-miss: natural language, no formal artifact found. Candidate from spec §3.2, not an entry; no verdicts encoded.",
+      "status": "awaiting_aaron",
+      "recorded_at": "2026-12-16",
+      "verdicts": null
+    },
+    {
+      "id": "openai-unit-distance",
+      "kind": "candidate_claim",
+      "title": "OpenAI planar unit-distance disproof",
+      "primary_links": [
+        "https://openai.com/index/model-disproves-discrete-geometry-conjecture/"
+      ],
+      "reason": "Watched: excluded until a formal artifact is found. Candidate from spec §3.2, not an entry; no verdicts encoded.",
+      "status": "awaiting_aaron",
+      "recorded_at": "2026-12-16",
+      "verdicts": null
+    },
+    {
+      "id": "funsearch-cap-sets",
+      "kind": "candidate_claim",
+      "title": "FunSearch cap sets",
+      "primary_links": [
+        "https://deepmind.google/blog/funsearch-making-new-discoveries-in-mathematical-sciences-using-large-language-models/"
+      ],
+      "reason": "AI discovery without formal proof artifact. Candidate from spec §3.2, not an entry; no verdicts encoded.",
+      "status": "awaiting_aaron",
+      "recorded_at": "2026-12-16",
+      "verdicts": null
+    },
+    {
+      "id": "deepseek-prover-v2",
+      "kind": "candidate_claim",
+      "title": "DeepSeek-Prover-V2",
+      "primary_links": [
+        "https://arxiv.org/abs/2504.21801?context=cs"
+      ],
+      "reason": "Benchmark/system result; excluded by itself. Candidate from spec §3.2, not an entry; no verdicts encoded.",
+      "status": "awaiting_aaron",
+      "recorded_at": "2026-12-16",
+      "verdicts": null
+    },
+    {
+      "id": "liquid-tensor",
+      "kind": "candidate_claim",
+      "title": "Liquid Tensor Experiment",
+      "primary_links": [
+        "http://github.com:443/leanprover-community/lean-liquid"
+      ],
+      "reason": "Control case: no material AI role shown. Candidate from spec §3.2, not an entry; no verdicts encoded.",
+      "status": "awaiting_aaron",
+      "recorded_at": "2026-12-16",
+      "verdicts": null
+    }
+  ],
+  "landmark_proposals_unapproved": [
+    {
+      "id": "twin-prime",
+      "name": "Twin prime conjecture",
+      "fields": [
+        "number-theory"
+      ],
+      "status": "UNAPPROVED proposal — Aaron must approve each landmark and a reference source + status-check date are required (spec §4.12)"
+    },
+    {
+      "id": "goldbach",
+      "name": "Goldbach's conjecture",
+      "fields": [
+        "number-theory"
+      ],
+      "status": "UNAPPROVED proposal — Aaron must approve each landmark and a reference source + status-check date are required (spec §4.12)"
+    },
+    {
+      "id": "collatz",
+      "name": "Collatz conjecture",
+      "fields": [
+        "number-theory"
+      ],
+      "status": "UNAPPROVED proposal — Aaron must approve each landmark and a reference source + status-check date are required (spec §4.12)"
+    },
+    {
+      "id": "birch-swinnerton-dyer",
+      "name": "Birch and Swinnerton-Dyer conjecture",
+      "fields": [
+        "number-theory"
+      ],
+      "status": "UNAPPROVED proposal — Aaron must approve each landmark and a reference source + status-check date are required (spec §4.12)"
+    },
+    {
+      "id": "p-vs-np",
+      "name": "$\\mathrm{P}$ versus $\\mathrm{NP}$",
+      "fields": [
+        "theoretical-cs"
+      ],
+      "status": "UNAPPROVED proposal — Aaron must approve each landmark and a reference source + status-check date are required (spec §4.12)"
+    },
+    {
+      "id": "navier-stokes",
+      "name": "Navier–Stokes existence and smoothness",
+      "fields": [
+        "analysis"
+      ],
+      "status": "UNAPPROVED proposal — Aaron must approve each landmark and a reference source + status-check date are required (spec §4.12)"
+    }
+  ],
+  "note": "Candidates awaiting Aaron; not shipped to the map, no verdicts invented. Landmark proposals are unapproved and unsourced in v0."
+}
