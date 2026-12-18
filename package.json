@@ -1,6 +1,6 @@
 {
   "name": "ai-formal-proof-tracker",
-  "version": "1.3.0",
+  "version": "2.0.0",
   "private": true,
   "description": "Map of major AI-produced mathematical proofs with formal artifacts: formal check, statement match, and peer review kept separate.",
   "scripts": {
@@ -17,8 +17,11 @@
     "@capacitor/android": "^7.0.0",
     "@capacitor/app": "^7.1.2",
     "@capacitor/core": "^7.0.0",
+    "@capacitor/filesystem": "^7.1.9",
     "@capacitor/haptics": "^7.0.5",
+    "@capacitor/local-notifications": "^7.0.7",
     "@capacitor/preferences": "^7.0.4",
+    "@capacitor/share": "^7.0.4",
     "@capacitor/splash-screen": "^7.0.5",
     "@capacitor/status-bar": "^7.0.6"
   },

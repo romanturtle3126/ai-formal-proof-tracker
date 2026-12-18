@@ -2,7 +2,7 @@
 
 **For:** the Muse that builds and maintains this app.
 **From:** the project owner, via a review of v1.1.1 (commit `cd2eb01`) on December 18, 2026.
-**Status:** approved direction. It replaces any earlier guidance about audience or tone. It does **not** replace the data rules in `README.md`, `data/SCHEMA.md` or `scripts/validate.mjs`: those still win wherever they conflict with this brief.
+**Status:** approved direction. Phases 1–3 were built on 2026-12-18 (v2.0.0); see `docs/MUSE_HANDOFF.md` for what was done and what is still open. It replaces any earlier guidance about audience or tone. It does **not** replace the data rules in `README.md`, `data/SCHEMA.md` or `scripts/validate.mjs`: those still win wherever they conflict with this brief.
 
 ---
 

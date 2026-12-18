@@ -217,7 +217,12 @@ async function main(){
      await cdp.shot(label+"-00-primer.png");
      for(let i=0;i<5;i++){await tapSel('[data-primer-next]',mobile);await sleep(420)}
      await cdp.waitFor(`document.querySelector("#gcanvas")`,"map after primer");
-     check(label+" primer Done lands on Explore map",(await state()).view==="map"); }
+     check(label+" primer Done lands on Explore map",(await state()).view==="map");
+     await cdp.waitFor(`window.__TRACKER_QA__.state().tour===1`,"map tour step 1");
+     await cdp.shot(label+"-00b-tour.png");
+     for(let i=0;i<3;i++){await tapSel('[data-tour-next]',mobile);await sleep(200)}
+     check(label+" map tour: 3 coach marks, then gone and remembered",(await state()).tour===0&&!(await cdp.eval(`!!document.querySelector("#tour")`))&&
+       (await cdp.eval(`JSON.parse(localStorage.getItem("tracker.v2")).tourSeen`))===true); }
    await cdp.waitFor(`window.__TRACKER_QA__ && window.__TRACKER_QA__.state().detail`,"core + detail data"); await sleep(250);
    const loadMs=Date.now()-t0;
    // Fast start: index.html paints a skeleton and loads data only from boot.js after the first frame
@@ -321,6 +326,11 @@ async function main(){
    check(label+" promoted abc claim inside 383, stage bars",s.view==="claim"&&/inside that family|Catalogue family 383/.test(t)&&/Waiting on/.test(t));
    await cdp.shot(label+"-07-claim-abc.png");
    await cdp.eval(`document.querySelector("[data-testid=details-claim-details]").open=false`); await sleep(100);
+   // Follow + share (all three checks, always)
+   await tapSel('[data-testid=follow]',mobile);
+   check(label+" follow star toggles on",(await state()).follow.includes("claim:openai-abc-2026")&&await cdp.eval(`document.querySelector("[data-testid=follow]").getAttribute("aria-pressed")==="true"`));
+   const sh=await cdp.eval(`window.__TRACKER_QA__.share("claim","openai-abc-2026")`);
+   check(label+" share card: PNG with all three checks",sh&&sh.size>10000&&sh.checks.length===3&&sh.checks.join()==="Formal:Passed,Statement:Partial,Peer review:Waiting",JSON.stringify(sh&&{c:sh.checks,size:sh.size}));
    await tapSel('[data-testid=claim-family-link]',mobile); s=await state();
    check(label+" claim -> family 383 cross-link back",s.view==="family"&&s.id==="openai-family-383");
    check(label+" claim -> family pushes history (depth 3)",s.depth===3,"depth="+s.depth);
@@ -363,7 +373,22 @@ async function main(){
      await cdp.shot(label+(axis==="right"?"-09b-spin-right.png":"-09c-spin-down.png"));
    }
    // Updates
+   // Student reading level: statement first, courses, Lean peek, View Lean code
+   await cdp.eval(`(()=>{const s=JSON.parse(localStorage.getItem("tracker.v2"));s.level="student";localStorage.setItem("tracker.v2",JSON.stringify(s))})()`);
+   await cdp.eval(`location.hash="#/claim/openai-abc-2026"`); await sleep(200);
+   await cdp.send("Page.reload"); await cdp.waitFor(`window.__TRACKER_QA__ && window.__TRACKER_QA__.state().view==="claim"`,"reload claim"); await sleep(400);
+   check(label+" Student level: statement before Why it matters, Lean peek, View Lean code, courses",await cdp.eval(`(()=>{const st=document.querySelector("[data-testid=claim-statement]"),ex=document.querySelector("[data-testid=explainer]");
+     return !!(st&&ex&&(st.compareDocumentPosition(ex)&Node.DOCUMENT_POSITION_FOLLOWING)&&document.querySelector("[data-testid=lean-peek]")&&document.querySelector("[data-testid=view-lean]")&&document.querySelector("[data-testid=prereq-chips]"))})()`));
+   await cdp.shot(label+"-07b-student.png");
+   await cdp.eval(`(()=>{const s=JSON.parse(localStorage.getItem("tracker.v2"));delete s.level;localStorage.setItem("tracker.v2",JSON.stringify(s))})()`);
+   await cdp.send("Page.reload"); await cdp.waitFor(`window.__TRACKER_QA__ && window.__TRACKER_QA__.state().view==="claim"`,"reload claim"); await sleep(400);
+   check(label+" Simple level: no Lean peek",!(await cdp.eval(`!!document.querySelector("[data-testid=lean-peek]")`)));
+   await cdp.eval(`window.__TRACKER_QA__.fakeOldSig("claim:openai-abc-2026")`);
+   await cdp.send("Page.reload"); await cdp.waitFor(`window.__TRACKER_QA__ && document.querySelector("#app")`,"reload for follow change"); await sleep(400);
+   check(label+" followed result changed since last visit is noticed on start",(await state()).followChanges.includes("claim:openai-abc-2026"));
    await tapSel('[data-tab="updates"]',mobile); t=await text();
+   check(label+" Latest: followed first + changed-since-last-visit card",/FOLLOWING/.test(t)&&/Changed since your last visit/.test(t)&&
+     await cdp.eval(`document.querySelector("[data-testid=latest-card]").getAttribute("data-claim-open")==="openai-abc-2026"`));
    check(label+" Latest: dated plain cards, newest first, no slider",await cdp.eval(`document.querySelectorAll("[data-testid=latest-card]").length>=12`)&&/DEC/i.test(t)&&await cdp.eval(`!document.querySelector("input[type=range]")`));
    check(label+" Latest: secondary reporting marked as such",/secondary reporting/.test(t));
    await noBad(label,"updates"); await cdp.shot(label+"-10-updates.png");
@@ -462,7 +487,7 @@ async function main(){
   await run("desktop",1440,900,false);
   /* Aaron's phone aspect (~412x915 CSS): load, title, collapsed sheet, hubs. */
   await cdp.setViewport(412,915,true);
-  await cdp.navigate(url); await cdp.eval(`localStorage.clear();localStorage.setItem("tracker.v2",JSON.stringify({primerSeen:true}))`); await cdp.navigate(url);
+  await cdp.navigate(url); await cdp.eval(`localStorage.clear();localStorage.setItem("tracker.v2",JSON.stringify({primerSeen:true,tourSeen:true}))`); await cdp.navigate(url);
   await cdp.waitFor(`window.__TRACKER_QA__ && window.__TRACKER_QA__.state().detail`,"phoneXL data"); await sleep(300);
   { const s=await state();
     check("phoneXL load counts + 17 hub labels",s.nodes===382&&s.visible===382&&s.labels===17,JSON.stringify({labels:s.labels,visible:s.visible}));
