@@ -23,3 +23,7 @@ www/vendor/katex/fonts/*.woff2
 # binary-assets payloads (catalogue) and data/*.json (www/data.js).
 data/catalogue.json
 www/data.js
+www/data-detail.js
+
+# Android launcher icon and splash sources (base64 payloads in binary-assets/)
+android-resources/*.png

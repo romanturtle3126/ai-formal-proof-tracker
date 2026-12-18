@@ -209,8 +209,13 @@ async function main(){
 
   async function run(label,W,H,mobile){
    await cdp.setViewport(W,H,mobile);
-   const t0=Date.now(); await cdp.navigate(url); await sleep(350);
+   await cdp.navigate(url); await cdp.eval(`localStorage.clear()`);
+   const t0=Date.now(); await cdp.navigate(url);
+   await cdp.waitFor(`window.__TRACKER_QA__ && window.__TRACKER_QA__.state().detail`,"core + detail data"); await sleep(250);
    const loadMs=Date.now()-t0;
+   // Fast start: index.html paints a skeleton and loads data only from boot.js after the first frame
+   const shell=await cdp.eval(`fetch("index.html").then(r=>r.text()).then(h=>({skeleton:/class="skel/.test(h),syncData:/<script[^>]+src="data(-detail)?\\.js"/.test(h),boot:/js\\/boot\\.js/.test(h)}))`);
+   check(label+" fast start: skeleton shell, no blocking data script",shell.skeleton&&!shell.syncData&&shell.boot,JSON.stringify(shell));
    let s=await state(), t=await text();
    check(label+" load counts 382/380/752/17, 253/127",s.nodes===382&&s.families===380&&s.manuscripts===752&&s.disciplines===17&&s.leanFamilies===253&&s.waitingFamilies===127&&s.visible===382,JSON.stringify(s)+` load=${loadMs}ms`);
    const hubs=await cdp.eval(`window.__TRACKER_QA__.hubs()`);
@@ -263,8 +268,13 @@ async function main(){
    cr=await cdp.eval(rectOf("#gcanvas"));
    console.log(`      ${label} node383 at canvas ${n383.x},${n383.y} of ${Math.round(cr.w)}x${Math.round(cr.h)}`);
    mobile?await cdp.tap(cr.x+n383.x,cr.y+n383.y):await cdp.click(cr.x+n383.x,cr.y+n383.y); await sleep(400);
+   s=await state();
+   const pvT=await cdp.eval(`(document.querySelector("#gpreview")||{}).innerText||""`);
+   check(label+" node tap opens preview sheet for 383, stays on map",s.view==="map"&&s.preview===true&&/383/.test(pvT),pvT.slice(0,80));
+   await cdp.shot(label+"-04b-preview383.png");
+   await tapSel('[data-testid=preview-open]',mobile); await sleep(300);
    s=await state(); t=await text();
-   check(label+" node tap opens deep family 383",s.view==="family"&&s.id==="openai-family-383",JSON.stringify(s));
+   check(label+" preview Open goes to deep family 383 (depth 1, hash)",s.view==="family"&&s.id==="openai-family-383"&&s.depth===1&&s.hash.includes("family/openai-family-383"),JSON.stringify(s));
    check(label+" 383 caveats: Zilber–Pink 7h interruption, no family verdict, lab wording",
      /Zilber/.test(t)&&/7h|7 hours|interrupted/.test(t)&&/no family verdict/i.test(t)&&/LAB'S WORDING, NOT A TRACKER VERDICT/.test(t)&&/Peer review/.test(t));
    check(label+" 383 KaTeX rendered, no raw $ in summary",await cdp.eval(`document.querySelectorAll(".katex").length>3`)&&!/\\varepsilon|\$abc\$/.test(t),
@@ -279,8 +289,19 @@ async function main(){
    await cdp.shot(label+"-07-claim-abc.png");
    await tapSel('[data-testid=claim-family-link]',mobile); s=await state();
    check(label+" claim -> family 383 cross-link back",s.view==="family"&&s.id==="openai-family-383");
+   check(label+" claim -> family pushes history (depth 3)",s.depth===3,"depth="+s.depth);
+   const zBefore=(await state()).zoom;
    await tapSel(".back",mobile); s=await state();
-   check(label+" back returns to map",s.view==="map");
+   check(label+" back pops to promoted claim",s.view==="claim"&&s.depth===2,JSON.stringify({v:s.view,d:s.depth}));
+   await tapSel(".back",mobile); s=await state();
+   check(label+" back pops to family 383",s.view==="family"&&s.id==="openai-family-383",JSON.stringify({v:s.view,id:s.id}));
+   await tapSel(".back",mobile); await sleep(250); s=await state();
+   check(label+" back returns to map, zoom kept",s.view==="map"&&s.depth===0&&Math.abs(s.zoom-zBefore)<.01,`zoom ${zBefore} -> ${s.zoom}`);
+   // Details expander open state persists across navigation
+   await cdp.eval(`(()=>{const d=document.querySelector('[data-testid=snapshot-details]');d.open=true})()`); await sleep(150);
+   await tapSel('[data-tab="labs"]',mobile); await tapSel('[data-tab="map"]',mobile); await sleep(200);
+   check(label+" Details expander state remembered",await cdp.eval(`document.querySelector('[data-testid=snapshot-details]').open`));
+   await cdp.eval(`(()=>{const d=document.querySelector('[data-testid=snapshot-details]');d.open=false})()`); await sleep(150);
    // 3D spin: two moments, pixels and state must change
    await tapSel('[data-testid=toggle-3d]',mobile); await sleep(250);
    const h1=await canvasHash(), r1=(await state()).ry;
@@ -349,6 +370,16 @@ async function main(){
      await cdp.eval(`document.documentElement.scrollWidth+" vs "+innerWidth`));
    check(label+" no external resources (offline)",await cdp.eval(`performance.getEntriesByType("resource").every(r=>r.name.startsWith(location.origin))`),
      await cdp.eval(`performance.getEntriesByType("resource").filter(r=>!r.name.startsWith(location.origin)).map(r=>r.name).join(" ")`));
+   // theme switch via Settings, then restore System
+   await tapSel('[data-testid=open-settings]',mobile); await sleep(250);
+   await tapSel('[data-theme-opt="light"]',mobile); await sleep(250);
+   const th=await cdp.eval(`({attr:document.documentElement.dataset.theme,bg:getComputedStyle(document.body).backgroundColor})`);
+   check(label+" Settings theme -> light applies",th.attr==="light"&&!/rgb\(1\d,|rgb\(\d,/.test(th.bg),JSON.stringify(th));
+   await cdp.shot(label+"-16b-settings-light.png");
+   await tapSel('[data-theme-opt="dark"]',mobile); await sleep(200);
+   check(label+" Settings theme -> dark applies",(await cdp.eval(`document.documentElement.dataset.theme`))==="dark");
+   await tapSel('[data-theme-opt="system"]',mobile); await sleep(200);
+   await tapSel('[data-tab="map"]',mobile); await sleep(200);
    // reload
    await cdp.send("Page.reload"); await cdp.waitFor(`window.__TRACKER_QA__ && document.querySelector("#gcanvas")`,"reload graph"); await sleep(400);
    s=await state();
@@ -375,7 +406,8 @@ async function main(){
   await run("desktop",1440,900,false);
   /* Aaron's phone aspect (~412x915 CSS): load, title, collapsed sheet, hubs. */
   await cdp.setViewport(412,915,true);
-  await cdp.navigate(url); await sleep(350);
+  await cdp.navigate(url); await cdp.eval(`localStorage.clear()`); await cdp.navigate(url);
+  await cdp.waitFor(`window.__TRACKER_QA__ && window.__TRACKER_QA__.state().detail`,"phoneXL data"); await sleep(300);
   { const s=await state();
     check("phoneXL load counts + 17 hub labels",s.nodes===382&&s.visible===382&&s.labels===17,JSON.stringify({labels:s.labels,visible:s.visible}));
     const m=await cdp.eval(`(()=>{const h=document.querySelector(".maphead h1").getBoundingClientRect(),cv=document.querySelector("#gcanvas").getBoundingClientRect(),d=document.querySelector('[data-testid=snapshot-details]');return{top:+h.top.toFixed(1),canvasH:Math.round(cv.height),open:d?d.open:null}})()`);
