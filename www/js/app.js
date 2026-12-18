@@ -41,7 +41,7 @@ function claimCard(c,until=LATEST){const st=stateAt(c,until);return `<div class=
  <div style="padding:0 17px 14px">${bar(c,st,true,true)}</div></div>`}
 
 /* ---------- Catalogue (graph C) ----------
-   Aaron approved graph C only: 2D clustered discipline hubs with counts by
+   Graph C layout only: 2D clustered discipline hubs with counts by
    default, 3D one tap away, search and formal filters. The catalogue is a
    dated snapshot, never timeline-scrubbed: most families have no established
    public release date, so scrubbing them would invent history. Promoted
@@ -330,8 +330,8 @@ function initMap(){const cv=$("#gcanvas");if(!cv)return;const ctx=cv.getContext(
  cv.addEventListener("wheel",e=>{e.preventDefault();const r=cv.getBoundingClientRect();
   zoomAt(e.deltaY<0?1.14:1/1.14,e.clientX-r.left,e.clientY-r.top)},{passive:false});
  /* Pan / spin, pinch zoom, tap. One pointer drags, two pinch.
-    3D spin signs (Aaron's phone, Dec 17: the spin felt opposite to his
-    finger): measured with a real-input probe tracking the front-most node —
+    3D spin signs (real-device testing, Dec 17: the spin felt opposite to the
+    user's finger): measured with a real-input probe tracking the front-most node —
     drag right +120px moved it LEFT 239px with ry+=dx (fixed: ry-=dx), while
     drag down +110px moved it DOWN 124px with rx+=dy (kept). The playtest
     re-asserts both directions from tracked node positions. */

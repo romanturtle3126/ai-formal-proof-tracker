@@ -106,7 +106,7 @@
       "entered": {
         "approved_by": "aaron",
         "approved_at": "2026-12-16",
-        "inclusion_note": "Audited claim; Aaron directed local v0 with the audited claims (spec §3.1.1, §10.1)."
+        "inclusion_note": "Audited claim; included in local v0 with the audited claims (spec §3.1.1, §10.1)."
       },
       "node_glyph": "$\\zeta$"
     },
@@ -221,7 +221,7 @@
       "entered": {
         "approved_by": "aaron",
         "approved_at": "2026-12-16",
-        "inclusion_note": "Audited claim; Aaron directed local v0 with the audited claims (spec §3.1.1, §10.1)."
+        "inclusion_note": "Audited claim; included in local v0 with the audited claims (spec §3.1.1, §10.1)."
       },
       "node_glyph": "$a{+}b{=}c$"
     },
@@ -368,7 +368,7 @@
       "entered": {
         "approved_by": "aaron",
         "approved_at": "2026-12-16",
-        "inclusion_note": "Audited claim; Aaron directed local v0 with the audited claims (spec §3.1.1, §10.1)."
+        "inclusion_note": "Audited claim; included in local v0 with the audited claims (spec §3.1.1, §10.1)."
       },
       "node_glyph": "$e^{z}$"
     },
@@ -465,7 +465,7 @@
       "entered": {
         "approved_by": "aaron",
         "approved_at": "2026-12-17",
-        "inclusion_note": "Aaron, 2026-12-17 01:57 ET: classical automation is in scope, labelled honestly."
+        "inclusion_note": "Editorial decision, 2026-12-17: classical automation is in scope, labelled honestly."
       },
       "node_glyph": "$\\diamond$"
     }
