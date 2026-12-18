@@ -35,7 +35,7 @@
       ],
       "kind": "editorial",
       "written_at": "2026-12-18",
-      "reviewed_by": null,
+      "reviewed_by": "romanturtle3126",
       "lean_peek": [
         {
           "code": "def ExtendedRiemannHypothesis (K : Type*) [Field K] [NumberField K] : Prop :=",
@@ -90,7 +90,7 @@
       ],
       "kind": "editorial",
       "written_at": "2026-12-18",
-      "reviewed_by": null,
+      "reviewed_by": "romanturtle3126",
       "lean_peek": [
         {
           "code": "theorem abc (ε : ℝ) (hε : 0 < ε) :",
@@ -144,7 +144,7 @@
       ],
       "kind": "editorial",
       "written_at": "2026-12-18",
-      "reviewed_by": null,
+      "reviewed_by": "romanturtle3126",
       "lean_peek": [
         {
           "code": "theorem schanuel (n : ℕ) (z : Fin n → ℂ) (h : LinearIndependent ℚ z) :",
@@ -191,7 +191,7 @@
       ],
       "kind": "editorial",
       "written_at": "2026-12-18",
-      "reviewed_by": null
+      "reviewed_by": "romanturtle3126"
     },
     {
       "id": "explainer-alpoge-collection",
@@ -219,7 +219,7 @@
       "further_reading": [],
       "kind": "editorial",
       "written_at": "2026-12-18",
-      "reviewed_by": null
+      "reviewed_by": "romanturtle3126"
     },
     {
       "id": "explainer-discipline-number-theory",
@@ -245,7 +245,7 @@
       "further_reading": [],
       "kind": "editorial",
       "written_at": "2026-12-18",
-      "reviewed_by": null
+      "reviewed_by": "romanturtle3126"
     },
     {
       "id": "explainer-discipline-algebraic-and-complex-geometry",
@@ -270,7 +270,7 @@
       "further_reading": [],
       "kind": "editorial",
       "written_at": "2026-12-18",
-      "reviewed_by": null
+      "reviewed_by": "romanturtle3126"
     },
     {
       "id": "explainer-discipline-algebra",
@@ -295,7 +295,7 @@
       "further_reading": [],
       "kind": "editorial",
       "written_at": "2026-12-18",
-      "reviewed_by": null
+      "reviewed_by": "romanturtle3126"
     },
     {
       "id": "explainer-discipline-group-theory",
@@ -318,7 +318,7 @@
       "further_reading": [],
       "kind": "editorial",
       "written_at": "2026-12-18",
-      "reviewed_by": null
+      "reviewed_by": "romanturtle3126"
     },
     {
       "id": "explainer-discipline-combinatorics",
@@ -342,7 +342,7 @@
       "further_reading": [],
       "kind": "editorial",
       "written_at": "2026-12-18",
-      "reviewed_by": null
+      "reviewed_by": "romanturtle3126"
     },
     {
       "id": "explainer-discipline-convex-and-metric-geometry",
@@ -366,7 +366,7 @@
       "further_reading": [],
       "kind": "editorial",
       "written_at": "2026-12-18",
-      "reviewed_by": null
+      "reviewed_by": "romanturtle3126"
     },
     {
       "id": "explainer-discipline-real-and-complex-analysis",
@@ -391,7 +391,7 @@
       "further_reading": [],
       "kind": "editorial",
       "written_at": "2026-12-18",
-      "reviewed_by": null
+      "reviewed_by": "romanturtle3126"
     },
     {
       "id": "explainer-discipline-functional-analysis",
@@ -416,7 +416,7 @@
       "further_reading": [],
       "kind": "editorial",
       "written_at": "2026-12-18",
-      "reviewed_by": null
+      "reviewed_by": "romanturtle3126"
     },
     {
       "id": "explainer-discipline-partial-differential-equations",
@@ -440,7 +440,7 @@
       "further_reading": [],
       "kind": "editorial",
       "written_at": "2026-12-18",
-      "reviewed_by": null
+      "reviewed_by": "romanturtle3126"
     },
     {
       "id": "explainer-discipline-dynamical-systems-and-ergodic-theory",
@@ -465,7 +465,7 @@
       "further_reading": [],
       "kind": "editorial",
       "written_at": "2026-12-18",
-      "reviewed_by": null
+      "reviewed_by": "romanturtle3126"
     },
     {
       "id": "explainer-discipline-probability-and-statistical-mechanics",
@@ -489,7 +489,7 @@
       "further_reading": [],
       "kind": "editorial",
       "written_at": "2026-12-18",
-      "reviewed_by": null
+      "reviewed_by": "romanturtle3126"
     },
     {
       "id": "explainer-discipline-differential-geometry",
@@ -514,7 +514,7 @@
       "further_reading": [],
       "kind": "editorial",
       "written_at": "2026-12-18",
-      "reviewed_by": null
+      "reviewed_by": "romanturtle3126"
     },
     {
       "id": "explainer-discipline-topology",
@@ -538,7 +538,7 @@
       "further_reading": [],
       "kind": "editorial",
       "written_at": "2026-12-18",
-      "reviewed_by": null
+      "reviewed_by": "romanturtle3126"
     },
     {
       "id": "explainer-discipline-operator-algebras",
@@ -562,7 +562,7 @@
       "further_reading": [],
       "kind": "editorial",
       "written_at": "2026-12-18",
-      "reviewed_by": null
+      "reviewed_by": "romanturtle3126"
     },
     {
       "id": "explainer-discipline-mathematical-physics",
@@ -587,7 +587,7 @@
       "further_reading": [],
       "kind": "editorial",
       "written_at": "2026-12-18",
-      "reviewed_by": null
+      "reviewed_by": "romanturtle3126"
     },
     {
       "id": "explainer-discipline-mathematical-logic",
@@ -613,7 +613,7 @@
       "further_reading": [],
       "kind": "editorial",
       "written_at": "2026-12-18",
-      "reviewed_by": null
+      "reviewed_by": "romanturtle3126"
     },
     {
       "id": "explainer-discipline-theoretical-computer-science",
@@ -638,7 +638,7 @@
       "further_reading": [],
       "kind": "editorial",
       "written_at": "2026-12-18",
-      "reviewed_by": null
+      "reviewed_by": "romanturtle3126"
     }
   ]
 }
