@@ -34,7 +34,7 @@
         "https://math.mit.edu/~drew/leopoldt/",
         "https://github.com/openai/math"
       ],
-      "reason": "Not audited; decide with Aaron one node or two (spec §10.2).",
+      "reason": "Not audited; editorial decision pending: one node or two (spec §10.2).",
       "status": "awaiting_aaron",
       "recorded_at": "2026-12-16",
       "verdicts": null
@@ -47,7 +47,7 @@
         "https://math.mit.edu/~drew/beal/",
         "https://github.com/openai/math"
       ],
-      "reason": "Primary Sutherland page found and read 2026-12-17 (page 2026-12-15 15:21 UTC). Node decision still Aaron's; Fermat corollary held with it. No verdict encoded in quarantine.",
+      "reason": "Primary Sutherland page found and read 2026-12-17 (page 2026-12-15 15:21 UTC). Node decision still pending; Fermat corollary held with it. No verdict encoded in quarantine.",
       "status": "awaiting_aaron",
       "recorded_at": "2026-12-16",
       "verdicts": null
@@ -60,7 +60,7 @@
         "https://math.mit.edu/~drew/beal/",
         "https://github.com/openai/math"
       ],
-      "reason": "Audited 2026-12-17 from Sutherland's primary page (2026-12-15 15:21 UTC, commit d8a83e95f278): NOT ai_formalized_human_proof and not a formalization of Wiles. Fermat is deduced in one short module from the claimed Beal proof, sharing all its mathematical content; statement is Mathlib's FermatLastTheorem. AI-formalized-human-proof is eligible in scope (Aaron 2026-12-17), but this material is not an example. Held with its parent Beal node decision rather than promoted alone as a corollary; no verdict encoded in quarantine.",
+      "reason": "Audited 2026-12-17 from Sutherland's primary page (2026-12-15 15:21 UTC, commit d8a83e95f278): NOT ai_formalized_human_proof and not a formalization of Wiles. Fermat is deduced in one short module from the claimed Beal proof, sharing all its mathematical content; statement is Mathlib's FermatLastTheorem. AI-formalized-human-proof is eligible in scope (editorial decision, 2026-12-17), but this material is not an example. Held with its parent Beal node decision rather than promoted alone as a corollary; no verdict encoded in quarantine.",
       "status": "awaiting_aaron",
       "recorded_at": "2026-12-16",
       "verdicts": null
@@ -84,7 +84,7 @@
       "primary_links": [
         "https://github.com/openai/math"
       ],
-      "reason": "Audit covers three claims; catalog is authority for the rest. Enumerate and propose nodes to Aaron, do not assume a count from coverage.",
+      "reason": "Audit covers three claims; catalog is authority for the rest. Enumerate and propose nodes for editorial review, do not assume a count from coverage.",
       "status": "awaiting_aaron",
       "recorded_at": "2026-12-16",
       "verdicts": null
@@ -242,7 +242,7 @@
       "fields": [
         "number-theory"
       ],
-      "status": "UNAPPROVED proposal — Aaron must approve each landmark and a reference source + status-check date are required (spec §4.12)"
+      "status": "UNAPPROVED proposal — each landmark requires editorial approval and a reference source + status-check date are required (spec §4.12)"
     },
     {
       "id": "goldbach",
@@ -250,7 +250,7 @@
       "fields": [
         "number-theory"
       ],
-      "status": "UNAPPROVED proposal — Aaron must approve each landmark and a reference source + status-check date are required (spec §4.12)"
+      "status": "UNAPPROVED proposal — each landmark requires editorial approval and a reference source + status-check date are required (spec §4.12)"
     },
     {
       "id": "collatz",
@@ -258,7 +258,7 @@
       "fields": [
         "number-theory"
       ],
-      "status": "UNAPPROVED proposal — Aaron must approve each landmark and a reference source + status-check date are required (spec §4.12)"
+      "status": "UNAPPROVED proposal — each landmark requires editorial approval and a reference source + status-check date are required (spec §4.12)"
     },
     {
       "id": "birch-swinnerton-dyer",
@@ -266,7 +266,7 @@
       "fields": [
         "number-theory"
       ],
-      "status": "UNAPPROVED proposal — Aaron must approve each landmark and a reference source + status-check date are required (spec §4.12)"
+      "status": "UNAPPROVED proposal — each landmark requires editorial approval and a reference source + status-check date are required (spec §4.12)"
     },
     {
       "id": "p-vs-np",
@@ -274,7 +274,7 @@
       "fields": [
         "theoretical-cs"
       ],
-      "status": "UNAPPROVED proposal — Aaron must approve each landmark and a reference source + status-check date are required (spec §4.12)"
+      "status": "UNAPPROVED proposal — each landmark requires editorial approval and a reference source + status-check date are required (spec §4.12)"
     },
     {
       "id": "navier-stokes",
@@ -282,8 +282,8 @@
       "fields": [
         "analysis"
       ],
-      "status": "UNAPPROVED proposal — Aaron must approve each landmark and a reference source + status-check date are required (spec §4.12)"
+      "status": "UNAPPROVED proposal — each landmark requires editorial approval and a reference source + status-check date are required (spec §4.12)"
     }
   ],
-  "note": "Candidates awaiting Aaron; not shipped to the map, no verdicts invented. Landmark proposals are unapproved and unsourced in v0."
+  "note": "Candidates awaiting editorial review; not shipped to the map, no verdicts invented. Landmark proposals are unapproved and unsourced in v0."
 }
