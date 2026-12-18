@@ -172,15 +172,15 @@ const scrollTo = (sel) => `document.querySelector(${JSON.stringify(sel)})?.scrol
  *    / observed: 013 label across 384 node, 358 under buttons. Fixed: circles
  *    reserved in collision, labels kept above the control row.
  * B5 ETP page "1 challenges" -> plural().
- * B6 (v1.1.1, Aaron's phone) 3D spin felt opposite to his finger / probe on
+ * B6 (v1.1.1, real device) 3D spin felt opposite to the user's finger / probe on
  *    v1.1.0: drag right +120 moved the front node LEFT 239px (ry+=dx); drag
  *    down +110 moved it DOWN 124px (rx+=dy, already following). Fix: ry-=dx
  *    only. Asserted below from tracked front-node positions, both axes.
- * B7 (v1.1.1, Aaron's phone) title clipped at the top edge / expected: title
+ * B7 (v1.1.1, real device) title clipped at the top edge / expected: title
  *    fully below the status-bar inset / fix: CSS env(safe-area-inset-top)
  *    padding in the web app + native status-bar padding in the APK shell.
  *    Asserted with a simulated 34px inset (CDP safe-area override).
- * B8 (v1.1.1, Aaron's phone) Catalogue sheet ~1/3 of the screen, wall of
+ * B8 (v1.1.1, real device) Catalogue sheet ~1/3 of the screen, wall of
  *    text, graph cramped / fix: short visible note + collapsed <details>,
  *    smaller hubs and capped major nodes, hub labels yield to major circles
  *    and far-side 3D hub labels are skipped. */
@@ -373,7 +373,7 @@ async function main(){
   }
   await run("phone",390,844,true);
   await run("desktop",1440,900,false);
-  /* Aaron's phone aspect (~412x915 CSS): load, title, collapsed sheet, hubs. */
+  /* Large-phone aspect (~412x915 CSS): load, title, collapsed sheet, hubs. */
   await cdp.setViewport(412,915,true);
   await cdp.navigate(url); await sleep(350);
   { const s=await state();
