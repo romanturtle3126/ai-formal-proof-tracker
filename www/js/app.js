@@ -605,7 +605,9 @@ function collectionScreen(id){const x=byId(D.collections,id),a=CAT.alpoge_collec
   ${(a.more_than_41_plus_62||[]).map(m=>`<p class="small" style="margin-top:6px">· ${prose(m)}</p>`).join("")}</div>
  <div class="card pad"><b>Formal check, statement, peer, human — separate</b><p class="small" style="margin-top:6px">${prose(x.formal_summary)}</p>
  <p class="small" style="margin-top:10px;color:#D3BE8D">⚠ ${prose(x.statement_note)} Comparison checks prove exactly the published statement, not its intended meaning. Further theorems are unverified except partial Formal Conjectures bridges, and a bridge is not a proof check.</p>
- <p class="small" style="margin-top:10px">Peer review and human proof: none found in the primary sources checked through Dec 17, 2026 — absence in sources checked, not proof of none. The readable edition is renamed Lean, not a human proof.</p></div>
+ <p class="small" style="margin-top:10px">Peer review and human proof: none found in the primary sources checked through Dec 17, 2026 — absence in sources checked, not proof of none. The readable edition is renamed Lean, not a human proof.</p>
+ ${x.human_proof_flag?`<p class="small" style="margin-top:10px;color:#D3BE8D" data-testid="collection-human-flag">⚠ Flagged on the human-proof lane: ${prose(x.human_proof_flag.note)}</p>
+ <p class="small" style="margin-top:10px">${prose(x.human_proof_flag.meaning)} Source: <a href="${esc(x.human_proof_flag.url)}" target="_blank" rel="noopener">Quanta Magazine update ↗</a> (secondary reporting of the ${esc(x.human_proof_flag.attribution)} statement, ${fmt(x.human_proof_flag.statement_date,true)}).</p>`:""}</div>
  <div class="eyebrow">${items.length||41} PUBLISHED STATEMENTS</div><div class="card">${(items.length?items:x.items).map(i=>`<div class="row"><span style="color:#8FB8AE">✓</span>
   <div style="flex:1;min-width:0"><b style="font-size:14px;overflow-wrap:anywhere">${esc(i.name)}</b>
   <div class="small">${esc(i.field_group_rubinstein||"")}${i.field_group_rubinstein?" · ":""}Formal passed · statement unverified · peer unverified</div></div></div>`).join("")}</div>
