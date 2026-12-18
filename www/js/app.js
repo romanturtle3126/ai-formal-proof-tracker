@@ -53,7 +53,7 @@ function bar(c,st,labels=true,clickable=false){return `<div class="bar" role="gr
 const ROLE={classical_automation:"Classical automation",ai_formalized_human_proof:"AI formalized a human proof",ai_discovered_proof:"AI-discovered proof",human_ai_collaboration:"Human–AI collaboration"};
 function humanLane(c,compact){return `<button class="row" data-human="${c.id}" style="width:100%">
  <span style="width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,var(--human-a),var(--human-b));display:grid;place-items:center;flex:none;color:#fff">${ic("edit-note","sm")}</span>
- <span style="flex:1"><b>Human proof</b><div class="small">${c.human_proof?esc(c.human_proof.label):"None found · checked "+fmt(D.meta.data_date)}</div>
+ <span style="flex:1"><b>Human-readable proof</b><div class="small">${c.human_proof?esc(c.human_proof.label):"None found · checked "+fmt(D.meta.data_date)}</div>
  ${compact?"":`<div class="track" style="margin-top:10px"></div>`}</span><span class="chip">Parallel</span>${CHEV}</button>`}
 function claimCard(c,until=LATEST){const st=stateAt(c,until);return `<div class="card">
  <button data-claim-open="${c.id}" style="display:block;width:100%"><span class="hero ${art(c).ms?"ms":""}" style="display:block;${art(c).ms?"":"height:132px"}"><img src="${art(c).img}" alt="${esc(art(c).alt)}"></span>
@@ -106,7 +106,7 @@ function canvasPalette(){const light=document.documentElement.dataset.theme==="l
   :{light,disc:DISC_COL,edge:"rgba(150,165,195,.13)",edgeDim:"rgba(150,165,195,.04)",hubFill:"#1C2331",hubTxt:"#E6E9F0",hubLab:"#C3CBDB",hubLabBack:"#7D8798",
    halo:"rgba(13,16,26,.95)",lab:"#C9CEDA",labMajor:"#FFFFFF",prom:"#E8E9EC",ring:"#C9B078",glyph:"rgba(13,16,26,.85)",sel:"#E8E9EC"}}
 const checkedCount=f=>(f.checker_progress?.challenges_with_independent_records||[]).length;
-const plural=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
+const plural=(n,w,pl)=>`${n} ${n===1?w:(pl||w+"s")}`;
 
 /* LaTeX from overview.tex: math through bundled KaTeX, TeX accents and
    dashes in the surrounding words set as ordinary text. */
@@ -148,8 +148,8 @@ const LOADING=`<p class="small loading" data-testid="detail-loading">Loading the
 const SNAPSHOT_LINE=`Catalogue snapshot · ${fmt(CAT_DATE,true)} · not timeline-scrubbed`;
 const UNKNOWN_LINE=`Exact formalized-manuscript count unknown: a Lean doc listed for a family is never an independent pass, and does not say every manuscript in it is formalized.`;
 
-function familyChips(f){const ch=checkedCount(f),p=PROMOTED_IN[f.family_number];
- return `<span class="chip">${f.formal_artifact_doc_exists?`<span class="legdot"></span>Lean doc listed`:`<span class="legdot ring"></span>No Lean doc listed`}</span>`+
+function familyChips(f,original){const ch=checkedCount(f),p=PROMOTED_IN[f.family_number];
+ return `<span class="chip">${f.formal_artifact_doc_exists?`<span class="legdot"></span>${original?"Lean doc listed":"Has Lean code"}`:`<span class="legdot ring"></span>${original?"No Lean doc listed":"No Lean code listed"}`}</span>`+
  (ch?`<span class="chip chk">${plural(ch,"challenge")} with checker records</span>`:"")+
  (p?`<span class="chip prom">Promoted claim inside</span>`:"")+
  `<span class="chip">Peer review unverified</span>`}
@@ -246,7 +246,7 @@ const detOpen=k=>(SAVED.details||{})[k]?" open":"";
 function mapScreen(){
  return `<div id="mapwrap" data-testid="graph">
  <div class="maphead"><div><h1>AI Formal Proof Tracker</h1>
-  <div class="small" data-testid="graph-counts">${FAMS.length} OpenAI families · ${N_MSS()} manuscripts · ${DISCIPLINES.length} disciplines · Alpöge–Anonymous–Claude · ETP</div></div>
+  <div class="small tagline" data-testid="tagline">New maths results from AI and automation, and how far each has been checked.</div></div>
   ${settingsBtn()}</div>
  <div class="graphbar" role="group" aria-label="Graph filters and search">
   ${[["all",`All ${GNODES.length}`],["lean","Lean/formal"],["waiting","Waiting"]].map(([k,n])=>
@@ -260,11 +260,15 @@ function mapScreen(){
   <div id="gresults" data-testid="search-results" hidden></div>
   <div id="gpreview" data-testid="node-preview" role="dialog" aria-label="Selected node" hidden></div></div>
  <div class="sheet graphsheet">
-  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">
-   <span class="title" style="white-space:nowrap" data-testid="snapshot-label">Catalogue · ${fmt(CAT_DATE,true)}</span>
-   <span class="small" style="text-align:right">snapshot, not timeline-scrubbed</span></div>
-  <div class="small" style="margin-top:5px" data-testid="snapshot-note">${LEAN_FAMS} families with a Lean doc listed · ${WAIT_FAMS} without · exact formalized-manuscript count unknown. A Lean doc listed is never an independent pass.</div>
-  <details class="sheetdetails" data-testid="snapshot-details" data-persist="map-snapshot"${detOpen("map-snapshot")}><summary>What “Lean/formal” means</summary>
+  <div class="small starthead">Start here</div>
+  <div class="startrow" data-testid="start-here">
+   <button class="startchip" data-go="primer">${ic("school","sm")}How proofs get checked</button>
+   ${D.claims.map(c=>`<button class="startchip" data-claim-open="${c.id}">${prose(c.title)}</button>`).join("")}
+   ${(D.collections||[]).map(x=>`<button class="startchip" data-collection="${x.id}">${esc(x.title)}</button>`).join("")}</div>
+  <details class="sheetdetails" data-testid="snapshot-details" data-persist="map-snapshot"${detOpen("map-snapshot")}><summary>About this map</summary>
+   <div class="small" style="margin-top:4px" data-testid="snapshot-label">Catalogue · ${fmt(CAT_DATE,true)} · snapshot, not timeline-scrubbed.</div>
+   <div class="small" style="margin-top:4px" data-testid="graph-counts">${FAMS.length} OpenAI families · ${N_MSS()} manuscripts · ${DISCIPLINES.length} disciplines · Alpöge–Anonymous–Claude · ETP</div>
+   <div class="small" style="margin-top:4px" data-testid="snapshot-note">${LEAN_FAMS} families with a Lean doc listed · ${WAIT_FAMS} without · exact formalized-manuscript count unknown. A Lean doc listed is never an independent pass.</div>
    <div class="small" style="margin-top:4px">Lean/formal is those ${LEAN_FAMS} plus Alpöge and ETP, which have formal evidence but no Lean doc in the catalogue. The catalogue is a dated snapshot of the primary sources; promoted claims keep their own sourced event chronology. Tap a node for a preview; tap a hub to zoom in.</div></details>
  </div></div>`}
 
@@ -418,7 +422,7 @@ function previewHTML(n){
  const open=n.kind==="family"?`data-family="${n.id}"`:n.kind==="collection"?`data-collection="${n.id}"`:`data-claim-open="${n.id}"`;
  let eyebrow="",title="",body="";
  if(n.kind==="family"){const f=n.f;
-  eyebrow=`OpenAI family ${esc(f.family_number)} · ${esc(f.discipline)}`;title=texProse(f.title_tex_verbatim_overview);
+  eyebrow=`OpenAI · ${esc(f.discipline)}`;title=texProse(f.title_tex_verbatim_overview);
   body=`<div class="chips" style="margin-top:10px">${familyChips(f)}</div>
    <div class="small" style="margin-top:12px">In the lab's words · ${plural(famMsCount(f),"manuscript")}</div>
    <p class="small pvsum" style="margin-top:4px;color:var(--txt)">${texProse(f.summary_tex_verbatim_overview)}</p>`}
@@ -506,20 +510,12 @@ function familyScreen(id){const f=FAM_BY_ID[id];if(!f)return `<div class="scroll
  missing.push("Peer review unverified — "+(/0 primary/.test(f.tracks_display?.peer_review||"")?"0 primary records found in the sources checked Dec 17, 2026, which is not “none exists”.":"not assessed per family in the Dec 17 audit."));
  if(!(f.tracks_display?.human_proof&&typeof f.tracks_display.human_proof==="object"))
   missing.push("Human proof: "+(f.tracks_display?.human_proof||"not assessed")+".");
- return `<div class="scroll" data-testid="family-page-${f.family_number}">
- <div class="head"><button class="back" data-back="1">${ic("arrow-back")}Back</button>
-  <div class="small" style="letter-spacing:1.2px">OPENAI FAMILY ${f.family_number} · ${esc(f.discipline).toUpperCase()} · CATALOGUE RECORD, NOT A PROMOTED CLAIM</div>
-  <h1 style="margin-top:8px">${texProse(f.title_tex_verbatim_overview)}</h1>
-  <div class="sub">${plural(famMsCount(f),"manuscript")} · ${SNAPSHOT_LINE}</div>
-  <div class="chips" style="margin-top:10px">${familyChips(f)}</div></div>
- ${prom?`<div class="card"><button class="row" data-claim-open="${prom}" data-testid="promoted-inside">
-   <span class="famnum">${ic("star","sm")}</span><span style="flex:1"><b>${prose(claim(prom).title)}</b>
-   <span class="small" style="display:block">Promoted claim inside this family — its own audited page, stage bars and manuscript hero. It is not an extra family and is never double-counted.</span></span>${CHEV}</button></div>`:""}
- ${f.family_number==="385"?`<div class="card pad"><b>Beal and Fermat live here only</b>
-   <p class="small" style="margin-top:6px">This catalogue family is the tracker's only Beal/FLT node. There is no separate promoted Beal or Fermat's Last Theorem claim, and no family verdict: the checker records below cover the named Beal and FermatLastTheorem challenges at the named commit.</p></div>`:""}
+ const details=`
+ <div class="small" style="letter-spacing:1.2px;margin:4px 8px 10px">OPENAI FAMILY ${f.family_number} · ${esc(f.discipline).toUpperCase()} · CATALOGUE RECORD, NOT A PROMOTED CLAIM</div>
+ <p class="small" style="margin:0 8px 12px">${plural(famMsCount(f),"manuscript")} · ${SNAPSHOT_LINE}</p>
+ <div class="chips" style="margin:0 8px 14px">${familyChips(f,true)}</div>
  <div class="card pad"><div class="small" style="letter-spacing:1.2px">OPENAI CATALOGUE SUMMARY — LAB'S WORDING, NOT A TRACKER VERDICT</div>
-  <p style="margin-top:9px;line-height:1.65;font-size:14.5px">${texProse(f.summary_tex_verbatim_overview)}</p>
-  <p class="small" style="margin-top:10px">The lab's own caveats travel with it: “Not all have accompanying Lean formalizations.” “Some of the unformalized results could have issues.” Manuscripts are raw research data, not polished academic papers.</p></div>
+  <p class="small" style="margin-top:8px">The lab's own caveats travel with it: “Not all have accompanying Lean formalizations.” “Some of the unformalized results could have issues.” Manuscripts are raw research data, not polished academic papers.</p></div>
  ${progressRows(f)}
  ${checkerCards(f)?`<div class="eyebrow">INDEPENDENT CHECKER RECORDS · NAMED CHALLENGES, NAMED COMMITS</div>${checkerCards(f)}`:""}
  <div class="eyebrow">MANUSCRIPTS (${famMsCount(f)}) · ABSTRACTS AS TEXT, PINNED LINKS</div>
@@ -549,7 +545,26 @@ function familyScreen(id){const f=FAM_BY_ID[id];if(!f)return `<div class="scroll
   ${f.lean_doc_url?`<div class="row"><a style="flex:1" href="${esc(f.lean_doc_url)}" target="_blank" rel="noopener">Pinned Lean doc, ${esc(f.lean_doc_path)}${EXT}</a></div>`:""}
   <div class="row"><span class="small" style="flex:1">openai/math catalogue at pinned commit <code>${esc(CAT_COMMIT.slice(0,12))}</code> · CONTENTS.md and overview.tex · Apache-2.0. ${SNAPSHOT_LINE}.</span></div>
   <div class="row"><a style="flex:1" href="https://github.com/openai/math" target="_blank" rel="noopener">openai/math — primary repository${EXT}</a></div></div>
- <p class="small" style="padding:4px 24px">A formal pass alone does not settle a named conjecture, and this family has no derived verdict at all.</p></div>`}
+ <p class="small" style="padding:4px 12px">A formal pass alone does not settle a named conjecture, and this family has no derived verdict at all.</p>`;
+ const lab=`<div class="eyebrow">IN THE LAB'S WORDS</div><div class="card pad" data-testid="lab-words"><div class="small">OpenAI's catalogue summary · ${plural(famMsCount(f),"manuscript")}</div>
+  <p style="margin-top:8px;line-height:1.65;font-size:14.5px" data-gloss-scope>${texProse(f.summary_tex_verbatim_overview)}</p></div>`;
+ const why=`<div class="eyebrow">WHY IT MATTERS</div>${explainerHTML(explainerFor("family",id),{fallbackDisc:f.discipline})}`;
+ return `<div class="scroll" data-testid="family-page-${f.family_number}">
+ <div class="head"><div class="appbar"><button class="back" data-back="1">${ic("arrow-back")}Back</button><span style="flex:1"></span>${followBtn("family:"+id)}${shareBtn("family",id)}</div>
+  <button class="chip discchip" data-disc="${slug(f.discipline)}" data-testid="family-disc-chip">${esc(f.discipline)}</button>
+  <h1 style="margin-top:10px">${texProse(f.title_tex_verbatim_overview)}</h1>
+  <div class="sub">OpenAI · catalogue family</div></div>
+ ${standsFamily(f)}
+ ${prom?`<div class="card"><button class="row" data-claim-open="${prom}" data-testid="promoted-inside">
+   <span class="famnum">${ic("star","sm")}</span><span style="flex:1"><b>${prose(claim(prom).title)}</b>
+   <span class="small" style="display:block">Promoted claim inside this family — its own audited page, with the three checks recorded event by event. It is not an extra family and is never double-counted.</span></span>${CHEV}</button></div>`:""}
+ ${f.family_number==="385"?`<div class="card pad"><b>Beal and Fermat live here only</b>
+   <p class="small" style="margin-top:6px">This catalogue family is the tracker's only Beal/FLT node. There is no separate promoted Beal or Fermat's Last Theorem claim, and no family verdict: the checker records in Details cover the named Beal and FermatLastTheorem challenges at the named commit.</p></div>`:""}
+ ${student()?lab+why:why+lab}
+ <div class="eyebrow">RELATED</div><div class="card">
+  <button class="row" data-disc="${slug(f.discipline)}"><span class="lic">${ic("school")}</span><span style="flex:1"><b>${esc(f.discipline)}</b><span class="small" style="display:block">Discipline guide</span></span>${CHEV}</button>
+  ${prom?`<button class="row" data-claim-open="${prom}"><span class="lic">${ic("star")}</span><span style="flex:1"><b>${prose(claim(prom).title)}</b><span class="small" style="display:block">Promoted claim in this family</span></span>${CHEV}</button>`:""}</div>
+ ${DETAILS("family-details",details)}</div>`}
 
 /* ---------- Screens ---------- */
 function catalogueCountsCard(){return `<div class="card pad" data-testid="catalogue-counts">
@@ -560,29 +575,41 @@ function catalogueCountsCard(){return `<div class="card pad" data-testid="catalo
     .map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join("")}</div>
  <p class="small" style="margin-top:10px">${UNKNOWN_LINE} The lab's “~42%” has no numerator and is not encoded as a count. ${MAPPED_CH} of ${N_CHS()} known Comparator configs are exact-mapped to families; ${N_CHS()-MAPPED_CH} remain an unmapped pool. Pinned commit <code>${esc(CAT_COMMIT.slice(0,12))}</code>. ${SNAPSHOT_LINE}.</p></div>`}
 function sutherlandCaveats(){return `<p class="small" style="margin-top:8px;color:var(--warn)">${WARN} Commits differ per family (381 at 231fff3d; 382 and 384 at 0a7d702ba75d, not the current catalogue commit; 383 and 385 rerun at d8a83e95f278). Two whole-build non-completions travel with the records: the Schanuel leanchecker --fresh replay ran out of memory after 24h35m with no declaration rejected, and the Zilber–Pink leanchecker --fresh replay was interrupted after 7h and is not in its table. Checks were run with Claude Code: independence is from OpenAI, not from AI tooling. Statement match is separate; peer review 0 primary records found in the sources checked Dec 17, 2026 — unverified, not “none exists”.</p>`}
-function updates(){const evs=[...D.events].sort((a,b)=>new Date(b.event_at)-new Date(a.event_at));let day="";
- return `<div class="scroll"><div class="head">${headGear()}<h1>Updates</h1><div class="sub">Primary developments only · ${SNAPSHOT_LINE}</div></div>
- ${catalogueCountsCard()}
- <div class="card pad" data-testid="sutherland-summary"><b>Sutherland: ${SUTH_FAMS.length} of ${FAMS.length} OpenAI families · ${SUTH_CH} challenges</b>
+function sutherlandCard(){return `<div class="card pad" data-testid="sutherland-summary"><b>Sutherland: ${SUTH_FAMS.length} of ${FAMS.length} OpenAI families · ${SUTH_CH} challenges</b>
   <p class="small" style="margin-top:6px">Families ${SUTH_FAMS.map(f=>f.family_number).join(", ")}. Per-challenge tables pass where listed; no family verdict is derived, and the other ${FAMS.length-SUTH_FAMS.length} families have no Sutherland page.</p>
   ${sutherlandCaveats()}
-  <div class="chips" style="margin-top:10px">${SUTH_FAMS.map(f=>`<button class="chip chk" data-family="${f.id}">Family ${f.family_number}${ic("chevron-right","inl")}</button>`).join("")}</div></div>
- ${(D.collections||[]).map(collectionCard).join("")}
- <div class="eyebrow">PROMOTED CLAIMS · SOURCED EVENT CHRONOLOGY</div>
- <p class="small" style="padding:0 24px 10px">Only promoted claims have an event chronology. The catalogue around them is a dated snapshot and is never scrubbed back in time.</p>
- ${evs.map(e=>{const c=claim(e.claim_id),d=fmt(e.event_at),h=d!==day?(day=d,`<div class="eyebrow">${d.toUpperCase()}</div>`):"";
-  return `${h}<div class="card"><button data-claim-open="${c.id}" style="display:flex;gap:14px;padding:12px;width:100%">
-   <img class="thumb ${art(c).ms?"ms":""}" src="${art(c).img}" alt=""><span style="flex:1"><b style="line-height:1.35">${prose(c.title)}</b>
-   <span class="small" style="display:block;margin-top:4px">${prose(e.summary)}</span>
-   <span class="small">${esc(actor(e.actor_id)?.name||"")} · primary source</span></span></button>
-   <div style="padding:2px 14px 14px">${bar(c,stateAt(c,new Date(e.event_at).getTime()),false)}</div></div>`}).join("")}
- <div class="eyebrow">OPENAI HISTORY HEADINGS (${(OA.releases_history||[]).length}) · LAB'S WORDING</div>
- <p class="small" style="padding:0 24px 10px">The only dated catalogue headings in the source, withdrawals included. Directory dates are not release dates, and nothing here backdates the other families.</p>
+  <div class="chips" style="margin-top:10px">${SUTH_FAMS.map(f=>`<button class="chip chk" data-family="${f.id}">Family ${f.family_number}${ic("chevron-right","inl")}</button>`).join("")}</div></div>`}
+function historyHeadings(){return `<div class="eyebrow">OPENAI HISTORY HEADINGS (${(OA.releases_history||[]).length}) · LAB'S WORDING</div>
+ <p class="small" style="padding:0 12px 10px">The only dated catalogue headings in the source, withdrawals included. Directory dates are not release dates, and nothing here backdates the other families. The catalogue is a snapshot and is never scrubbed back in time.</p>
  <div class="card pad" data-testid="history-headings">${[...(OA.releases_history||[])].sort((a,b)=>b.date.localeCompare(a.date)).map(h=>`<details class="msitem">
    <summary>${esc(h.heading_verbatim||h.date)}${(h.family_numbers_mentioned||[]).length?` <span class="small">· families ${h.family_numbers_mentioned.map(esc).join(", ")}</span>`:""}</summary>
    <p class="small" style="margin-top:8px;white-space:pre-wrap">${esc(stripMD(h.text_verbatim_history||""))}</p>
    ${(h.family_numbers_mentioned||[]).map(n=>{const f=FAMS.find(x=>x.family_number===n);return f?`<p style="margin-top:6px"><button class="chip" data-family="${f.id}">Family ${n}${ic("chevron-right","inl")}</button></p>`:""}).join("")}
-  </details>`).join("")}</div></div>`}
+  </details>`).join("")}</div>`}
+/* Latest: plain dated cards, newest first, one sentence each, a link to the
+   result. Promoted-claim events and the collection's own dated release
+   facts only; the catalogue is a snapshot and has no event feed. Followed
+   results come first. */
+function latestItems(){const items=D.events.map(e=>({at:e.event_at,kind:"claim",id:e.claim_id,title:claim(e.claim_id).title,text:e.summary,
+  who:(actor(e.actor_id)?.name||"")+" · primary source"}));
+ for(const x of D.collections||[]){
+  if(x.statements_announced_at)items.push({at:x.statements_announced_at,kind:"collection",id:x.id,title:x.title,text:`${(x.items||[]).length} statements announced.`,who:"Release date from the primary pages"});
+  if(x.proofs_released_at)items.push({at:x.proofs_released_at,kind:"collection",id:x.id,title:x.title,text:"Proofs released, with Lean files.",who:"Release date from the primary pages"});
+  const fl=x.human_proof_flag;if(fl)items.push({at:fl.statement_date,kind:"collection",id:x.id,title:x.title,
+   text:"Readability flagged: an advisory statement said the proofs were unnecessarily difficult to understand. It is not a finding that any proof is wrong.",
+   who:`${fl.attribution} · secondary reporting (Quanta Magazine)`})}
+ const fol=new Set(SAVED.follow||[]),key=i=>i.kind+":"+i.id;
+ return items.sort((a,b)=>(fol.has(key(b))-fol.has(key(a)))||new Date(b.at)-new Date(a.at)).map(i=>({...i,followed:fol.has(key(i))}))}
+function latestCard(i){const open=i.kind==="claim"?`data-claim-open="${i.id}"`:`data-collection="${i.id}"`,[mo,dy]=fmt(i.at).split(" ");
+ return `<div class="card"><button class="row lrow" ${open} data-testid="latest-card"><span class="ldate"><b>${mo}</b><span>${dy}</span></span>
+  <span style="flex:1;min-width:0"><b style="line-height:1.35">${prose(i.title)}</b>${i.followed?` <span class="chip">${ic("star-fill","inl")}Following</span>`:""}
+  <span class="small" style="display:block;margin-top:4px;color:var(--txt)">${prose(i.text)}</span>
+  <span class="small" style="display:block;margin-top:4px">${esc(i.who)}</span></span>${CHEV}</button></div>`}
+function updates(){const items=latestItems(),fol=items.filter(i=>i.followed),rest=items.filter(i=>!i.followed);
+ return `<div class="scroll" data-testid="latest"><div class="head">${headGear()}<h1>Latest</h1><div class="sub">What changed, newest first · each item from a primary source unless marked</div></div>
+ ${fol.length?`<div class="eyebrow">FOLLOWING</div>${fol.map(latestCard).join("")}<div class="eyebrow">EVERYTHING ELSE</div>`:""}
+ ${rest.map(latestCard).join("")}
+ <p class="small" style="padding:4px 24px 24px">The catalogue counts, the Sutherland summary and the lab's dated history headings are in Labs, under Catalogue details.</p></div>`}
 
 let listFilter="all",listLimit=80,listQuery="";
 function catalogueListHTML(){
@@ -592,7 +619,7 @@ function catalogueListHTML(){
  return `<div class="small" style="padding:0 24px 8px" data-testid="catalogue-list-count">${fs.length} families · checked first, then Lean doc listed, then formal-waiting · no score or ranking</div>
  <div class="card">${fs.slice(0,listLimit).map(familyRow).join("")||`<div class="row"><span class="small">No family matches. Unmapped Comparator challenges stay in the pool, never guessed onto a family.</span></div>`}</div>
  ${fs.length>listLimit?`<div style="padding:0 16px 14px"><button class="widebtn" data-list-more="1" data-testid="list-more">Show more · ${listLimit} of ${fs.length}</button></div>`:""}`}
-function claims(){return `<div class="scroll"><div class="head">${headGear()}<h1>Claims</h1>
+function claims(){return `<div class="scroll"><div class="head">${headGear()}<h1>Results</h1>
  <div class="sub" data-testid="claims-counts">${D.claims.length} promoted claims · 1 collection · ${FAMS.length} catalogue families · no scores. Extended Riemann, ${safeMath("abc")} and Schanuel sit inside families 384, 383 and 382 and are never double-counted.</div></div>
  <div class="eyebrow">PROMOTED CLAIMS</div>
  <div class="claimsgrid">${D.claims.map(c=>claimCard(c)).join("")}</div>${(D.collections||[]).map(collectionCard).join("")}
@@ -614,15 +641,15 @@ function labs(){const st=D.claims.filter(c=>c.lab_id==="openai").map(c=>stateAt(
  <div class="card"><button data-go="lab" style="display:block;width:100%"><span class="hero" style="display:block;height:150px"><img src="assets/zeta-3d.png" alt=""></span>
  <span style="display:flex;gap:14px;align-items:center;padding:18px"><span class="mono">OAI</span>
  <span style="flex:1"><span class="title">OpenAI</span><span class="small" style="display:block" data-testid="lab-counts">${FAMS.length} families · ${N_MSS()} manuscripts · ${DISCIPLINES.length} disciplines · 3 promoted claims inside them · Lean</span>
- <span style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px"><span class="chip">${LEAN_FAMS} Lean doc listed</span>
+ <span style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px"><span class="chip">${LEAN_FAMS} have Lean code</span>
  <span class="chip">${WAIT_FAMS} formal-waiting</span><span class="chip chk">${SUTH_FAMS.length} Sutherland-checked families</span>
  <span class="chip">${st.filter(s=>s.formal_check==="passed").length} promoted formal passed</span><span class="chip">peer unverified</span></span></span>${CHEV}</span></button></div>
- ${catalogueCountsCard()}
  ${(D.collections||[]).map(collectionCard).join("")}
  <div class="card"><button class="row" data-claim-open="equational-theories-2025"><span class="mono">ETP</span><span style="flex:1"><b>Equational Theories Project</b><div class="small">Classical automation · human collaboration · Lean · formal partial, graph extension external to Lean</div></span>${CHEV}</button></div>
  <div class="eyebrow">INDEPENDENT CHECKERS</div><div class="card">
  ${D.actors.filter(a=>a.kind==="person").map(a=>`<button class="row" data-checker="${a.id}"><span class="mono" style="background:var(--chip);color:var(--chip-txt)">${esc(a.name.split(" ").map(x=>x[0]).join(""))}</span>
   <span style="flex:1"><b>${esc(a.name)}</b><div class="small">${esc(a.affiliation)}${a.id==="sutherland-andrew"?` · ${SUTH_FAMS.length} OpenAI families, ${SUTH_CH} challenges`:""}</div></span>${CHEV}</button>`).join("")}</div>
+ <div style="margin:0 16px 20px">${DETAILS("labs-details",catalogueCountsCard()+sutherlandCard()+historyHeadings(),"Catalogue details")}</div>
 </div>`}
 function lab(){return `<div class="scroll"><div class="head"><button class="back" data-back="1">${ic("arrow-back")}Labs</button>
  <div style="display:flex;gap:14px;align-items:center"><span class="mono">OAI</span><div><h1>OpenAI</h1>
@@ -661,10 +688,8 @@ function collectionCard(x){const a=CAT.alpoge_collection||{},k=a.counts||{};
  <span class="small" style="display:block;margin:5px 0 10px">One collection · ${k.published_statements||41} published statements · ${k.target_theorems_reported||59} target theorems · ${k.further_listed||62} further listed, ${k.further_standalone||60} standalone · not an Anthropic entry</span>
  <span style="display:flex;gap:7px;flex-wrap:wrap"><span class="chip">Formal passed · readable edition</span><span class="chip">Statement unverified</span><span class="chip">Peer unverified</span></span></span></button></div>`}
 function collectionScreen(id){const x=byId(D.collections,id),a=CAT.alpoge_collection||{},k=a.counts||{};
- const items=a.published_statements||[],further=a.further_theorems||[];
- return `<div class="scroll" data-testid="collection-page"><div class="hero"><img src="assets/collection.png" alt="Computed schematic of 41 statements"><span class="badge">Computed schematic · static</span></div>
- <div class="head" style="padding-top:16px"><button class="back" data-back="1">${ic("arrow-back")}Back</button><h1>${esc(x.title)}</h1>
- <div class="sub">One collection, one graph node · Lean · not an Anthropic entry</div></div>
+ const items=a.published_statements||[],further=a.further_theorems||[],ex=explainerFor("collection",id);
+ const details=`
  <div class="card pad"><b>Who did what</b><p class="small" style="margin-top:6px">${prose(a.authorship_label||x.role_label)}</p>
  <p class="small" style="margin-top:10px">No model version, division of work, anonymous identity or lab role for this release in the primary sources checked. Affiliation leads for other projects are not evidence this is an Anthropic lab release.</p>
  <p class="small" style="margin-top:10px">Statements ${fmt(x.statements_announced_at,true)} · proofs ${fmt(x.proofs_released_at,true)} · readable edition checked ${fmt(x.checked_at,true)}</p></div>
@@ -689,18 +714,31 @@ function collectionScreen(id){const x=byId(D.collections,id),a=CAT.alpoge_collec
  ${further.map(i=>`<details class="msitem"><summary>${esc(i.name)}${i.standalone_statement?"":` <span class="chip">conditional, no standalone statement</span>`}</summary>
    <p class="small" style="margin-top:7px">${esc(i.editorial_group||"")} · edition-chosen name and statement, not announced by the authors.<br>
    Formal: ${esc(i.formal_check||"")} · Statement: ${esc(i.statement_match||"")} · Peer: ${esc(i.peer_review||"")}${i.notes?"<br>"+prose(i.notes):""}</p></details>`).join("")}</div>
- <div class="eyebrow">PRIMARY RESOURCES</div><div class="card">${(a.sources?.length?a.sources.map(u=>({label:u,url:u})):x.resources).map(r=>`<div class="row"><a style="flex:1" href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.label)}${EXT}</a></div>`).join("")}</div></div>`}
+ <div class="eyebrow">PRIMARY RESOURCES</div><div class="card">${(a.sources?.length?a.sources.map(u=>({label:u,url:u})):x.resources).map(r=>`<div class="row"><a style="flex:1" href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.label)}${EXT}</a></div>`).join("")}</div>`;
+ const groups=[...new Set(items.map(i=>i.field_group_rubinstein).filter(Boolean))];
+ const stmt=`<div class="eyebrow">THE STATEMENTS</div><div class="card pad" data-gloss-scope><p>${k.published_statements||41} published statements in ${groups.length} groups. Each is a Lean statement with its own Formal, Statement and Peer review states.</p>
+  <div class="chips" style="margin-top:10px">${groups.map(g=>`<span class="chip">${prose(g)}</span>`).join("")}</div>
+  <p class="small" style="margin-top:10px">The full list, with counts and caveats, is in Details.</p></div>`;
+ const why=`<div class="eyebrow">WHY IT MATTERS</div>${explainerHTML(ex,{fallbackDisc:"Number theory"})}`;
+ return `<div class="scroll" data-testid="collection-page">
+ <div class="head"><div class="appbar"><button class="back" data-back="1">${ic("arrow-back")}Back</button><span style="flex:1"></span>${followBtn("collection:"+id)}${shareBtn("collection",id)}</div>
+ <h1>${esc(x.title)}</h1>${ex?`<p class="headline" data-gloss-scope>${prose(ex.headline)}</p>`:""}
+ <div class="sub">One collection · Lean · proofs released ${fmt(x.proofs_released_at,true)} · not an Anthropic entry</div></div>
+ ${standsCollection(x)}
+ ${student()?stmt+why:why+stmt}
+ <div class="card"><div class="hero"><img src="assets/collection.png" alt="Computed schematic of 41 statements"><span class="badge">Computed schematic · static</span></div></div>
+ <div class="eyebrow">RELATED</div><div class="card">
+  <button class="row" data-disc="number-theory"><span class="lic">${ic("school")}</span><span style="flex:1"><b>Number theory</b><span class="small" style="display:block">Discipline guide</span></span>${CHEV}</button>
+  ${D.claims.filter(c=>c.lab_id==="openai").map(c=>`<button class="row" data-claim-open="${c.id}"><span class="lic">${ic("star")}</span><span style="flex:1"><b>${prose(c.title)}</b><span class="small" style="display:block">A separate OpenAI claim on related territory</span></span>${CHEV}</button>`).join("")}</div>
+ ${DETAILS("collection-details",details)}</div>`}
 
-function claimScreen(id){const c=claim(id),st=stateAt(c),evs=eventsFor(id),sv=c.statement_view||{};
+function claimScreen(id){const c=claim(id),st=stateAt(c),evs=eventsFor(id),sv=c.statement_view||{},ex=explainerFor("claim",id),disc=claimDisc(c);
  const trust=[...evs].reverse().find(e=>(e.trust_base||[]).length);
  const lag=STAGES.slice(1).map(([k,n])=>{const ch=st.changes[k];
   return `<div class="row"><b style="flex:1">${n}</b><span class="small">${ch?WORD[ch.to]+" · "+fmt(ch.event.event_at)+" ("+Math.max(0,Math.round((new Date(ch.event.event_at)-new Date(st.released.event_at))/36e5))+" h after release)":"Waiting · "+daysAt({until:LATEST,lastChange:null,released:st.released})+" days since release"}</span></div>`}).join("");
- return `<div class="scroll">
- <div class="hero ${art(c).ms?"ms":""}"><img src="${art(c).img}" alt="${esc(art(c).alt)}"><span class="badge">${esc(art(c).cap)}</span></div>
- <div class="head" style="padding-top:16px"><button class="back" data-back="1">${ic("arrow-back")}Back</button>
- <h1>${prose(c.title)}</h1><div class="sub">${esc(c.lab)} · <span class="chip">${esc(c.proof_assistant)}</span> · ${plural(c.challenges.length,"challenge")} · ${daysAt(st)} days at this stage</div></div>
- ${FAMILY_OF_CLAIM[c.id]?`<div class="card"><button class="row" data-family="openai-family-${FAMILY_OF_CLAIM[c.id]}" data-testid="claim-family-link"><span class="famnum">${FAMILY_OF_CLAIM[c.id]}</span><span style="flex:1"><b>Catalogue family ${FAMILY_OF_CLAIM[c.id]}</b><span class="small" style="display:block">This promoted claim sits inside that family; the family page has every manuscript and checker record, with no family verdict. Not double-counted.</span></span>${CHEV}</button></div>`:""}
- <div class="card statement">${prose(sv.ordinary_statement||c.claim_summary)}<div class="small" style="margin-top:8px">${esc(sv.ordinary_kind||"")}</div></div>
+ const famN=FAMILY_OF_CLAIM[c.id],fam=famN?FAMS.find(f=>f.family_number===famN):null;
+ const details=`
+ <p class="small" style="margin:4px 8px 12px">${esc(c.lab)} · <span class="chip">${esc(c.proof_assistant)}</span> · ${plural(c.challenges.length,"challenge")} · ${daysAt(st)} days at this stage${famN?` · catalogue family ${famN}`:""}</p>
  <div class="card pad"><div style="display:flex;justify-content:space-between;margin-bottom:14px"><b>Progress</b><span class="small">Milestones, not a percentage · tap a stage</span></div>
  ${bar(c,st,true,true)}
  <div class="wait"><span class="dot"></span><div><b>Waiting on</b><div class="small">${waitingOn(st)} · peer review none found through ${fmt(D.meta.data_date)}</div></div></div></div>
@@ -720,7 +758,22 @@ function claimScreen(id){const c=claim(id),st=stateAt(c),evs=eventsFor(id),sv=c.
    <div class="small">${esc(t.status.replace(/_/g," "))} · ${prose(t.note)}</div></div></div>`).join("")}</div>`:""}
  <div class="eyebrow">VERIFICATION LAG</div><div class="card">${lag}</div>
  <div class="eyebrow">PRIMARY RESOURCES</div><div class="card">${c.resources.map(r=>`<div class="row"><a style="flex:1" href="${esc(r.url)}" target="_blank" rel="noopener">${prose(r.label)}${EXT}</a></div>`).join("")}</div>
- <p class="small" style="padding:4px 24px">A formal pass alone does not settle a named conjecture. Offline data ${fmt(D.meta.data_date,true)}; primary pages rechecked ${fmt(D.meta.last_successful_check,true)}.</p></div>`}
+ <p class="small" style="padding:4px 12px">A formal pass alone does not settle a named conjecture. Offline data ${fmt(D.meta.data_date,true)}; primary pages rechecked ${fmt(D.meta.last_successful_check,true)}.</p>`;
+ const statement=`<div class="eyebrow">THE STATEMENT</div><div class="card statement" data-testid="claim-statement" data-gloss-scope>${prose(sv.ordinary_statement||c.claim_summary)}<div class="small" style="margin-top:8px">${esc(sv.ordinary_kind||"")}</div>
+  ${student()&&sv.url?`<p style="margin-top:12px"><a href="${esc(sv.url)}" target="_blank" rel="noopener" data-testid="view-lean">${ic("code","inl")} View Lean code${EXT}</a></p>`:""}</div>${student()?leanPeek(c):""}`;
+ const why=`<div class="eyebrow">WHY IT MATTERS</div>${explainerHTML(ex,{fallbackDisc:disc})}`;
+ return `<div class="scroll" data-testid="claim-page">
+ <div class="head"><div class="appbar"><button class="back" data-back="1">${ic("arrow-back")}Back</button><span style="flex:1"></span>${followBtn("claim:"+id)}${shareBtn("claim",id)}</div>
+ <h1>${prose(c.title)}</h1>${ex?`<p class="headline" data-gloss-scope>${prose(ex.headline)}</p>`:""}
+ <div class="sub">${esc(c.lab)} · ${ROLE[c.ai_role.primary]||""}${st.released?` · released ${fmt(st.released.event_at,true)}`:""}</div></div>
+ ${standsClaim(c,st)}
+ ${student()?statement+why:why+statement}
+ <div class="card"><div class="hero ${art(c).ms?"ms":""}"><img src="${art(c).img}" alt="${esc(art(c).alt)}"><span class="badge">${esc(art(c).cap)}</span></div></div>
+ <div class="eyebrow">RELATED</div><div class="card">
+  <button class="row" data-disc="${slug(disc)}"><span class="lic">${ic("school")}</span><span style="flex:1"><b>${esc(disc)}</b><span class="small" style="display:block">Discipline guide</span></span>${CHEV}</button>
+  ${fam?`<button class="row" data-family="${fam.id}" data-testid="claim-family-link"><span class="lic">${ic("hub")}</span><span style="flex:1"><b>${texProse(fam.title_tex_verbatim_overview)}</b><span class="small" style="display:block">This claim sits inside that family of the lab's catalogue. The family page has every manuscript and checker record, with no family verdict. Not double-counted.</span></span>${CHEV}</button>`:""}
+  <button class="row" data-human="${c.id}"><span class="lic">${ic("edit-note")}</span><span style="flex:1"><b>Human-readable proof</b><span class="small" style="display:block">${c.human_proof?esc(c.human_proof.label):"None found in the sources checked"}</span></span>${CHEV}</button></div>
+ ${DETAILS("claim-details",details)}</div>`}
 
 function stageScreen(id,k){const c=claim(id),st=stateAt(c),name=(STAGES.find(([x])=>x===k)||[])[1],s=stageState(st,k);
  const evs=eventsFor(id).filter(e=>k==="released"?e.kind==="claim_released":
@@ -750,7 +803,7 @@ function humanScreen(id){const c=claim(id),st=stateAt(c);
  const steps=[["AI manuscript + formal artifact",fmt(st.released.event_at,true),true],["Proof outline","None found"],["Key lemmas explained","None found"],
  ["Expert exposition","None found"],["Independent human proof","None found"],["Human paper","None found"]];
  return `<div class="scroll"><div class="head"><button class="back" data-back="1">${ic("arrow-back")}${prose(c.title)}</button>
- <div style="display:flex;align-items:start"><div style="flex:1"><h1>Human proof</h1><div class="sub">From ${esc(c.proof_assistant)} to reasoning people can read · checked ${fmt(D.meta.data_date)}</div></div>
+ <div style="display:flex;align-items:start"><div style="flex:1"><h1>Human-readable proof</h1><div class="sub">From ${esc(c.proof_assistant)} to reasoning people can read · checked ${fmt(D.meta.data_date)}</div></div>
  <button class="info iconbtn" id="humaninfo" aria-label="What counts as a human proof">${ic("info")}</button></div></div>
  ${humanInfo?`<div class="card pad"><b>What counts</b><p class="small" style="margin-top:6px">A primary record of expert mathematicians constructing or explaining a human proof or its reasoning — an outline, exposition, or independent proof. It runs in parallel: it neither replaces the formal check nor counts as peer review. None was found in the sources checked through ${fmt(D.meta.data_date,true)}.</p></div>`:""}
  <div class="card"><div class="hero ${art(c).ms?"ms":""}" style="${art(c).ms?"":"height:110px"}"><img src="${art(c).img}" alt=""></div><div style="padding:20px 4px 10px">
@@ -758,6 +811,175 @@ function humanScreen(id){const c=claim(id),st=stateAt(c);
   <div style="width:34px;height:34px;border-radius:50%;background:${done?"var(--step-done)":"var(--step-todo)"};display:grid;place-items:center;font-weight:700;color:${done?"var(--step-done-txt)":"var(--step-todo-txt)"}">${done?ic("check","sm"):i}</div>
   ${i<steps.length-1?`<div style="width:3px;height:34px;background:var(--step-line)"></div>`:""}</div>
   <div style="padding-top:4px"><b>${a}</b><div class="small">${b}</div></div></div>`).join("")}</div></div></div>`}
+
+/* ---------- Learn: explainers, glossary, primer (brief §9–10) ----------
+   Editorial material, always labelled, never evidence. Explainers describe
+   the problem and why it matters; every check state on screen comes from
+   the event data, never from editorial text. */
+const GL=D.glossary||[], GL_BY_ID=Object.fromEntries(GL.map(g=>[g.id,g]));
+const EXPL=D.explainers||[];
+const slug=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const DISC_BY_SLUG=Object.fromEntries(DISCIPLINES.map(d=>[slug(d),d]));
+const explainerFor=(kind,id)=>EXPL.find(e=>e.target&&e.target.kind===kind&&e.target.id===id)||null;
+const discExplainer=d=>explainerFor("discipline",slug(d));
+const student=()=>SAVED.level==="student";
+/* The catalogue discipline a promoted claim or collection sits in. */
+function claimDisc(c){const n=FAMILY_OF_CLAIM[c.id];if(n){const f=FAMS.find(x=>x.family_number===n);if(f)return f.discipline}
+ const g=GNODES.find(x=>x.id===c.id);return g?g.d:"Number theory"}
+const exLabel=e=>`<div class="exlabel">${ic("lightbulb","sm")}Explainer${e.reviewed_by?"":" · draft"}</div>`;
+function prereqChips(e){return (e.prerequisites||[]).length?`<div class="small" style="margin-top:12px">Courses it builds on</div>
+ <div class="chips" style="margin-top:6px" data-testid="prereq-chips">${e.prerequisites.map(p=>`<span class="chip">${ic("school","inl")}${esc(p)}</span>`).join("")}</div>`:""}
+function explainerHTML(e,{fallbackDisc}={}){
+ if(!e){const d=fallbackDisc&&discExplainer(fallbackDisc);if(!d)return "";
+  return `<div class="card pad explainer" data-testid="explainer-fallback" data-gloss-scope>${exLabel(d)}
+   <p><b>${esc(fallbackDisc)}.</b> ${prose(d.headline)}</p>${d.why_it_matters.slice(0,1).map(p=>`<p>${prose(p)}</p>`).join("")}
+   <p class="small">More soon: an explainer for this result has not been written yet. <button class="textbtn" data-disc="${slug(fallbackDisc)}">About ${esc(fallbackDisc.toLowerCase())}${ic("chevron-right","inl")}</button></p></div>`}
+ return `<div class="card pad explainer" data-testid="explainer" data-gloss-scope>${exLabel(e)}
+  ${e.why_it_matters.map(p=>`<p>${prose(p)}</p>`).join("")}
+  ${student()?prereqChips(e):""}
+  ${(e.further_reading||[]).length?`<div class="small" style="margin-top:12px">Further reading</div>${e.further_reading.map(r=>`<p class="small" style="margin-top:4px"><a href="${esc(r.url)}" target="_blank" rel="noopener">${prose(r.label)}${EXT}</a></p>`).join("")}`:""}
+  <p class="small exnote">Editorial text, written ${fmt(e.written_at,true)}${e.reviewed_by?`, reviewed by ${esc(e.reviewed_by)}`:", not yet reviewed by the owner"}. It explains the problem and never records a check.</p></div>`}
+
+/* Where it stands: three separate chips, never merged, plus one sentence
+   generated from the same states, so it cannot drift from the evidence.
+   Unverified is "not found yet", never "none exists". */
+const CHECKS=[["formal_check","Formal","formal-check"],["statement_match","Statement","statement-match"],["peer_review","Peer review","peer-review"]];
+const ST_ICON={passed:"check",partial:"contrast",unverified:"schedule",failed:"close",disputed:"warning",listed:"code"};
+const SENT={
+ formal_check:{passed:"A computer checked every step of the formal proof.",partial:"A computer has checked part of the formal proof.",unverified:"No computer check of the proof has been found yet.",failed:"A computer check of the proof failed.",disputed:"The computer check is disputed."},
+ statement_match:{passed:"Someone confirmed the formal statement matches the problem as mathematicians state it.",partial:"The formal statement has only been partly matched to the problem as mathematicians state it.",unverified:"No check that the formal statement matches the famous problem has been found yet.",failed:"The formal statement was found not to match the famous problem.",disputed:"Whether the formal statement matches the famous problem is disputed."},
+ peer_review:{passed:"Experts in the field have reviewed and accepted it.",partial:"Expert review is under way.",unverified:"No expert peer review has been found yet.",failed:"Expert review did not accept it.",disputed:"Experts disagree about it."}};
+function checkChip(k,name,gid,word,state,ctx=""){
+ return `<button class="stchip ${state}" data-gloss="${gid}" ${ctx} data-testid="stchip-${k}" aria-label="${name}: ${esc(word)}. What does ${name} mean?">
+  <span class="stic">${ic(ST_ICON[state]||"schedule","sm")}</span><span class="stw"><b>${name}</b><span>${esc(word)}</span></span>${ic("info","inl")}</button>`}
+function standsHTML(chips,sentence){return `<div class="stands" data-testid="where-it-stands">
+ <div class="eyebrow" style="margin:0 0 10px">WHERE IT STANDS</div><div class="stchips">${chips}</div>
+ <p class="standsum" data-testid="stands-summary">${sentence}</p></div>`}
+function standsClaim(c,st){
+ return standsHTML(CHECKS.map(([k,n,g])=>checkChip(k,n,g,WORD[st[k]],st[k],`data-claim="${c.id}" data-check="${k}"`)).join(""),
+  CHECKS.map(([k])=>SENT[k][st[k]]).join(" "))}
+function standsFamily(f){const ch=checkedCount(f),stmt=Array.isArray(f.tracks_display?.statement_match);
+ const sent=[f.formal_artifact_doc_exists?"The lab published Lean code for this family.":"No Lean code is listed for this family yet.",
+  ch?`An independent checker has records for ${plural(ch,"named challenge")} in it, not for the family as a whole.`:"No independent check of it has been found yet.",
+  stmt?"Some statement evidence exists for named challenges.":"",SENT.peer_review.unverified].filter(Boolean).join(" ");
+ return standsHTML(
+  checkChip("formal_check","Formal","formal-check",f.formal_artifact_doc_exists?(ch?"Has Lean code · some records":"Has Lean code"):"No Lean code listed",f.formal_artifact_doc_exists?"listed":"unverified")+
+  checkChip("statement_match","Statement","statement-match",stmt?"Records for named challenges":"Waiting",stmt?"partial":"unverified")+
+  checkChip("peer_review","Peer review","peer-review","Waiting","unverified"),sent)}
+function collectionStates(x){const items=x.items||[],agg=k=>items.length&&items.every(i=>i[k]==="passed")?"passed":
+ items.some(i=>i[k]==="passed"||i[k]==="partial")?"partial":"unverified";
+ return{formal_check:agg("formal_check"),statement_match:agg("statement_match"),peer_review:agg("peer_review")}}
+function standsCollection(x){const st=collectionStates(x),n=(x.items||[]).length;
+ return standsHTML(CHECKS.map(([k,nm,g])=>checkChip(k,nm,g,WORD[st[k]]+(k==="formal_check"&&st[k]==="passed"?` · all ${n}`:""),st[k])).join(""),
+  CHECKS.map(([k])=>SENT[k][st[k]]).join(" ")+` Each of the ${n} statements carries its own three checks.`)}
+
+/* One bottom sheet for glossary terms and check explainers. */
+function sheetEls(){let s=$("#sheet");if(!s){const sc=document.createElement("div");sc.id="scrim";sc.hidden=true;sc.dataset.closeSheet="1";
+ s=document.createElement("div");s.id="sheet";s.setAttribute("role","dialog");s.setAttribute("aria-modal","true");s.dataset.testid="sheet";s.hidden=true;
+ document.body.append(sc,s)}return{s,sc:$("#scrim")}}
+const sheetOpen=()=>{const s=$("#sheet");return !!(s&&!s.hidden)};
+function openSheet(html,label){const{s,sc}=sheetEls();s.innerHTML=html;s.setAttribute("aria-label",label||"Details");s.hidden=false;sc.hidden=false;
+ s.scrollTop=0;const f=s.querySelector("[data-close-sheet]");if(f)f.focus({preventScroll:true});hap()}
+function closeSheet(){const s=$("#sheet"),sc=$("#scrim");if(s){s.hidden=true;s.innerHTML=""}if(sc)sc.hidden=true}
+function glossSheetHTML(id,ctx={}){const g=GL_BY_ID[id];if(!g)return "";
+ const ev=ctx.claim&&ctx.check?`<button class="filledbtn" data-stage="${esc(ctx.check)}" data-claim="${esc(ctx.claim)}" data-close-sheet-after="1" data-testid="sheet-evidence">See the evidence${ic("chevron-right","sm")}</button>`:"";
+ return `<div class="grab"></div><div class="pvhead"><div><div class="small">Glossary · editorial</div><div class="pvtitle" data-testid="sheet-term">${esc(g.term)}</div></div>
+  <button class="iconbtn" data-close-sheet="1" aria-label="Close">${ic("close")}</button></div>
+  <p class="glshort">${prose(g.short)}</p><p class="small" style="margin-top:8px;line-height:1.6">${prose(g.body)}</p>
+  ${g.latex_example?`<div class="glex">${prose(g.latex_example)}</div>`:""}
+  ${(g.see_also||[]).length?`<div class="small" style="margin-top:14px">See also</div><div class="chips" style="margin-top:6px">${g.see_also.filter(x=>GL_BY_ID[x]).map(x=>`<button class="chip" data-gloss="${x}">${esc(GL_BY_ID[x].term)}</button>`).join("")}</div>`:""}
+  <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">${ev}<button class="tonalbtn" data-go="glossary" data-close-sheet-after="1">All terms</button></div>`}
+
+/* Glossary terms are underlined in rendered prose, once per screen. Only
+   [data-gloss-scope] text is scanned; maths, links and buttons are skipped. */
+let GL_MATCH=null;
+function glossMatcher(){if(GL_MATCH)return GL_MATCH;const pairs=[];
+ for(const g of GL){if(g.underline===false)continue;for(const t of [g.term,...(g.aliases||[])])pairs.push([t,g.id])}
+ pairs.sort((a,b)=>b[0].length-a[0].length);
+ const map=new Map(pairs.map(([t,id])=>[t.toLowerCase(),id]));
+ GL_MATCH={src:"\\b("+pairs.map(([t])=>t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")\\b",map};return GL_MATCH}
+function linkGlossary(root){if(!GL.length||!root)return;const{src,map}=glossMatcher(),used=new Set();
+ root.querySelectorAll("[data-gloss-scope]").forEach(scope=>{
+  const w=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest(".katex,a,button,code,pre,.gterm,summary")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+  for(let node of nodes){for(let guard=0;node&&guard<12;guard++){const re=new RegExp(src,"gi");let m,hit=null;
+    while((m=re.exec(node.nodeValue))){const id=map.get(m[0].toLowerCase());if(id&&!used.has(id)){hit={m,id};break}}
+    if(!hit)break;used.add(hit.id);
+    const mid=node.splitText(hit.m.index),rest=mid.splitText(hit.m[0].length);
+    const b=document.createElement("button");b.className="gterm";b.dataset.gloss=hit.id;b.textContent=mid.nodeValue;
+    b.setAttribute("aria-label",`${mid.nodeValue}, glossary`);mid.replaceWith(b);node=rest}}})}
+
+let glQuery="";
+function glossaryListHTML(){const q=glQuery.trim().toLowerCase();
+ const gs=GL.filter(g=>!q||[g.term,g.short,...(g.aliases||[])].some(s=>String(s).toLowerCase().includes(q))).sort((a,b)=>a.term.localeCompare(b.term));
+ if(!gs.length)return `<div class="card"><div class="row"><span class="small">No term matches “${esc(glQuery)}”.</span></div></div>`;
+ const groups={};for(const g of gs)(groups[g.term[0].toUpperCase()]||(groups[g.term[0].toUpperCase()]=[])).push(g);
+ return Object.entries(groups).map(([l,arr])=>`<div class="eyebrow">${l}</div><div class="card">${arr.map(g=>`<button class="row" data-gloss="${g.id}" data-testid="gloss-row-${g.id}">
+  <span style="flex:1;min-width:0"><b>${esc(g.term)}</b><span class="small" style="display:block">${prose(g.short)}</span></span>${CHEV}</button>`).join("")}</div>`).join("")}
+function glossaryScreen(){return `<div class="scroll" data-testid="glossary"><div class="head"><div class="appbar"><button class="back" data-back="1">${ic("arrow-back")}Back</button></div>
+ <h1>Glossary</h1><div class="sub">${GL.length} terms · plain definitions, editorial, not evidence</div></div>
+ <div class="graphbar listbar"><label class="searchwrap" style="flex:1">${ic("search")}<input id="glq" type="search" placeholder="Search terms" aria-label="Search the glossary" value="${esc(glQuery)}" autocomplete="off" data-testid="glossary-search"></label></div>
+ <div id="gllist">${glossaryListHTML()}</div></div>`}
+function initGlossary(){const q=$("#glq");if(q)q.addEventListener("input",e=>{glQuery=e.target.value;$("#gllist").innerHTML=glossaryListHTML()})}
+
+/* Primer: five cards, read-only. No questions, no score, no check at the end. */
+const PRIMER=[
+ {icon:"edit-note",title:"What a proof is",body:["A proof is an argument with no gaps. Each step follows from the steps before it, starting from agreed rules called axioms.","When mathematicians accept a proof, a conjecture becomes a theorem. Until then it is a claim."]},
+ {icon:"code",title:"What a proof assistant does",body:["A proof assistant, such as Lean, is software that checks proofs. You write the statement and the proof in a precise language.","It refuses any step that does not follow from the rules. If it accepts the whole proof, the logic has no gaps."]},
+ {icon:"warning",title:"Why a computer check isn't the end of the story",body:["The computer checks a proof of the statement it was given. If that statement differs, even slightly, from the famous problem, the check says nothing about the famous problem.","And a proof that only a computer can follow teaches people very little. Mathematicians still want to read and understand it."]},
+ {icon:"visibility",title:"What Statement and Peer review add",body:["Statement: someone compares the formal statement with the problem as mathematicians state it, and checks they mean the same thing.","Peer review: experts in the field read the work and accept it, usually through a journal. Formal, Statement and Peer review answer three different questions."]},
+ {icon:"touch-app",title:"How to read this app",body:["Every result shows three chips: Formal, Statement and Peer review. Each has its own state: Passed, Partial, Waiting, Failed or Disputed. They are never added up into a score.","Tap a chip or an underlined word to learn what it means. Open Details on any page for the full audit record and its sources."]}];
+function primerScreen(){const start=Math.min(Math.max(+(view.id||1)-1,0),PRIMER.length-1);save({primerSeen:true});
+ return `<div class="primer" data-testid="primer" data-start="${start}">
+ <div class="primerbar"><span class="small">How AI proofs get checked</span><button class="textbtn" data-primer-done="1" data-testid="primer-skip">Skip</button></div>
+ <div class="pcards" id="pcards">${PRIMER.map((p,i)=>`<section class="pcard" aria-label="Card ${i+1} of ${PRIMER.length}">
+  <div class="pic">${ic(p.icon)}</div><div class="small">${i+1} of ${PRIMER.length}</div><h2>${esc(p.title)}</h2>
+  <div data-gloss-scope>${p.body.map(b=>`<p>${prose(b)}</p>`).join("")}</div></section>`).join("")}</div>
+ <div class="primerfoot"><div class="dots">${PRIMER.map((_,i)=>`<span class="${i===start?"on":""}"></span>`).join("")}</div>
+  <button class="filledbtn" data-primer-next="1" data-testid="primer-next">Next${ic("arrow-forward","sm")}</button></div></div>`}
+function primerIndex(){const c=$("#pcards");return c?Math.round(c.scrollLeft/Math.max(1,c.clientWidth)):0}
+function primerSync(){const i=primerIndex(),last=i>=PRIMER.length-1;document.querySelectorAll(".dots span").forEach((d,j)=>d.classList.toggle("on",j===i));
+ const b=$("[data-primer-next]");if(b){b.innerHTML=last?`Done${ic("check","sm")}`:`Next${ic("arrow-forward","sm")}`;b.dataset.testid=last?"primer-done":"primer-next"}}
+function initPrimer(){const c=$("#pcards");if(!c)return;const s=+$(".primer").dataset.start||0;
+ requestAnimationFrame(()=>{c.scrollLeft=s*c.clientWidth;primerSync()});let t;c.addEventListener("scroll",()=>{clearTimeout(t);t=setTimeout(primerSync,60)},{passive:true})}
+function primerNext(){const c=$("#pcards");if(!c)return;const i=primerIndex();
+ if(i>=PRIMER.length-1){primerDone();return}
+ c.scrollTo({left:(i+1)*c.clientWidth,behavior:REDUCED.matches?"auto":"smooth"});setTimeout(primerSync,REDUCED.matches?0:380)}
+function primerDone(){save({primerSeen:true});if(depth>0)history.back();else navigate({name:"map"},{replace:true,dir:"back"})}
+
+function learnScreen(){return `<div class="scroll" data-testid="learn"><div class="head">${headGear()}<h1>Learn</h1>
+ <div class="sub">Short, plain explanations. Nothing to test you on, nothing to score.</div></div>
+ <div class="card"><button class="row" data-go="primer" data-testid="learn-primer"><span class="lic">${ic("school")}</span>
+  <span style="flex:1"><b>How AI proofs get checked</b><span class="small" style="display:block">Five short cards · about two minutes</span></span>${CHEV}</button>
+  <button class="row" data-go="glossary" data-testid="learn-glossary"><span class="lic">${ic("menu-book")}</span>
+  <span style="flex:1"><b>Glossary</b><span class="small" style="display:block">${GL.length} terms, from axiom to zeta function</span></span>${CHEV}</button>
+  <button class="row" data-primer-card="5"><span class="lic">${ic("touch-app")}</span>
+  <span style="flex:1"><b>How to read this app</b><span class="small" style="display:block">Chips, states and Details</span></span>${CHEV}</button></div>
+ <div class="eyebrow">THE THREE CHECKS · TAP TO LEARN MORE</div>
+ <div class="card">${CHECKS.map(([k,n,g])=>`<button class="row" data-gloss="${g}"><span class="lic">${ic(k==="formal_check"?"code":k==="statement_match"?"visibility":"edit-note")}</span>
+  <span style="flex:1"><b>${n}</b><span class="small" style="display:block">${esc(GL_BY_ID[g]?.short||"")}</span></span>${ic("info","inl")}</button>`).join("")}</div>
+ <div class="eyebrow">DISCIPLINE GUIDES · ${DISCIPLINES.length}</div>
+ <div class="card">${[...DISCIPLINES].sort().map(d=>{const e=discExplainer(d);return `<button class="row" data-disc="${slug(d)}" data-testid="disc-row-${slug(d)}">
+  <span style="flex:1;min-width:0"><b>${esc(d)}</b><span class="small" style="display:block">${e?prose(e.headline):""}</span></span>${CHEV}</button>`}).join("")}</div>
+ <p class="small" style="padding:4px 24px 20px">Explainers and definitions are editorial. They help you read the evidence; they are never part of it.</p></div>`}
+
+/* Discipline guide: plain intro, the courses it connects to, its
+   explainer-backed results first, then the rest of the catalogue in it. */
+function disciplineScreen(id){const d=DISC_BY_SLUG[id];if(!d)return `<div class="scroll"><div class="head"><h1>Not found</h1></div></div>`;
+ const e=discExplainer(d),fams=FAMS.filter(f=>f.discipline===d).sort(prominence);
+ const top=[...D.claims.filter(c=>claimDisc(c)===d).map(c=>({kind:"claim",c})),...(D.collections||[]).filter(x=>(GNODES.find(n=>n.id===x.id)||{}).d===d).map(x=>({kind:"collection",x}))];
+ return `<div class="scroll" data-testid="discipline-page"><div class="head"><div class="appbar"><button class="back" data-back="1">${ic("arrow-back")}Back</button></div>
+ <h1>${esc(d)}</h1>${e?`<p class="headline" data-gloss-scope>${prose(e.headline)}</p>`:""}
+ <div class="sub">${plural(fams.length,"catalogue family","catalogue families")}${top.length?` · ${plural(top.length,"featured result")}`:""}</div></div>
+ ${e?`<div class="card pad explainer" data-gloss-scope>${exLabel(e)}${e.why_it_matters.map(p=>`<p>${prose(p)}</p>`).join("")}${prereqChips(e)}
+  <p class="small exnote">Editorial text, written ${fmt(e.written_at,true)}${e.reviewed_by?`, reviewed by ${esc(e.reviewed_by)}`:", not yet reviewed by the owner"}.</p></div>`:""}
+ ${top.length?`<div class="eyebrow">RESULTS WITH EXPLAINERS</div>${top.map(t=>t.kind==="claim"?claimCard(t.c):collectionCard(t.x)).join("")}`:""}
+ <div class="eyebrow">IN THE CATALOGUE · CHECKED FIRST, NO RANKING</div>
+ <div class="card">${fams.map(familyRow).join("")||`<div class="row"><span class="small">No catalogue families in this discipline.</span></div>`}</div></div>`}
+const DETAILS=(key,html,label="Details")=>`<details class="panel" data-persist="${key}" data-testid="details-${key}"${detOpen(key)}>
+ <summary><span class="pt">${ic("format-list-bulleted","sm")}<b>${label}</b></span><span class="small">Audit record, evidence, sources and caveats</span>${ic("chevron-right","inl pchev")}</summary><div class="pbody">${html}</div></details>`;
+
+const followBtn=()=>"",shareBtn=()=>"",leanPeek=()=>"";
 
 /* ---------- Settings ---------- */
 const APP_VERSION=CFG.version||"";
@@ -768,12 +990,16 @@ function settingsScreen(){const t=SAVED.theme||"system";
  <div class="card" role="radiogroup" aria-label="Theme">
   ${[["system","System default","brightness-auto"],["dark","Dark","dark-mode"],["light","Light","light-mode"]].map(([k,n,i])=>
    `<button class="opt" role="radio" aria-checked="${t===k}" data-theme-opt="${k}" data-testid="theme-${k}">${ic(i)}<span style="flex:1">${n}</span><span class="radio"></span></button>`).join("")}</div>
+ <div class="eyebrow">READING LEVEL</div>
+ <div class="card" role="radiogroup" aria-label="Reading level">
+  ${[["simple","Simple","Plain language first: why it matters, then the statement"],["student","Student","Statement first, the courses it builds on, Lean code on the main page"]].map(([k,n,d])=>
+   `<button class="opt" role="radio" aria-checked="${(SAVED.level||"simple")===k}" data-level-opt="${k}" data-testid="level-${k}">${ic(k==="simple"?"lightbulb":"school")}<span style="flex:1"><b style="font-weight:500">${n}</b><span class="small" style="display:block">${d}</span></span><span class="radio"></span></button>`).join("")}</div>
  <div class="eyebrow">THIS APP</div>
  <div class="card">
   <div class="row"><div style="flex:1"><b>Version</b><div class="small">${esc(APP_VERSION)}</div></div></div>
   <div class="row"><div style="flex:1"><b>Data</b><div class="small">Offline snapshot ${fmt(D.meta.data_date,true)} · primary pages rechecked ${fmt(D.meta.last_successful_check,true)}</div></div></div>
   <div class="row"><div style="flex:1"><b>Works offline</b><div class="small">No network, accounts or analytics. Maths is set with bundled KaTeX; icons are Material Symbols (Apache-2.0).</div></div></div>
-  <button class="row" data-reset-saved="1" data-testid="reset-saved"><div style="flex:1"><b>Reset saved view</b><div class="small">Forget the last tab, filters, theme and open sections</div></div></button></div></div>`}
+  <button class="row" data-reset-saved="1" data-testid="reset-saved"><div style="flex:1"><b>Reset saved view</b><div class="small">Forget the last tab, filters, theme, reading level, follows and open sections, and show the intro cards again</div></div></button></div></div>`}
 
 /* ---------- Theme ---------- */
 const MQ_LIGHT=matchMedia("(prefers-color-scheme: light)");
@@ -790,21 +1016,24 @@ MQ_LIGHT.addEventListener("change",()=>{if((SAVED.theme||"system")==="system")ap
    depth counts detail screens pushed since the last tab root: Back pops one
    (history.back), a tab root goes to the Map, and Back on the Map leaves
    the app on Android. A preview sheet is closed before anything else. */
-const TABS=[["map","Map","hub"],["updates","Updates","newspaper"],["claims","Claims","format-list-bulleted"],["labs","Labs","science"]];
+const TABS=[["map","Explore","hub"],["updates","Latest","newspaper"],["claims","Results","format-list-bulleted"],["learn","Learn","school"],["labs","Labs","science"]];
 const TAB_NAMES=TABS.map(([k])=>k);
-const SIMPLE=new Set([...TAB_NAMES,"lab","settings"]);
+const SIMPLE=new Set([...TAB_NAMES,"lab","settings","glossary"]);
 function hashOf(v){const e=encodeURIComponent;
  return v.name==="stage"?`#/stage/${e(v.id)}/${e(v.stage)}`:v.id?`#/${v.name}/${e(v.id)}`:`#/${v.name}`}
 function viewOfHash(h){let p;try{p=String(h||"").replace(/^#\/?/,"").split("/").map(decodeURIComponent)}catch(e){return null}
  const[name,id,stage]=p;if(!name)return null;
  if(SIMPLE.has(name))return{name};
+ if(name==="primer")return id&&/^[1-5]$/.test(id)?{name,id}:{name};
+ if(name==="discipline"&&DISC_BY_SLUG[id])return{name,id};
  if(name==="family"&&FAM_BY_ID[id])return{name,id};
  if((name==="claim"||name==="human")&&claim(id))return{name,id};
  if(name==="collection"&&byId(D.collections||[],id))return{name,id};
  if(name==="checker"&&actor(id))return{name,id};
  if(name==="stage"&&claim(id)&&STAGES.some(([k])=>k===stage))return{name,id,stage};
  return null}
-const tabFor=v=>TAB_NAMES.includes(v.name)?v.name:v.name==="lab"||v.name==="checker"?"labs":v.name==="settings"?tab:"claims";
+const tabFor=v=>TAB_NAMES.includes(v.name)?v.name:v.name==="lab"||v.name==="checker"?"labs":v.name==="settings"?tab:
+ ["glossary","primer","discipline"].includes(v.name)?"learn":"claims";
 let depth=0;
 function rememberScroll(){const sc=$("#app .scroll");if(sc&&history.state)try{history.replaceState({...history.state,scroll:sc.scrollTop},"")}catch(e){}}
 function navigate(v,{replace=false,dir}={}){
@@ -816,6 +1045,7 @@ function navigate(v,{replace=false,dir}={}){
  try{history[replace?"replaceState":"pushState"]({v,tab,depth},"",hashOf(v))}catch(e){}
  show(dir||(toTab?"tab":"fwd"))}
 function goBack(fromSystem){
+ if(sheetOpen()){closeSheet();return}
  if(previewOpen()){closePreview();return}
  const sc=$("#gresults");if(sc&&!sc.hidden&&$("#gq")){$("#gq").value="";$("#gq").dispatchEvent(new Event("input"));return}
  if(depth>0){history.back();return}
@@ -842,15 +1072,26 @@ function render(scrollTop=true){
  $("#nav").innerHTML=TABS.map(([k,n,i])=>`<button data-tab="${k}" class="${tab===k?"on":""}" aria-current="${tab===k?"page":"false"}"><span class="ic">${ic(i)}</span><span>${n}</span></button>`).join("");
  const v=view;
  $("#app").innerHTML=v.name==="map"?mapScreen():v.name==="updates"?updates():v.name==="claims"?claims():
-  v.name==="labs"?labs():v.name==="lab"?lab():v.name==="checker"?checker(v.id):v.name==="settings"?settingsScreen():
+  v.name==="labs"?labs():v.name==="lab"?lab():v.name==="learn"?learnScreen():v.name==="glossary"?glossaryScreen():
+  v.name==="primer"?primerScreen():v.name==="discipline"?disciplineScreen(v.id):v.name==="checker"?checker(v.id):v.name==="settings"?settingsScreen():
   v.name==="family"?familyScreen(v.id):v.name==="collection"?collectionScreen(v.id):v.name==="claim"?claimScreen(v.id):v.name==="stage"?stageScreen(v.id,v.stage):humanScreen(v.id);
  if(v.name==="map")initMap();
  if(v.name==="claims")initClaims();
+ if(v.name==="glossary")initGlossary();
+ if(v.name==="primer")initPrimer();
+ document.body.classList.toggle("immersive",v.name==="primer");
+ closeSheet();linkGlossary($("#app"));
  const hi=$("#humaninfo");if(hi)hi.onclick=()=>{humanInfo=!humanInfo;render(false)};
  if(scrollTop){const s=$("#app .scroll");if(s)s.scrollTop=0}}
 
 document.addEventListener("click",e=>{
- const t=e.target.closest("[data-tab],[data-claim-open],[data-stage],[data-human],[data-go],[data-checker],[data-collection],[data-layer],[data-family],[data-list-filter],[data-list-more],[data-back],[data-close-preview],[data-theme-opt],[data-reset-saved]");if(!t)return;
+ const t=e.target.closest("[data-tab],[data-claim-open],[data-stage],[data-human],[data-go],[data-checker],[data-collection],[data-layer],[data-family],[data-list-filter],[data-list-more],[data-back],[data-close-preview],[data-theme-opt],[data-reset-saved],[data-gloss],[data-close-sheet],[data-disc],[data-primer-next],[data-primer-done],[data-primer-card],[data-level-opt]");if(!t)return;
+ if(t.dataset.closeSheet){closeSheet();return}
+ if(t.dataset.gloss){openSheet(glossSheetHTML(t.dataset.gloss,{claim:t.dataset.claim,check:t.dataset.check}),"Glossary: "+(GL_BY_ID[t.dataset.gloss]?.term||""));return}
+ if(t.dataset.primerNext){primerNext();return}
+ if(t.dataset.primerDone){primerDone();return}
+ if(t.dataset.levelOpt){save({level:t.dataset.levelOpt});document.querySelectorAll("[data-level-opt]").forEach(x=>x.setAttribute("aria-checked",x===t));hap();return}
+ if(t.dataset.closeSheetAfter)closeSheet();
  if(t.dataset.listMore){listLimit+=80;const el=$("#catlist");if(el)el.innerHTML=catalogueListHTML();return}
  if(t.dataset.listFilter){listFilter=t.dataset.listFilter;listLimit=80;save({listFilter});
   document.querySelectorAll("[data-list-filter]").forEach(x=>{const on=x===t;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});
@@ -871,6 +1112,8 @@ document.addEventListener("click",e=>{
  else if(t.dataset.collection)v={name:"collection",id:t.dataset.collection};
  else if(t.dataset.checker)v={name:"checker",id:t.dataset.checker};
  else if(t.dataset.claimOpen)v={name:"claim",id:t.dataset.claimOpen};
+ else if(t.dataset.disc)v={name:"discipline",id:t.dataset.disc};
+ else if(t.dataset.primerCard)v={name:"primer",id:t.dataset.primerCard};
  else if(t.dataset.go)v={name:t.dataset.go};
  if(v)navigate(v)});
 
@@ -892,7 +1135,7 @@ document.addEventListener("pointerdown",e=>{if(REDUCED.matches)return;
 /* Keyboard: Esc closes the preview or search, "/" focuses search. */
 document.addEventListener("keydown",e=>{
  const typing=/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||"");
- if(e.key==="Escape"){if(previewOpen()){closePreview();e.preventDefault()}else if(typing)document.activeElement.blur()}
+ if(e.key==="Escape"){if(sheetOpen()){closeSheet();e.preventDefault()}else if(previewOpen()){closePreview();e.preventDefault()}else if(typing)document.activeElement.blur()}
  else if(e.key==="/"&&!typing){const q=$("#gq")||$("#lq");if(q){q.focus();e.preventDefault()}}});
 
 /* Lazy detail bundle (manuscripts, challenge configs): refresh only the
@@ -908,7 +1151,8 @@ window.__TRACKER_DETAIL_READY__=()=>{const X=window.TRACKER_DETAIL;if(!X||DETAIL
 window.__TRACKER_QA__={
  state:()=>({view:view.name,id:view.id||null,tab,depth,hash:location.hash,mode:G.mode,filter:G.filter,query:G.query,
   nodes:GNODES.length,families:FAMS.length,manuscripts:N_MSS(),disciplines:DISCIPLINES.length,detail:DETAIL,
-  leanFamilies:LEAN_FAMS,waitingFamilies:WAIT_FAMS,visible:G.drawn,labels:G.labels,preview:previewOpen(),
+  leanFamilies:LEAN_FAMS,waitingFamilies:WAIT_FAMS,visible:G.drawn,labels:G.labels,preview:previewOpen(),sheet:sheetOpen(),
+  level:SAVED.level||"simple",glossTerms:document.querySelectorAll("#app .gterm").length,
   theme:document.documentElement.dataset.theme,
   scale:+G.scale.toFixed(4),fit:+G.fit.toFixed(4),zoom:+(G.mode==="3d"?G.z3:G.scale/G.fit).toFixed(3),
   ox:Math.round(G.ox),oy:Math.round(G.oy),ry:+G.ry.toFixed(3),rx:+G.rx.toFixed(3),z3:+G.z3.toFixed(3),sel:G.sel,cols:G_COLS,
@@ -929,7 +1173,7 @@ window.__TRACKER_QA__={
  listFilter=["all","lean","waiting"].includes(SAVED.listFilter)?SAVED.listFilter:"all";
  applyTheme();
  const fromHash=viewOfHash(location.hash);
- view=fromHash||{name:TAB_NAMES.includes(SAVED.tab)?SAVED.tab:"map"};
+ view=fromHash||(!SAVED.primerSeen?{name:"primer"}:{name:TAB_NAMES.includes(SAVED.tab)?SAVED.tab:"map"});
  tab=tabFor(view);if(view.name==="settings")tab="map";depth=0;
  try{history.replaceState({v:view,tab,depth},"",hashOf(view))}catch(e){}
  render();
