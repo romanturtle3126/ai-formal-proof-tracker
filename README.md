@@ -57,15 +57,15 @@ eligible when a primary formal artifact exists. See `data/SCHEMA.md`.
 ```sh
 npm run build                 # THE build command: validate + build-data + materialize-assets
 python3 -m http.server 8000 --directory www
-node scripts/playtest-graph-c.mjs  # real-input Chromium play-test, phone + desktop
+node scripts/playtest-graph-c.mjs  # real-input Chromium play-test, phone + desktop (CHROME=/path/to/chrome if not found)
 ```
 
 ## Binary assets (text-only repository)
 
 This repository is uploaded through a connector snapshot that can only carry
 valid UTF-8 text (<= 2000 files, <= 16 MiB), so **no binary file is stored
-directly**.  The 29 binaries the app uses — 9 images in `www/assets/` and the
-20 KaTeX `.woff2` fonts — live as wrapped base64 UTF-8 payloads under
+directly**.  The binaries the app uses — images in `www/assets/`, the 20 KaTeX
+`.woff2` fonts and (since v1.2.0) the Android icon/splash sources — live as wrapped base64 UTF-8 payloads under
 `binary-assets/`, pinned by size + SHA-256 in `binary-assets/manifest.json`.
 `npm run build` ends with `scripts/materialize-assets.mjs`, which decodes and
 hash-verifies them into `www/` (the decoded files are `.gitignore`'d build
@@ -80,11 +80,41 @@ reproduces all 29 binaries byte-identical to the previously shipped files
 (SHA-256 checked), and the full snapshot set is 67 files / 11,216,039 bytes,
 every file valid UTF-8.
 
-Android: `npm install && npx cap add android && npx cap sync`, then build in
-Android Studio or `./gradlew assembleDebug`. GitHub Actions workflows for
-Pages and the APK are in `.github/workflows/`. The current local APK (v1.1.1,
-package `io.github.aiformaltracker`) is a manual native WebView shell around
-the same `www/` assets, with no permissions at all.
+Since v1.2.0 the five Android launcher-icon and splash source images are also
+stored this way (`binary-assets/android-resources/`, decoded to
+`android-resources/`).
+
+## Android (Material 3, Capacitor 7)
+
+```sh
+npm ci && npm run build
+node scripts/android-setup.mjs      # cap add (if needed) + icon/splash + version + signing hook + cap sync
+cd android && ./gradlew assembleDebug
+```
+
+- **`android/` is generated, not committed.** The text-only repository rule
+  above wins over the Muse brief's "commit `android/`": everything that makes
+  the native project ours is reproducible from text — `capacitor.config.json`
+  (splash, status bar, edge-to-edge), the plugins in `package.json`
+  (App, Haptics, Preferences, SplashScreen, StatusBar), the icon/splash
+  sources, and `scripts/android-setup.mjs`, which also patches
+  `android/app/build.gradle` so `versionCode`/`versionName` follow
+  `package.json` (1.2.0 → 10200) and adds an env-driven release signing config.
+- **Signed releases.** `.github/workflows/android.yml` always builds a debug
+  APK; when the repository secrets `ANDROID_KEYSTORE_BASE64`,
+  `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`
+  exist it also builds a signed release AAB + APK. Locally, export
+  `ANDROID_KEYSTORE_PATH` plus the three passwords/alias and run
+  `./gradlew bundleRelease assembleRelease`. Never commit a keystore.
+- Package `io.github.aiformaltracker`, no permissions beyond the WebView.
+
+## Data split (fast start)
+
+`npm run build` writes `www/data.js` (core: claims, families, graph) and
+`www/data-detail.js` (752 manuscripts + challenge pool). `index.html` paints a
+skeleton; `js/boot.js` loads KaTeX, config, icons, core data and the app after
+the first frame, then the detail file, and re-renders family pages and search
+when it arrives (`window.__TRACKER_DETAIL_READY__`).
 
 Promoted-claim heroes are real manuscript first pages with the abstract
 showing (openai/math, Apache-2.0); the collection and ETP keep computed

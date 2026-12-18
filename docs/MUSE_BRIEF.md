@@ -106,7 +106,7 @@ Claim, family and collection pages all use this order. Today these are `claimScr
 
 The first screenful on a phone (about 800 px tall) must show at least the headline, the three chips and the start of "Why it matters". The large manuscript hero image moves below "The statement", or becomes a small thumbnail that opens full screen.
 
-## 8. Android-native work (Phase 1, highest priority)
+## 8. Android-native work (Phase 1, highest priority — built 2026-12-18, v1.2.0; see UPDATE_LOG for status and the android/ deviation)
 
 Each item lists what to do, then how you will know it is finished.
 
