@@ -65,6 +65,18 @@ of the brief: content work — explainers / "Why it matters" and definitions).
 The wide-screen navigation rail (§6) is also still open. Small known nit: when the preview sheet opens, the map does not pan
 the selected node above the sheet, so it can be hidden behind it.
 
+## 2026-12-18 — Documentation and privacy cleanup
+
+- README rewritten as a public-facing project document: what the tracker
+  is, the four verification stages, how to view and use it, how the data
+  is organized, and how updates are validated. Internal decision-log
+  material was removed from the README.
+- Personal names removed from this log, the data schema notes, the
+  quarantine/claims editorial notes, and code comments in `www/js/app.js`,
+  `scripts/validate.mjs`, and `scripts/playtest-graph-c.mjs`. Passages
+  were reworded neutrally (e.g. "real-device testing" instead of naming a
+  person or device). No data, verdicts, or behaviour changed.
+
 ## 2026-12-17 — Alpöge collection: human-proof lane flagged (obfuscation statement)
 
 - Human-proof lane only: the Alpöge–Anonymous–Claude collection now carries
@@ -88,7 +100,7 @@ the selected node above the sheet, so it can be hidden behind it.
   UTC), abc (2026-12-15 14:23 UTC), Schanuel (2026-12-14 01:05 UTC),
   Rubinstein (2026-12-12 22:19 UTC), and openai/math current commit
   `d8a83e95f278` — all unchanged from the December 16 data; no verdict changed.
-- Node style A per Aaron (glyph centre + lab badge, lab-identity fallback
+- Node style A (glyph centre + lab badge, lab-identity fallback
   only when no glyph/drawing is possible; plain-text OpenAI, no logo).
 - Stage bars are milestones in words, never percentages; human-proof lane
   "none found"; 20 awaiting audit as titles only.
@@ -145,10 +157,10 @@ the selected node above the sheet, so it can be hidden behind it.
 
 ## 2026-12-17 — graph C shipped locally + debug APK v1.1.0
 
-- Aaron approved graph C on Dec 17 morning for the real web/APK build:
+- Graph C adopted on Dec 17 for the real web/APK build:
   full catalogue, formalized prominent and unformalized formal-waiting /
-  filterable, 2D clustered hubs by default with a 3D toggle. He disliked
-  the multicolour background and proposed the Obsidian-like clustered graph.
+  filterable, 2D clustered hubs by default with a 3D toggle. The design
+  uses an Obsidian-like clustered graph rather than a multicolour background.
 - Counts / honesty: 382 content nodes + 17 discipline hubs; 380 OpenAI
   families / 752 manuscripts; 253 with a Lean doc listed / 127 waiting.
   Exact formalized count is unknown (215 docs unfetched), so no exact
@@ -182,11 +194,11 @@ the selected node above the sheet, so it can be hidden behind it.
   legibility on a real screen. No GitHub fetches or writes, no publishing,
   no contacts.
 
-## v1.1.1 (Dec 17, Aaron's real-phone fixes)
+## v1.1.1 (Dec 17, real-device fixes)
 
-- Aaron's phone test of v1.1.0: 2D pan/pinch smooth, hub/node taps correct,
+- Real-device testing of v1.1.0: 2D pan/pinch smooth, hub/node taps correct,
   Schanuel search/open/Android back alright, external links good, 3D fun —
-  but the 3D spin moved opposite to his finger, and his screenshot showed
+  but the 3D spin moved opposite to his finger, and device screenshots showed
   the title clipped at the top, oversized 3D hubs/glyphs, and a Catalogue
   sheet taking ~1/3 of the screen.
 - 3D spin: `G.ry -= dx*.008` (rx sign kept). Measured, not guessed: on
@@ -216,14 +228,14 @@ the selected node above the sheet, so it can be hidden behind it.
   apksigner Verifies (v2/v3, 1 signer), no permissions at all, 38
   `assets/www/` files all identical to shipped `www/`. Clean-named copy
   at project root: `ai-formal-proof-tracker.apk` (same sha256).
-- Statically verified only; Aaron to retest 3D spin direction and the
-  title on his phone. No GitHub fetches or writes, no publishing.
+- Statically verified only; 3D spin direction and the title still to
+  be retested on a real device. No GitHub fetches or writes, no publishing.
 
 ## Text-only repo rework (Dec 17, connector snapshot)
 
-- Aaron chose, over manually drag-uploading binaries, to rework the build so
-  a GitHub connector UTF-8 snapshot upload alone suffices.  Local only; no
-  GitHub fetches or writes.
+- The build was reworked so a GitHub connector UTF-8 snapshot upload
+  alone suffices, instead of manually drag-uploading binaries.  Local
+  only; no GitHub fetches or writes.
 - Mechanism: all 29 used binaries (9 `www/assets` images — including the
   Sutherland CC BY-SA photo and the manuscript/hero images — and 20 KaTeX
   woff2 fonts; 1,687,287 bytes total) are stored as wrapped base64 UTF-8
