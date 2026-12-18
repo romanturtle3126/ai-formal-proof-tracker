@@ -18,16 +18,16 @@ All collections are wrapped in their plural key — `{"claims": [ … ]}` — ex
 | `releases.json` | First-class groupings: `id, title, lab, lab_id, source_id, event_at, event_precision, commit, note`. A commit or announcement establishes a release; sharing a lab or month does not |
 | `evidence.json` | Supporting images/documents: `id, claim_id, event_id, challenge_id, kind, title, caption, source_id, url, captured_at` or `retrieved_at`, `rights_basis`, `alt_text` (images), `text_summary` or `summary` (documents/logs), `shows, does_not_establish`. Link only unless the rights basis is documented; an artifact is never the source of a verdict |
 | `connections.json` | Meaningful links only: `id, from, to, kind, label, source_id, valid_from`. `same_release` is derived from `release_id`, never hand-stored; field membership is territory, never a line |
-| `landmarks.json` | Open-conjecture reference layer: `id, name, fields[], position, statement_summary, source_id, status_checked_at, timeline_from, timeline_until`. No badges, lag, settlement, bounties, or expected dates. Aaron approves every landmark |
+| `landmarks.json` | Open-conjecture reference layer: `id, name, fields[], position, statement_summary, source_id, status_checked_at, timeline_from, timeline_until`. No badges, lag, settlement, bounties, or expected dates. Every landmark requires editorial approval |
 | `meta.json` | `schema_version, generated_at, last_successful_check, coverage_notes, data_date` |
-| `quarantine.json`, `rejected.json` | Candidates awaiting Aaron, and rejected candidates with reasons. Never on the map and never with verdicts; the bundle carries quarantine titles/dates only for the awaiting-audit queue |
+| `quarantine.json`, `rejected.json` | Candidates awaiting editorial review, and rejected candidates with reasons. Never on the map and never with verdicts; the bundle carries quarantine titles/dates only for the awaiting-audit queue |
 
 ## Claims
 
 `id, title` (the mathematical name, not the lab's headline), `claim_summary, lab, lab_id, authors[], ai_role {primary, secondary[], source_id, note}, proof_assistant, result_class, release_id, targets_landmark_id, fields[], secondary_fields[], position {x, y, placed_by, note}, artifact {repository, public, access_note}, challenges[] {id, name, named_result}, resources[] {kind, label, url}, settlement_requirements[], statement_view, entered {approved_by, approved_at, inclusion_note}`
 
 - `result_class`: `research` | `competition_landmark` | `counterexample`. There is no benchmark class, and a competition result is never encoded as research.
-- `ai_role.primary` is the SPEC §2.2 taxonomy, as described by a primary source. `unclassified` is quarantined for Aaron, not guessed.
+- `ai_role.primary` is the SPEC §2.2 taxonomy, as described by a primary source. `unclassified` is quarantined for editorial review, not guessed.
 - `resources.kind`: `repository, manuscript, checker_page, statement_review, journal, reference_library, explainer`. Explainers are secondary and never evidence; the UI shows primary resources first.
 - `settlement_requirements[]`: `id, track, requirement, basis, source_id, recorded_at, satisfied_by_event_id`. Every track that has not passed names its missing evidence; a requirement is satisfied only by a primary event on that claim *and that track*, and is never deleted.
 - `statement_view`: ordinary statement (labeled quotation or paraphrase) beside the formal one. Displayed formal text requires `repository, file, declaration`, and an exact `commit` — the pin is mandatory, flat (`formal_text`, `commit`, …) or nested under `formal`. Absence is explicit, never silently today's file.
@@ -45,11 +45,11 @@ All collections are wrapped in their plural key — `{"claims": [ … ]}` — ex
 
 Derived state per claim: for each track, the latest track change (file order breaks timestamp ties, since data is append-mostly), else `unverified` with no event — because nothing happened.
 
-## Node identity and proof languages (Aaron, 2026-12-17 01:53 ET)
+## Node identity and proof languages
 
 Node style A wins: `node_glyph` — a claim-specific mathematical glyph (LaTeX in `$...$`) or simple drawing — is the node centre, with a small lab badge. Only when no mathematical symbol or simple drawing is possible (`node_glyph` absent/null) does the renderer fall back to the identity of the AI lab mainly making progress on the claim (`lab`). Actual lab logos only where the lab's terms/permission allow (OpenAI's guidelines require permission, clear space and standalone use, so OpenAI is plain text); otherwise plain-text lab identity. `proof_assistant` is a free label, not Lean-only: Lean, Coq/Rocq, Isabelle, Agda, HOL Light, Metamath and others are eligible when a primary artifact exists; the badge shows the recorded language.
 
-## Scope expansion (Aaron, 2026-12-17 01:57 ET)
+## Scope expansion
 
 Eligible, with honest role labels: `classical_automation` (automated theorem provers / classical search materially produced the proof — never AI discovery) and `ai_formalized_human_proof` (AI formalized an existing human proof — never a new proof; the human proof and its authors stay credited). Primary-source audit still gates data and verdicts. `collections.json` holds one release as one card: `items[]` each carry the three separate track badges, grouped material stays grouped, and a collection has no map position (validator-enforced). Promote an item to a claim node only when genuinely major and individually audited, including statement match.
 

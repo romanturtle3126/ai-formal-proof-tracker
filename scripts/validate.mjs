@@ -792,7 +792,7 @@ export function validateData(data, { now = Date.now() } = {}) {
       }
       if (role.source_id != null) ref(sources, role.source_id, `${w} ai_role`, "source_id");
       else if (role.primary !== "unclassified") err(`${w}: ai_role needs the primary source that describes what the AI did (§2.2)`);
-      if (role.primary === "unclassified") warn(`${w}: AI role is unclassified — §2.2 quarantines these for Aaron rather than guessing`);
+      if (role.primary === "unclassified") warn(`${w}: AI role is unclassified — §2.2 quarantines these for editorial review rather than guessing`);
     }
     if (!arr(c.fields).length) err(`${w}: at least one primary field is required for placement`);
     for (const id of arr(c.fields)) ref(fields, id, w, "field");
