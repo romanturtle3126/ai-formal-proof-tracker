@@ -91,6 +91,12 @@ export function loadData(dataDir) {
   // Schema v2 catalogue snapshot (data/catalogue.json): a distinct record
   // kind from claims — families/manuscripts/challenges/checker records,
   // the Alpöge collection detail, the graph, and promoted-claim overlays.
+  // Editorial learning content (brief §9): explainers and glossary. Secondary
+  // material, never evidence; optional files, validated when present.
+  for (const name of ["explainers", "glossary"]) {
+    const path = join(dataDir, `${name}.json`);
+    data[name] = existsSync(path) ? arr(JSON.parse(readFileSync(path, "utf8"))?.[name]) : [];
+  }
   const cataloguePath = join(dataDir, "catalogue.json");
   if (existsSync(cataloguePath)) data.catalogue = JSON.parse(readFileSync(cataloguePath, "utf8"));
   else { data.catalogue = null; data._missing.push("catalogue"); }
@@ -214,7 +220,7 @@ const NOTATION_EXEMPT_KEYS = new Set([
   "result", "rights_basis", "media_type", "event_precision", "precision",
   "placed_by", "approved_by", "lab", "parent", "corrects", "supersedes",
   "dated", "date", "data_date", "valid_from", "timeline_from", "timeline_until",
-  "source_date",
+  "source_date", "code",
 ]);
 const UNICODE_MATH =
   /[\u0370-\u03FF\u2100-\u214F\u2190-\u21FF\u2200-\u22FF\u27E6-\u27EF\u00D7\u00F7\u00B1\u00B2\u00B3\u00B9\u2070-\u209F]/;
@@ -288,6 +294,79 @@ function checkNotation(value, path, key, parentKey, err) {
   for (const e of notationErrors(value)) {
     err(`${path}: ${e} — all mathematical notation is LaTeX ($...$ inline, $$...$$ display), ` +
         `formal code and identifiers excepted (§1.6, §7.4)`);
+  }
+}
+
+// ---- editorial learning content (brief §9) -------------------------------
+// Explainers describe the problem and why it matters; they never state or
+// imply a check result, so status words are refused outright in their prose,
+// as are percentages, scores and hype. Every target, glossary link and
+// see-also must resolve. reviewed_by stays null until the owner reviews.
+const KEBAB_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const STATUS_WORDS_RE = /\b(pass(?:ed|es)?|verif(?:y|ied|ies)|prov(?:ed|en)|solv(?:ed|es)|settled?|peer[- ]reviewed|confirm(?:ed|s)?)\b/i;
+const SCORE_RE = /%|\bper ?cent\b|\bscore[sd]?\b|\brank(?:ed|ing)?\b/i;
+const HYPE_RE = /\b(breakthrough|revolutionary|game-changing|groundbreaking)\b|!/i;
+export const disciplineSlug = (name) => String(name).toLowerCase().normalize("NFD")
+  .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+function validateLearning(data, err) {
+  const ex = arr(data.explainers), gl = arr(data.glossary);
+  const glIds = new Set();
+  for (const g of gl) {
+    const w = `glossary "${g?.id}"`;
+    if (!KEBAB_RE.test(g?.id || "")) err(`${w}: id must be stable kebab-case`);
+    if (glIds.has(g.id)) err(`${w}: duplicate id`);
+    glIds.add(g.id);
+    for (const k of ["term", "short", "body"]) if (!str(g[k])) err(`${w}: ${k} is required`);
+    if (g.kind !== "editorial") err(`${w}: kind must be "editorial"`);
+    if (g.see_also != null && !Array.isArray(g.see_also)) err(`${w}: see_also must be an array`);
+    if (g.aliases != null && !Array.isArray(g.aliases)) err(`${w}: aliases must be an array`);
+    if (g.underline != null && typeof g.underline !== "boolean") err(`${w}: underline must be a boolean`);
+    for (const t of [g.short, g.body]) if (SCORE_RE.test(t || "") || HYPE_RE.test(t || "")) err(`${w}: no percentages, scores or hype words`);
+  }
+  for (const g of gl) for (const id of arr(g.see_also)) if (!glIds.has(id)) err(`glossary "${g.id}": see_also "${id}" does not resolve`);
+
+  const claimIds = new Set(arr(data.claims).map((c) => c.id));
+  const collectionIds = new Set(arr(data.collections).map((c) => c.id));
+  const fams = arr(data.catalogue?.openai?.families);
+  const familyIds = new Set(fams.map((f) => f.id));
+  const disciplines = new Set(fams.map((f) => disciplineSlug(f.discipline)));
+  const exIds = new Set(), targets = new Set();
+  for (const e of ex) {
+    const w = `explainer "${e?.id}"`;
+    if (!KEBAB_RE.test(e?.id || "")) err(`${w}: id must be stable kebab-case`);
+    if (exIds.has(e.id)) err(`${w}: duplicate id`);
+    exIds.add(e.id);
+    const t = e.target || {};
+    const pool = { claim: claimIds, family: familyIds, collection: collectionIds, discipline: disciplines }[t.kind];
+    if (!pool) err(`${w}: target.kind must be claim, family, collection or discipline`);
+    else if (!pool.has(t.id)) err(`${w}: target ${t.kind} "${t.id}" does not resolve`);
+    const key = `${t.kind}:${t.id}`;
+    if (targets.has(key)) err(`${w}: a second explainer for ${key}`);
+    targets.add(key);
+    if (!str(e.headline)) err(`${w}: headline is required`);
+    if (!arr(e.why_it_matters).length || !arr(e.why_it_matters).every(str)) err(`${w}: why_it_matters needs at least one paragraph`);
+    if (e.kind !== "editorial") err(`${w}: kind must be "editorial" — explainers are never evidence`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(e.written_at || "")) err(`${w}: written_at must be a date`);
+    if (e.reviewed_by !== null && !str(e.reviewed_by)) err(`${w}: reviewed_by is null until the owner reviews it`);
+    for (const id of arr(e.glossary_terms)) if (!glIds.has(id)) err(`${w}: glossary term "${id}" does not resolve`);
+    for (const r of arr(e.further_reading)) if (!str(r?.label) || !/^https:\/\//.test(r?.url || "")) err(`${w}: further_reading needs a label and an https url`);
+    if (e.lean_peek != null) {
+      const ft = t.kind === "claim" ? arr(data.claims).find((c) => c.id === t.id)?.statement_view?.formal_text : null;
+      if (!ft) err(`${w}: lean_peek needs a claim target with pinned formal_text`);
+      for (const [i, l] of arr(e.lean_peek).entries()) {
+        if (!str(l?.code) || !str(l?.note)) err(`${w}: lean_peek[${i}] needs code and note`);
+        else if (ft && !ft.includes(l.code)) err(`${w}: lean_peek[${i}] code is not verbatim from the pinned formal statement`);
+        else if (STATUS_WORDS_RE.test(String(l.note).replace(/\$[^$]*\$/g, " "))) err(`${w}: lean_peek[${i}] note may not state a check result`);
+      }
+    }
+    for (const p of [e.headline, ...arr(e.why_it_matters)]) {
+      const text = String(p || "").replace(/\$[^$]*\$/g, " ");
+      const m = text.match(STATUS_WORDS_RE);
+      if (m) err(`${w}: status word "${m[0]}" — explainers never state or imply a check result (brief §3.6)`);
+      if (SCORE_RE.test(text)) err(`${w}: no percentages, scores or rankings`);
+      if (HYPE_RE.test(text)) err(`${w}: no hype words or exclamation marks`);
+    }
   }
 }
 
@@ -967,8 +1046,11 @@ export function validateData(data, { now = Date.now() } = {}) {
   // ---- catalogue snapshot (schema v2) ------------------------------------
   validateCatalogue(data, err);
 
+  // ---- editorial explainers + glossary (brief §9) ------------------------
+  validateLearning(data, err);
+
   // ---- mathematical notation in every prose field (§1.6) -----------------
-  for (const name of [...COLLECTIONS, "meta", "quarantine", "rejected"]) {
+  for (const name of [...COLLECTIONS, "meta", "quarantine", "rejected", "explainers", "glossary"]) {
     if (data[name] != null) checkNotation(data[name], name, name, null, err);
   }
 

@@ -182,6 +182,36 @@
       "encoding": "gzip-base64",
       "bytes": 4323983,
       "sha256": "9216496c65b5ebdd39d03fb574f8af2a5da7f4b2aaf736fb9d77d8d8ffc67f7a"
+    },
+    {
+      "payload": "binary-assets/android-resources/icon-only.png.b64",
+      "output": "android-resources/icon-only.png",
+      "bytes": 65700,
+      "sha256": "410c022a105be80439f2f33bf3647fa066a5ef4400441459ca7600f5e0fcb8d2"
+    },
+    {
+      "payload": "binary-assets/android-resources/icon-foreground.png.b64",
+      "output": "android-resources/icon-foreground.png",
+      "bytes": 61349,
+      "sha256": "8e3e0b6e735b779c540c0dda34629611a73f92b203f6f91f730c8e51a2803182"
+    },
+    {
+      "payload": "binary-assets/android-resources/icon-background.png.b64",
+      "output": "android-resources/icon-background.png",
+      "bytes": 19502,
+      "sha256": "a75fc7c1ea9704d70c2fc1b56d7b4293f01d5575c09286fa15c661c9313062a6"
+    },
+    {
+      "payload": "binary-assets/android-resources/splash.png.b64",
+      "output": "android-resources/splash.png",
+      "bytes": 164224,
+      "sha256": "25a667def591bb85012c2f4b6784442337fd695e4e339de89d23a30936bb7050"
+    },
+    {
+      "payload": "binary-assets/android-resources/splash-dark.png.b64",
+      "output": "android-resources/splash-dark.png",
+      "bytes": 164224,
+      "sha256": "25a667def591bb85012c2f4b6784442337fd695e4e339de89d23a30936bb7050"
     }
   ]
 }

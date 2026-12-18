@@ -68,13 +68,24 @@ stage shows the evidence behind it.
   clustered discipline hubs by default, with a 3D view one tap away.
   Search and filters (including a "Lean/formal" filter) help navigate the
   catalogue, and every claim has a deep page with its stages, evidence,
-  and sources. The four tabs are **Map**, **Updates**, **Claims**, and
-  **Labs**.
+  and sources. The five tabs are **Explore** (the map), **Latest**,
+  **Results**, **Learn** (a short primer, a glossary and discipline
+  guides), and **Labs**. On wide screens the tabs become a side rail.
+- **Result pages** lead with plain language: the three checks as separate
+  chips with a one-line summary generated from the data, a "Why it
+  matters" explainer (editorial, labelled, never evidence), then the
+  precise statement. The full audit record — evidence timeline, checker
+  records, caveats and sources — sits under **Details** on every page.
 - **Android:** install the APK produced by the Android workflow. It is a
-  native WebView shell around the same web app, with no permissions
-  declared.
-- The app works **fully offline**: there is no CDN dependency — KaTeX and
-  fonts are bundled — and the app displays the date of its data snapshot.
+  Material 3 app built with Capacitor around the same web app: system
+  back gesture, light and dark themes, follow a result (with a local
+  notification when a new data release changes its checks), and a share
+  card that always shows all three checks. Permissions: INTERNET (the
+  WebView default; the app makes no network requests of its own),
+  VIBRATE, and the local-notification set.
+- The app works **fully offline**: there is no CDN dependency — KaTeX,
+  fonts and icons are bundled — and the app displays the date of its
+  data snapshot. There are no accounts, analytics, scores or quizzes.
   All mathematics is rendered in LaTeX; formal code is shown verbatim.
 
 Current data is a labelled snapshot audited **December 17, 2026**. Most
@@ -95,6 +106,11 @@ documented in [`data/SCHEMA.md`](data/SCHEMA.md). The main files are:
 - `events.json` — one primary-source development per entry; events are
   the only thing that can change a claim's stage.
 - `sources.json` — the registered primary sources behind every verdict.
+- `explainers.json` — editorial "why it matters" text for results and
+  disciplines. Never evidence: an explainer may not state a check result,
+  and it shows as a draft until the project owner reviews it.
+- `glossary.json` — plain-language definitions used by the Learn tab and
+  the underlined terms in the app.
 - `quarantine.json` / `rejected.json` — candidates awaiting editorial
   review, and rejected candidates with reasons. Quarantined items never
   appear on the map and never carry verdicts.
@@ -133,8 +149,9 @@ contributors are listed only when a primary source names them.
 - **Automated validation.** `npm run build` runs `scripts/validate.mjs`
   before building the app data. The validator refuses, among other
   things: verdicts attached to catalogue families, invented formalized
-  counts, mappings without a basis, and pending or quarantined candidates
-  leaking into the shipped data.
+  counts, mappings without a basis, pending or quarantined candidates
+  leaking into the shipped data, and explainers that state a check result
+  or use scores, percentages or hype words.
 - **Playtesting.** `scripts/playtest-graph-c.mjs` runs a real-input
   Chromium playtest of the shipped web app at phone and desktop sizes.
 
@@ -146,15 +163,34 @@ python3 -m http.server 8000 --directory www
 node scripts/playtest-graph-c.mjs  # real-input Chromium play-test, phone + desktop
 ```
 
-Android: `npm install && npx cap add android && npx cap sync`, then build
-in Android Studio or with `./gradlew assembleDebug`. GitHub Actions
-workflows for Pages and the APK are in `.github/workflows/`.
+`npm run build` writes `www/data.js` (everything the first screen needs)
+and `www/data-detail.js` (manuscripts and the challenge pool, loaded
+after the first paint).
+
+### Android
+
+```sh
+npm ci && npm run build
+node scripts/android-setup.mjs   # cap add (if needed), icon and splash, version, signing hook, cap sync
+cd android && ./gradlew assembleDebug
+```
+
+The `android/` folder is generated, not committed: everything that makes
+the native project this app's own — `capacitor.config.json`, the plugins
+in `package.json`, the icon and splash sources, and
+`scripts/android-setup.mjs` — is reproducible from text. The Android
+`versionCode` and `versionName` follow `package.json`.
+
+The "Build Android app" workflow always builds a debug APK. With the
+repository secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
+`ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` set, it also builds a
+signed release AAB and APK. Never commit a keystore.
 
 ### Binary assets (text-only repository)
 
-No binary file is stored directly in this repository. The 29 binaries the
-app uses — 9 images in `www/assets/` and the 20 KaTeX `.woff2` fonts —
-are stored as wrapped base64 UTF-8 payloads under `binary-assets/`,
+No binary file is stored directly in this repository. The binaries the
+app uses — images in `www/assets/`, the 20 KaTeX `.woff2` fonts and the
+Android icon and splash sources — are stored as wrapped base64 UTF-8 payloads under `binary-assets/`,
 pinned by size and SHA-256 in `binary-assets/manifest.json`. `npm run
 build` ends with `scripts/materialize-assets.mjs`, which decodes and
 hash-verifies them into `www/` (the decoded files are `.gitignore`d
@@ -166,8 +202,10 @@ sync.
 To change a binary asset: edit the shipped file, run
 `node scripts/encode-binary-assets.mjs`, and commit the regenerated
 payload and manifest. Materialization from a text-only tree reproduces
-all 29 binaries byte-identical to the shipped files (SHA-256 checked).
+every binary byte-identical to the shipped files (SHA-256 checked).
 
 ## Changelog
 
-See [`UPDATE_LOG.md`](UPDATE_LOG.md).
+See [`UPDATE_LOG.md`](UPDATE_LOG.md). Maintainers: the v2 direction is in
+[`docs/MUSE_BRIEF.md`](docs/MUSE_BRIEF.md) and the full v2 build record and
+maintenance guide is in [`docs/MUSE_HANDOFF.md`](docs/MUSE_HANDOFF.md).

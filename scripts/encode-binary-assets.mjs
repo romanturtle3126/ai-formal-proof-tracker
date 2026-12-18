@@ -7,6 +7,7 @@
  */
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -21,7 +22,10 @@ for (const entry of manifest.files) {
   const sha256 = createHash("sha256").update(buf).digest("hex");
   entry.bytes = buf.length;
   entry.sha256 = sha256;
-  const b64 = buf.toString("base64").replace(/.{1,76}/g, "$&\n");
+  // gzip-base64 entries (the catalogue) are stored compressed: re-gzip them,
+  // or materialize-assets would fail to gunzip a plain payload.
+  const stored = entry.encoding === "gzip-base64" ? gzipSync(buf, { level: 9 }) : buf;
+  const b64 = stored.toString("base64").replace(/.{1,76}/g, "$&\n");
   const payloadPath = join(root, entry.payload);
   mkdirSync(dirname(payloadPath), { recursive: true });
   writeFileSync(payloadPath, b64.endsWith("\n") ? b64 : b64 + "\n");

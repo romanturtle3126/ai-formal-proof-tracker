@@ -2,6 +2,17 @@
   "appId": "io.github.aiformaltracker",
   "appName": "AI Formal Proof Tracker",
   "webDir": "www",
-  "backgroundColor": "#0D1020",
-  "android": { "allowMixedContent": false }
+  "backgroundColor": "#12141B",
+  "android": { "allowMixedContent": false, "adjustMarginsForEdgeToEdge": "auto" },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1500,
+      "launchAutoHide": true,
+      "launchFadeOutDuration": 180,
+      "backgroundColor": "#0D1020",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP"
+    },
+    "StatusBar": { "overlaysWebView": false, "style": "DARK", "backgroundColor": "#12141B" }
+  }
 }

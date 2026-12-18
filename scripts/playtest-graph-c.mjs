@@ -81,7 +81,7 @@ class CDP {
   async navigate(url) {
     await this.send("Page.navigate", { url });
     await this.waitFor(`document.readyState === "complete"`, "load");
-    await this.waitFor(`window.__TRACKER_QA__ && document.querySelector("#gcanvas")`, "graph C");
+    await this.waitFor(`window.__TRACKER_QA__ && (document.querySelector("#gcanvas") || document.querySelector("[data-testid=primer]"))`, "graph C or first-launch primer");
     await sleep(150);
   }
   /* --- real input --- */
@@ -209,17 +209,36 @@ async function main(){
 
   async function run(label,W,H,mobile){
    await cdp.setViewport(W,H,mobile);
-   const t0=Date.now(); await cdp.navigate(url); await sleep(350);
+   await cdp.navigate(url); await cdp.eval(`localStorage.clear()`);
+   const t0=Date.now(); await cdp.navigate(url);
+   // v2: first launch shows the read-only primer once, never over a deep link
+   { const p=await cdp.eval(`(()=>{const el=document.querySelector("[data-testid=primer]");return el?{cards:el.querySelectorAll(".pcard").length,inputs:el.querySelectorAll("input,select,textarea,[role=radio]").length,nav:getComputedStyle(document.querySelector("#nav")).display}:null})()`);
+     check(label+" first launch: primer, 5 read-only cards, no questions, nav hidden",p&&p.cards===5&&p.inputs===0&&p.nav==="none",JSON.stringify(p));
+     await cdp.shot(label+"-00-primer.png");
+     for(let i=0;i<5;i++){await tapSel('[data-primer-next]',mobile);await sleep(420)}
+     await cdp.waitFor(`document.querySelector("#gcanvas")`,"map after primer");
+     check(label+" primer Done lands on Explore map",(await state()).view==="map");
+     await cdp.waitFor(`window.__TRACKER_QA__.state().tour===1`,"map tour step 1");
+     await cdp.shot(label+"-00b-tour.png");
+     for(let i=0;i<3;i++){await tapSel('[data-tour-next]',mobile);await sleep(200)}
+     check(label+" map tour: 3 coach marks, then gone and remembered",(await state()).tour===0&&!(await cdp.eval(`!!document.querySelector("#tour")`))&&
+       (await cdp.eval(`JSON.parse(localStorage.getItem("tracker.v2")).tourSeen`))===true); }
+   await cdp.waitFor(`window.__TRACKER_QA__ && window.__TRACKER_QA__.state().detail`,"core + detail data"); await sleep(250);
    const loadMs=Date.now()-t0;
+   // Fast start: index.html paints a skeleton and loads data only from boot.js after the first frame
+   const shell=await cdp.eval(`fetch("index.html").then(r=>r.text()).then(h=>({skeleton:/class="skel/.test(h),syncData:/<script[^>]+src="data(-detail)?\\.js"/.test(h),boot:/js\\/boot\\.js/.test(h)}))`);
+   check(label+" fast start: skeleton shell, no blocking data script",shell.skeleton&&!shell.syncData&&shell.boot,JSON.stringify(shell));
    let s=await state(), t=await text();
    check(label+" load counts 382/380/752/17, 253/127",s.nodes===382&&s.families===380&&s.manuscripts===752&&s.disciplines===17&&s.leanFamilies===253&&s.waitingFamilies===127&&s.visible===382,JSON.stringify(s)+` load=${loadMs}ms`);
    const hubs=await cdp.eval(`window.__TRACKER_QA__.hubs()`);
    check(label+" B3 all 17 hub labels drawn at default",s.labels===17,"labels="+s.labels);
    check(label+" 17 hubs sum to 382",hubs.length===17&&hubs.reduce((a,h)=>a+h.count,0)===382,hubs.map(h=>h.count).join(","));
    const align=await cdp.eval(`[...document.querySelectorAll("#nav button")].map(d=>{const a=d.querySelector(".ic").getBoundingClientRect(),b=d.lastElementChild.getBoundingClientRect(),c=d.getBoundingClientRect();return{tab:d.innerText,pill:(a.left+a.right)/2,label:(b.left+b.right)/2,cell:(c.left+c.right)/2}})`);
-   check(label+" nav centres aligned",align.length===4&&align.every(x=>Math.abs(x.pill-x.cell)<1&&Math.abs(x.label-x.cell)<1.5),JSON.stringify(align.map(x=>[+(x.pill-x.cell).toFixed(2),+(x.label-x.cell).toFixed(2)])));
+   check(label+" nav: 5 tabs Explore/Latest/Results/Learn/Labs",align.map(a=>a.tab.trim()).join(",")==="Explore,Latest,Results,Learn,Labs",align.map(a=>a.tab.trim()).join(","));
+   check(label+" nav centres aligned",align.length===5&&align.every(x=>Math.abs(x.pill-x.cell)<1&&Math.abs(x.label-x.cell)<1.5),JSON.stringify(align.map(x=>[+(x.pill-x.cell).toFixed(2),+(x.label-x.cell).toFixed(2)])));
    check(label+" snapshot honesty: no slider/range, not scrubbed, unknown, never a pass",
-     await cdp.eval(`!document.querySelector("input[type=range],#timeline")`)&&/snapshot, not timeline-scrubbed/.test(t)&&/exact formalized-manuscript count unknown/.test(t)&&/never an independent pass/.test(t));
+     await cdp.eval(`!document.querySelector("input[type=range],#timeline")`)&&/snapshot, not timeline-scrubbed/.test(await cdp.eval(`document.body.textContent`))&&/exact formalized-manuscript count unknown/.test(await cdp.eval(`document.body.textContent`))&&/never an independent pass/.test(await cdp.eval(`document.body.textContent`)));
+   check(label+" Explore: plain tagline + Start here row",/how far each has been checked/.test(t)&&await cdp.eval(`document.querySelectorAll("[data-testid=start-here] .startchip").length>=5`));
    check(label+" B1 filter wording Lean/formal, 253+Alpöge/ETP no Lean doc",
      await cdp.eval(`document.querySelector('[data-testid=filter-lean]').innerText.trim()==="Lean/formal"`)&&/Lean\/formal is those 253 plus Alpöge and ETP, which have formal evidence but no Lean doc/.test(await cdp.eval(`document.body.textContent`)));
    const sheet=await cdp.eval(`(()=>{const d=document.querySelector('[data-testid=snapshot-details]'),cv=document.querySelector("#gcanvas").getBoundingClientRect();return{exists:!!d,open:d?d.open:null,canvasH:Math.round(cv.height)}})()`);
@@ -259,12 +278,25 @@ async function main(){
    mobile?await cdp.tap(cr.x+hub.x,cr.y+hub.y):await cdp.click(cr.x+hub.x,cr.y+hub.y); await sleep(300);
    s=await state(); check(label+" hub tap zooms, labels appear",s.zoom>3&&s.labels>=8,`zoom=${s.zoom} labels=${s.labels}`);
    await cdp.shot(label+"-04-hub-labels.png");
-   const n383=(await cdp.eval(`window.__TRACKER_QA__.nodes()`)).find(n=>n.num==="383");
+   let n383=(await cdp.eval(`window.__TRACKER_QA__.nodes()`)).find(n=>n.num==="383");
    cr=await cdp.eval(rectOf("#gcanvas"));
+   if(n383.y>cr.h-40||n383.y<40||n383.x<40||n383.x>cr.w-60){ // pan it into view first, as a person would
+     const dx=Math.round(cr.w/2-n383.x),dy=Math.round(cr.h/2-n383.y);
+     mobile?await cdp.touchDrag(cr.cx,cr.cy,dx,dy):await cdp.drag(cr.cx,cr.cy,dx,dy); await sleep(200);
+     n383=(await cdp.eval(`window.__TRACKER_QA__.nodes()`)).find(n=>n.num==="383")}
    console.log(`      ${label} node383 at canvas ${n383.x},${n383.y} of ${Math.round(cr.w)}x${Math.round(cr.h)}`);
    mobile?await cdp.tap(cr.x+n383.x,cr.y+n383.y):await cdp.click(cr.x+n383.x,cr.y+n383.y); await sleep(400);
-   s=await state(); t=await text();
-   check(label+" node tap opens deep family 383",s.view==="family"&&s.id==="openai-family-383",JSON.stringify(s));
+   s=await state();
+   const pvT=await cdp.eval(`(document.querySelector("#gpreview")||{}).innerText||""`);
+   check(label+" node tap opens preview sheet for 383, stays on map",s.view==="map"&&s.preview===true&&/Diophantine/.test(pvT),pvT.slice(0,80));
+   await cdp.shot(label+"-04b-preview383.png");
+   await tapSel('[data-testid=preview-open]',mobile); await sleep(300);
+   s=await state();
+   check(label+" family page: discipline chip, three separate check chips, generated summary, explainer fallback",
+     await cdp.eval(`!!document.querySelector("[data-testid=family-disc-chip]")&&document.querySelectorAll("[data-testid=where-it-stands] .stchip").length===3&&!!document.querySelector("[data-testid=stands-summary]")&&!!document.querySelector("[data-testid=explainer-fallback]")`));
+   check(label+" family Details collapsed by default",await cdp.eval(`document.querySelector("[data-testid=details-family-details]").open===false`));
+   await cdp.eval(`document.querySelector("[data-testid=details-family-details]").open=true`); await sleep(150); t=await text();
+   check(label+" preview Open goes to deep family 383 (depth 1, hash)",s.view==="family"&&s.id==="openai-family-383"&&s.depth===1&&s.hash.includes("family/openai-family-383"),JSON.stringify(s));
    check(label+" 383 caveats: Zilber–Pink 7h interruption, no family verdict, lab wording",
      /Zilber/.test(t)&&/7h|7 hours|interrupted/.test(t)&&/no family verdict/i.test(t)&&/LAB'S WORDING, NOT A TRACKER VERDICT/.test(t)&&/Peer review/.test(t));
    check(label+" 383 KaTeX rendered, no raw $ in summary",await cdp.eval(`document.querySelectorAll(".katex").length>3`)&&!/\\varepsilon|\$abc\$/.test(t),
@@ -274,13 +306,46 @@ async function main(){
    await cdp.eval(scrollTo('[data-testid=family-progress]')); await sleep(200);
    await cdp.shot(label+"-06-family383-progress.png");
    // promoted claim cross-link and back
-   await tapSel('[data-testid=promoted-inside]',mobile); t=await text(); s=await state();
+   await cdp.eval(`document.querySelector("[data-testid=details-family-details]").open=false`); await sleep(100);
+   await tapSel('[data-testid=promoted-inside]',mobile); s=await state();
+   check(label+" claim page: headline, 3 chips, generated summary, explainer labelled draft, glossary terms underlined",
+     await cdp.eval(`!!document.querySelector(".headline")&&document.querySelectorAll("[data-testid=where-it-stands] .stchip").length===3&&/Explainer · draft/.test(document.querySelector("[data-testid=explainer]").innerText)`)&&s.glossTerms>=2,"glossTerms="+s.glossTerms);
+   check(label+" generated summary never says none exists",!/none exists|no review exists/i.test(await cdp.eval(`document.querySelector("[data-testid=stands-summary]").innerText`)));
+   // glossary sheet: a check chip opens it, Back closes it and stays on the page
+   await tapSel('[data-testid=stchip-peer_review]',mobile); await sleep(200); s=await state();
+   check(label+" check chip opens glossary sheet (Peer review)",s.sheet&&/Peer review/.test(await cdp.eval(`document.querySelector("[data-testid=sheet-term]").innerText`)));
+   await cdp.shot(label+"-07a-gloss-sheet.png");
+   await cdp.eval(`window.__TRACKER_QA__.back()`); await sleep(200); s=await state();
+   check(label+" Back closes the sheet first, stays on claim",!s.sheet&&s.view==="claim",JSON.stringify({sheet:s.sheet,v:s.view}));
+   await tapSel('#app .gterm',mobile); await sleep(200);
+   check(label+" underlined term opens its glossary sheet",(await state()).sheet);
+   await tapSel('[data-close-sheet="1"].iconbtn',mobile); await sleep(150);
+   check(label+" sheet close button",!(await state()).sheet);
+   await cdp.eval(`document.querySelector("[data-testid=details-claim-details]").open=true`); await sleep(150);
+   t=await text(); s=await state();
    check(label+" promoted abc claim inside 383, stage bars",s.view==="claim"&&/inside that family|Catalogue family 383/.test(t)&&/Waiting on/.test(t));
    await cdp.shot(label+"-07-claim-abc.png");
+   await cdp.eval(`document.querySelector("[data-testid=details-claim-details]").open=false`); await sleep(100);
+   // Follow + share (all three checks, always)
+   await tapSel('[data-testid=follow]',mobile);
+   check(label+" follow star toggles on",(await state()).follow.includes("claim:openai-abc-2026")&&await cdp.eval(`document.querySelector("[data-testid=follow]").getAttribute("aria-pressed")==="true"`));
+   const sh=await cdp.eval(`window.__TRACKER_QA__.share("claim","openai-abc-2026")`);
+   check(label+" share card: PNG with all three checks",sh&&sh.size>10000&&sh.checks.length===3&&sh.checks.join()==="Formal:Passed,Statement:Partial,Peer review:Waiting",JSON.stringify(sh&&{c:sh.checks,size:sh.size}));
    await tapSel('[data-testid=claim-family-link]',mobile); s=await state();
    check(label+" claim -> family 383 cross-link back",s.view==="family"&&s.id==="openai-family-383");
+   check(label+" claim -> family pushes history (depth 3)",s.depth===3,"depth="+s.depth);
+   const zBefore=(await state()).zoom; const sBefore=await state();
    await tapSel(".back",mobile); s=await state();
-   check(label+" back returns to map",s.view==="map");
+   check(label+" back pops to promoted claim",s.view==="claim"&&s.depth===2,JSON.stringify({v:s.view,d:s.depth}));
+   await tapSel(".back",mobile); s=await state();
+   check(label+" back pops to family 383",s.view==="family"&&s.id==="openai-family-383",JSON.stringify({v:s.view,id:s.id}));
+   await tapSel(".back",mobile); await sleep(250); s=await state();
+   check(label+" back returns to map, zoom kept",s.view==="map"&&s.depth===0&&Math.abs(s.scale-sBefore.scale)/sBefore.scale<.01,`zoom ${zBefore} -> ${s.zoom}; scale ${sBefore.scale}->${s.scale} fit ${sBefore.fit}->${s.fit}`);
+   // Details expander open state persists across navigation
+   await cdp.eval(`(()=>{const d=document.querySelector('[data-testid=snapshot-details]');d.open=true})()`); await sleep(150);
+   await tapSel('[data-tab="labs"]',mobile); await tapSel('[data-tab="map"]',mobile); await sleep(200);
+   check(label+" Details expander state remembered",await cdp.eval(`document.querySelector('[data-testid=snapshot-details]').open`));
+   await cdp.eval(`(()=>{const d=document.querySelector('[data-testid=snapshot-details]');d.open=false})()`); await sleep(150);
    // 3D spin: two moments, pixels and state must change
    await tapSel('[data-testid=toggle-3d]',mobile); await sleep(250);
    const h1=await canvasHash(), r1=(await state()).ry;
@@ -308,12 +373,32 @@ async function main(){
      await cdp.shot(label+(axis==="right"?"-09b-spin-right.png":"-09c-spin-down.png"));
    }
    // Updates
+   // Student reading level: statement first, courses, Lean peek, View Lean code
+   await cdp.eval(`(()=>{const s=JSON.parse(localStorage.getItem("tracker.v2"));s.level="student";localStorage.setItem("tracker.v2",JSON.stringify(s))})()`);
+   await cdp.eval(`location.hash="#/claim/openai-abc-2026"`); await sleep(200);
+   await cdp.send("Page.reload"); await cdp.waitFor(`window.__TRACKER_QA__ && window.__TRACKER_QA__.state().view==="claim"`,"reload claim"); await sleep(400);
+   check(label+" Student level: statement before Why it matters, Lean peek, View Lean code, courses",await cdp.eval(`(()=>{const st=document.querySelector("[data-testid=claim-statement]"),ex=document.querySelector("[data-testid=explainer]");
+     return !!(st&&ex&&(st.compareDocumentPosition(ex)&Node.DOCUMENT_POSITION_FOLLOWING)&&document.querySelector("[data-testid=lean-peek]")&&document.querySelector("[data-testid=view-lean]")&&document.querySelector("[data-testid=prereq-chips]"))})()`));
+   await cdp.shot(label+"-07b-student.png");
+   await cdp.eval(`(()=>{const s=JSON.parse(localStorage.getItem("tracker.v2"));delete s.level;localStorage.setItem("tracker.v2",JSON.stringify(s))})()`);
+   await cdp.send("Page.reload"); await cdp.waitFor(`window.__TRACKER_QA__ && window.__TRACKER_QA__.state().view==="claim"`,"reload claim"); await sleep(400);
+   check(label+" Simple level: no Lean peek",!(await cdp.eval(`!!document.querySelector("[data-testid=lean-peek]")`)));
+   await cdp.eval(`window.__TRACKER_QA__.fakeOldSig("claim:openai-abc-2026")`);
+   await cdp.send("Page.reload"); await cdp.waitFor(`window.__TRACKER_QA__ && document.querySelector("#app")`,"reload for follow change"); await sleep(400);
+   check(label+" followed result changed since last visit is noticed on start",(await state()).followChanges.includes("claim:openai-abc-2026"));
    await tapSel('[data-tab="updates"]',mobile); t=await text();
-   check(label+" Updates: snapshot, Sutherland 5/380, history, no slider",
-     /Sutherland: 5 of 380/.test(t)&&/HISTORY HEADINGS/.test(t)&&/never scrubbed/.test(t)&&await cdp.eval(`!document.querySelector("input[type=range]")`));
+   check(label+" Latest: followed first + changed-since-last-visit card",/FOLLOWING/.test(t)&&/Changed since your last visit/.test(t)&&
+     await cdp.eval(`document.querySelector("[data-testid=latest-card]").getAttribute("data-claim-open")==="openai-abc-2026"`));
+   check(label+" Latest: dated plain cards, newest first, no slider",await cdp.eval(`document.querySelectorAll("[data-testid=latest-card]").length>=12`)&&/DEC/i.test(t)&&await cdp.eval(`!document.querySelector("input[type=range]")`));
+   check(label+" Latest: secondary reporting marked as such",/secondary reporting/.test(t));
    await noBad(label,"updates"); await cdp.shot(label+"-10-updates.png");
-   // family 385 from Updates chip
-   await tapSel('[data-family="openai-family-385"]',mobile); t=await text(); s=await state();
+   // catalogue stats moved to Labs, inside Details
+   await tapSel('[data-tab="labs"]',mobile);
+   await cdp.eval(`document.querySelector("[data-testid=details-labs-details]").open=true`); await sleep(150); t=await text();
+   check(label+" Labs Details: Sutherland 5/380, history headings, never scrubbed",/Sutherland: 5 of 380/.test(t)&&/HISTORY HEADINGS/.test(t)&&/never scrubbed/.test(t));
+   // family 385 from the Sutherland chip
+   await tapSel('[data-family="openai-family-385"]',mobile);
+   await cdp.eval(`document.querySelector("[data-testid=details-family-details]").open=true`); await sleep(150); t=await text(); s=await state();
    check(label+" family 385 Beal/FLT only here, no parent claim",s.id==="openai-family-385"&&/Beal and Fermat live here only/.test(t)&&/no separate promoted/.test(t));
    await cdp.shot(label+"-11-family385.png");
    // Claims list + exact list filters + B2 scroll preserved
@@ -326,14 +411,17 @@ async function main(){
    check(label+" B2 list filter keeps scroll (no jump to top)",sc1>200,"scrollTop="+sc1);
    await tapSel('[data-testid=list-filter-waiting]',mobile);
    check(label+" list Waiting exact 127",/^127 families/.test(await cdp.eval(`document.querySelector("[data-testid=catalogue-list-count]").innerText`)));
-   await tapSel('#catlist [data-family]',mobile); t=await text(); s=await state();
+   await tapSel('#catlist [data-family]',mobile);
+   await cdp.eval(`document.querySelector("[data-testid=details-family-details]").open=true`); await sleep(150); t=await text(); s=await state();
    check(label+" waiting family page: no Lean doc, unverified",s.view==="family"&&/No Lean doc listed/.test(t)&&/WHAT IS MISSING/.test(t),s.id);
    await cdp.shot(label+"-13-waiting-family.png");
    await tapSel('[data-tab="claims"]',mobile);
    await tapSel('[data-testid=list-filter-all]',mobile).catch(()=>{});
    await cdp.eval(`document.querySelector(".scroll").scrollTop=0`); await sleep(150);
    // Alpöge + ETP
-   await tapSel('[data-collection]',mobile); t=await text();
+   await tapSel('[data-collection]',mobile);
+   check(label+" collection: explainer + 3 chips",await cdp.eval(`!!document.querySelector("[data-testid=explainer]")&&document.querySelectorAll("[data-testid=where-it-stands] .stchip").length===3`));
+   await cdp.eval(`document.querySelector("[data-testid=details-collection-details]").open=true`); await sleep(150); t=await text();
    check(label+" Alpöge 41/59/62/60, not Anthropic",/41/.test(t)&&/62/.test(t)&&/60/.test(t)&&/not an Anthropic entry/.test(t)&&/Statement unverified|statement unverified/.test(t));
    check(label+" Alpöge human-proof flag: Advisory Group obfuscation, sourced",/Flagged on the human-proof lane/.test(t)&&/Advisory Group on Mathematics and Artificial Intelligence/.test(t)&&/human-readable reconstruction/.test(t)&&/not a finding that any proof is wrong/.test(t));
    await noBad(label,"alpoge"); await cdp.shot(label+"-14-alpoge.png");
@@ -341,6 +429,19 @@ async function main(){
    await tapSel('[data-claim-open="equational-theories-2025"]',mobile); t=await text();
    check(label+" ETP classical automation, formal partial",/Classical automation/.test(t)&&/Partial/.test(t)&&!/AI-discovered/.test(t));
    await cdp.shot(label+"-15-etp.png");
+   // Learn: glossary search + discipline guide
+   await tapSel('[data-tab="learn"]',mobile); t=await text();
+   check(label+" Learn: primer, glossary, three checks, 17 discipline guides, no quiz",/How AI proofs get checked/.test(t)&&/Glossary/.test(t)&&
+     await cdp.eval(`document.querySelectorAll("[data-disc]").length===17`)&&!/quiz|streak|leaderboard|badge|your score/i.test(t));
+   await cdp.shot(label+"-15b-learn.png");
+   await tapSel('[data-testid=learn-glossary]',mobile);
+   await typeIn("#glq","zeta",mobile);
+   check(label+" glossary search finds zeta function",await cdp.eval(`!!document.querySelector("[data-testid=gloss-row-zeta-function]")&&document.querySelectorAll("#gllist [data-gloss]").length<=3`));
+   await cdp.shot(label+"-15c-glossary.png");
+   await clearIn("#glq",mobile);
+   await tapSel('[data-tab="learn"]',mobile);
+   await tapSel('[data-disc="topology"]',mobile); t=await text();
+   check(label+" discipline guide: explainer + courses + families",(await state()).view==="discipline"&&/Courses it builds on/.test(t)&&await cdp.eval(`document.querySelectorAll("#app [data-family]").length>=10`));
    // Labs
    await tapSel('[data-tab="labs"]',mobile); t=await text();
    check(label+" Labs counts, no ranking/percentage",/380 families/.test(t)&&/no ranking/.test(t)&&/253/.test(t)&&!/reliability: \d/.test(t));
@@ -349,10 +450,21 @@ async function main(){
      await cdp.eval(`document.documentElement.scrollWidth+" vs "+innerWidth`));
    check(label+" no external resources (offline)",await cdp.eval(`performance.getEntriesByType("resource").every(r=>r.name.startsWith(location.origin))`),
      await cdp.eval(`performance.getEntriesByType("resource").filter(r=>!r.name.startsWith(location.origin)).map(r=>r.name).join(" ")`));
+   // theme switch via Settings, then restore System
+   await tapSel('[data-testid=open-settings]',mobile); await sleep(250);
+   await tapSel('[data-theme-opt="light"]',mobile); await sleep(250);
+   const th=await cdp.eval(`({attr:document.documentElement.dataset.theme,bg:getComputedStyle(document.body).backgroundColor})`);
+   check(label+" Settings theme -> light applies",th.attr==="light"&&!/rgb\(1\d,|rgb\(\d,/.test(th.bg),JSON.stringify(th));
+   await cdp.shot(label+"-16b-settings-light.png");
+   await tapSel('[data-theme-opt="dark"]',mobile); await sleep(200);
+   check(label+" Settings theme -> dark applies",(await cdp.eval(`document.documentElement.dataset.theme`))==="dark");
+   await tapSel('[data-theme-opt="system"]',mobile); await sleep(200);
+   await tapSel('[data-tab="map"]',mobile); await sleep(200);
    // reload
    await cdp.send("Page.reload"); await cdp.waitFor(`window.__TRACKER_QA__ && document.querySelector("#gcanvas")`,"reload graph"); await sleep(400);
    s=await state();
    check(label+" reload: graph C default 382, 2D, all",s.view==="map"&&s.visible===382&&s.mode==="2d"&&s.filter==="all",JSON.stringify(s));
+   check(label+" primer not shown again after first launch",!(await cdp.eval(`!!document.querySelector("[data-testid=primer]")`)));
    // B7 safe area: simulate a 34px top inset; the title must move fully below it
    let saOk=false,saDetail="";
    try{
@@ -375,7 +487,8 @@ async function main(){
   await run("desktop",1440,900,false);
   /* Large-phone aspect (~412x915 CSS): load, title, collapsed sheet, hubs. */
   await cdp.setViewport(412,915,true);
-  await cdp.navigate(url); await sleep(350);
+  await cdp.navigate(url); await cdp.eval(`localStorage.clear();localStorage.setItem("tracker.v2",JSON.stringify({primerSeen:true,tourSeen:true}))`); await cdp.navigate(url);
+  await cdp.waitFor(`window.__TRACKER_QA__ && window.__TRACKER_QA__.state().detail`,"phoneXL data"); await sleep(300);
   { const s=await state();
     check("phoneXL load counts + 17 hub labels",s.nodes===382&&s.visible===382&&s.labels===17,JSON.stringify({labels:s.labels,visible:s.visible}));
     const m=await cdp.eval(`(()=>{const h=document.querySelector(".maphead h1").getBoundingClientRect(),cv=document.querySelector("#gcanvas").getBoundingClientRect(),d=document.querySelector('[data-testid=snapshot-details]');return{top:+h.top.toFixed(1),canvasH:Math.round(cv.height),open:d?d.open:null}})()`);
