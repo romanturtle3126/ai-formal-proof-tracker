@@ -11,12 +11,21 @@
       "source_ids": [
         "sutherland-aac-page",
         "sutherland-aac-repo",
-        "sutherland-aac-further"
+        "sutherland-aac-further",
+        "quanta-aac-obfuscation-update"
       ],
       "formal_summary": "Sutherland: every check passes for every target in all 15 projects; 448 checks (56 proof-file exports, eight checks each; 59 target theorems) and 50 replays pass. Checks run with Claude Code.",
       "statement_note": "A proof proving exactly the published statement is not a review that the statement says what the named result says. No such review was audited for these 41 tonight.",
       "peer_review": "None found in the primary pages checked through 2026-12-17.",
       "human_proof": "None found in the primary pages checked; the readable edition is renamed Lean, not a human proof.",
+      "human_proof_flag": {
+        "attribution": "Advisory Group on Mathematics and Artificial Intelligence",
+        "statement_date": "2026-12-15",
+        "note": "In its statement of December 15, 2026, the Advisory Group on Mathematics and Artificial Intelligence said the obfuscation in these proofs made the results unnecessarily difficult to understand. This is a secondary-source flag about readability, not a finding that any proof is wrong.",
+        "meaning": "Human proof: still none found — and “waiting on a human-readable reconstruction” is now sourced, not just an absence in the primary pages checked.",
+        "source_id": "quanta-aac-obfuscation-update",
+        "url": "https://www.quantamagazine.org/updates/transformation/among-a-new-set-of-huge-ai-generated-proofs-evidence-of-intentional-obfuscation/"
+      },
       "items": [
         {
           "name": "AbcInequalityFields",

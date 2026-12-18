@@ -138,6 +138,21 @@
       }
     },
     {
+      "id": "quanta-aac-obfuscation-update",
+      "kind": "reference",
+      "actor_id": null,
+      "url": "https://www.quantamagazine.org/updates/transformation/among-a-new-set-of-huge-ai-generated-proofs-evidence-of-intentional-obfuscation/",
+      "registered_for": [
+        "alpoge-anonymous-claude-2026"
+      ],
+      "check_method": "Quanta Magazine update supplied and approved for the human-proof lane 2026-12-17; secondary source, human-proof lane only — carries the Advisory Group on Mathematics and Artificial Intelligence statement of 2026-12-15 on obfuscation and readability; establishes no formal, statement-match, or peer-review verdict",
+      "last_seen": {
+        "at": "2026-12-17T21:26:00-05:00",
+        "page_dated": null,
+        "hash": null
+      }
+    },
+    {
       "id": "open-status-2026",
       "kind": "reference",
       "actor_id": null,
