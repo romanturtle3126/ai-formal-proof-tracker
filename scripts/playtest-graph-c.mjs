@@ -335,6 +335,7 @@ async function main(){
    // Alpöge + ETP
    await tapSel('[data-collection]',mobile); t=await text();
    check(label+" Alpöge 41/59/62/60, not Anthropic",/41/.test(t)&&/62/.test(t)&&/60/.test(t)&&/not an Anthropic entry/.test(t)&&/Statement unverified|statement unverified/.test(t));
+   check(label+" Alpöge human-proof flag: Advisory Group obfuscation, sourced",/Flagged on the human-proof lane/.test(t)&&/Advisory Group on Mathematics and Artificial Intelligence/.test(t)&&/human-readable reconstruction/.test(t)&&/not a finding that any proof is wrong/.test(t));
    await noBad(label,"alpoge"); await cdp.shot(label+"-14-alpoge.png");
    await tapSel('[data-tab="claims"]',mobile);
    await tapSel('[data-claim-open="equational-theories-2025"]',mobile); t=await text();

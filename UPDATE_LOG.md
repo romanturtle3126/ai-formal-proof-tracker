@@ -1,5 +1,20 @@
 # Update log
 
+## 2026-12-17 — Alpöge collection: human-proof lane flagged (obfuscation statement)
+
+- Human-proof lane only: the Alpöge–Anonymous–Claude collection now carries
+  a flagged note (`human_proof_flag` in `data/collections.json`). In its
+  statement of December 15, 2026, the Advisory Group on Mathematics and
+  Artificial Intelligence said the obfuscation in these proofs made the
+  results unnecessarily difficult to understand — so "waiting on a
+  human-readable reconstruction" is now sourced, not just an absence in the
+  primary pages checked. Source registered as `quanta-aac-obfuscation-update`
+  (Quanta Magazine update, secondary reporting) in `data/sources.json` and
+  added to the collection's `source_ids`.
+- The flag is about readability only: it is not a finding that any proof is
+  wrong, and no formal, statement-match, peer-review, count, item, or stage
+  changed. Attribution stays Alpöge–Anonymous–Claude, not an Anthropic entry.
+
 ## 2026-12-17 — local web app build (data December 16, 2026)
 
 - Complete Material 3 web app in `www/` (Map / Updates / Claims / Labs),
