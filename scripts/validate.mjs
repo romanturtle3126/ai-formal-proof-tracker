@@ -220,7 +220,7 @@ const NOTATION_EXEMPT_KEYS = new Set([
   "result", "rights_basis", "media_type", "event_precision", "precision",
   "placed_by", "approved_by", "lab", "parent", "corrects", "supersedes",
   "dated", "date", "data_date", "valid_from", "timeline_from", "timeline_until",
-  "source_date",
+  "source_date", "code",
 ]);
 const UNICODE_MATH =
   /[\u0370-\u03FF\u2100-\u214F\u2190-\u21FF\u2200-\u22FF\u27E6-\u27EF\u00D7\u00F7\u00B1\u00B2\u00B3\u00B9\u2070-\u209F]/;
@@ -351,6 +351,15 @@ function validateLearning(data, err) {
     if (e.reviewed_by !== null && !str(e.reviewed_by)) err(`${w}: reviewed_by is null until the owner reviews it`);
     for (const id of arr(e.glossary_terms)) if (!glIds.has(id)) err(`${w}: glossary term "${id}" does not resolve`);
     for (const r of arr(e.further_reading)) if (!str(r?.label) || !/^https:\/\//.test(r?.url || "")) err(`${w}: further_reading needs a label and an https url`);
+    if (e.lean_peek != null) {
+      const ft = t.kind === "claim" ? arr(data.claims).find((c) => c.id === t.id)?.statement_view?.formal_text : null;
+      if (!ft) err(`${w}: lean_peek needs a claim target with pinned formal_text`);
+      for (const [i, l] of arr(e.lean_peek).entries()) {
+        if (!str(l?.code) || !str(l?.note)) err(`${w}: lean_peek[${i}] needs code and note`);
+        else if (ft && !ft.includes(l.code)) err(`${w}: lean_peek[${i}] code is not verbatim from the pinned formal statement`);
+        else if (STATUS_WORDS_RE.test(String(l.note).replace(/\$[^$]*\$/g, " "))) err(`${w}: lean_peek[${i}] note may not state a check result`);
+      }
+    }
     for (const p of [e.headline, ...arr(e.why_it_matters)]) {
       const text = String(p || "").replace(/\$[^$]*\$/g, " ");
       const m = text.match(STATUS_WORDS_RE);

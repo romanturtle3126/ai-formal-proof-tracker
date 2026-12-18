@@ -607,6 +607,7 @@ function latestCard(i){const open=i.kind==="claim"?`data-claim-open="${i.id}"`:`
   <span class="small" style="display:block;margin-top:4px">${esc(i.who)}</span></span>${CHEV}</button></div>`}
 function updates(){const items=latestItems(),fol=items.filter(i=>i.followed),rest=items.filter(i=>!i.followed);
  return `<div class="scroll" data-testid="latest"><div class="head">${headGear()}<h1>Latest</h1><div class="sub">What changed, newest first · each item from a primary source unless marked</div></div>
+ ${followChangesHTML()}
  ${fol.length?`<div class="eyebrow">FOLLOWING</div>${fol.map(latestCard).join("")}<div class="eyebrow">EVERYTHING ELSE</div>`:""}
  ${rest.map(latestCard).join("")}
  <p class="small" style="padding:4px 24px 24px">The catalogue counts, the Sutherland summary and the lab's dated history headings are in Labs, under Catalogue details.</p></div>`}
@@ -979,7 +980,97 @@ function disciplineScreen(id){const d=DISC_BY_SLUG[id];if(!d)return `<div class=
 const DETAILS=(key,html,label="Details")=>`<details class="panel" data-persist="${key}" data-testid="details-${key}"${detOpen(key)}>
  <summary><span class="pt">${ic("format-list-bulleted","sm")}<b>${label}</b></span><span class="small">Audit record, evidence, sources and caveats</span>${ic("chevron-right","inl pchev")}</summary><div class="pbody">${html}</div></details>`;
 
-const followBtn=()=>"",shareBtn=()=>"",leanPeek=()=>"";
+/* ---------- Phase 3: follow, share card, Lean peek, map tour ----------
+   Follow: a star on any result. Followed results lead Latest. The app ships
+   its data, so "something changed" is noticed when a new data release is
+   opened, never by polling a server. Share: an image card that always shows
+   all three checks. Lean peek: editorial notes beside verbatim Lean lines
+   (Student reading level only). Tour: three coach marks, once. */
+const FOLLOW_LABEL={claim:id=>plainTex(claim(id)?.title||id),family:id=>plainTex(FAM_BY_ID[id]?.title_tex_verbatim_overview||id),collection:id=>byId(D.collections||[],id)?.title||id};
+const isFollowed=key=>(SAVED.follow||[]).includes(key);
+function followBtn(key){const on=isFollowed(key),[k,id]=key.split(":");
+ return `<button class="iconbtn" data-follow="${esc(key)}" aria-pressed="${on}" data-testid="follow" aria-label="${on?"Stop following":"Follow"} ${esc(FOLLOW_LABEL[k]?FOLLOW_LABEL[k](id):id)}">${ic(on?"star-fill":"star",on?"starred":"")}</button>`}
+const shareBtn=(kind,id)=>`<button class="iconbtn" data-share="${kind}:${esc(id)}" data-testid="share" aria-label="Share a summary card">${ic("share")}</button>`;
+/* The three check states for anything followable, in words. */
+function checksOf(key){const[k,id]=key.split(":");
+ if(k==="claim"){const c=claim(id);if(!c)return null;const st=stateAt(c);return CHECKS.map(([t,n])=>[n,WORD[st[t]],st[t]])}
+ if(k==="collection"){const x=byId(D.collections||[],id);if(!x)return null;const st=collectionStates(x);return CHECKS.map(([t,n])=>[n,WORD[st[t]],st[t]])}
+ if(k==="family"){const f=FAM_BY_ID[id];if(!f)return null;const ch=checkedCount(f),stmt=Array.isArray(f.tracks_display?.statement_match);
+  return [["Formal",f.formal_artifact_doc_exists?(ch?"Has Lean code · some records":"Has Lean code"):"No Lean code listed",f.formal_artifact_doc_exists?"listed":"unverified"],
+   ["Statement",stmt?"Records for named challenges":"Waiting",stmt?"partial":"unverified"],["Peer review","Waiting","unverified"]]}
+ return null}
+const sigOf=key=>JSON.stringify((checksOf(key)||[]).map(x=>x[1]));
+function toggleFollow(key){const list=new Set(SAVED.follow||[]),sigs={...(SAVED.followSig||{})};
+ if(list.has(key)){list.delete(key);delete sigs[key]}else{list.add(key);sigs[key]=sigOf(key);askNotify()}
+ save({follow:[...list],followSig:sigs});hap();
+ document.querySelectorAll(`[data-follow="${CSS.escape(key)}"]`).forEach(b=>b.outerHTML=followBtn(key))}
+function askNotify(){const ln=plugin("LocalNotifications");if(ln)safe(ln.requestPermissions())}
+/* On start: compare followed results with the states seen last time. */
+let FOLLOW_CHANGES=[];
+function checkFollowChanges(){const sigs={...(SAVED.followSig||{})};FOLLOW_CHANGES=[];
+ for(const key of SAVED.follow||[]){const now=sigOf(key);if(sigs[key]&&sigs[key]!==now)FOLLOW_CHANGES.push(key);sigs[key]=now}
+ save({followSig:sigs});
+ const ln=plugin("LocalNotifications");
+ if(ln&&FOLLOW_CHANGES.length)safe(ln.schedule({notifications:FOLLOW_CHANGES.slice(0,5).map((key,i)=>{const[k,id]=key.split(":");
+  return{id:1000+i,title:"Check updated: "+(FOLLOW_LABEL[k]?FOLLOW_LABEL[k](id):id),body:(checksOf(key)||[]).map(x=>x[0]+": "+x[1]).join(" · "),extra:{key}}})}))}
+function followChangesHTML(){if(!FOLLOW_CHANGES.length)return "";
+ return `<div class="card pad changed" data-testid="follow-changes"><b>${ic("notifications","inl")} Changed since your last visit</b>
+  ${FOLLOW_CHANGES.map(key=>{const[k,id]=key.split(":");return `<p class="small" style="margin-top:6px">${esc(FOLLOW_LABEL[k]?FOLLOW_LABEL[k](id):id)}: ${(checksOf(key)||[]).map(x=>esc(x[0]+" "+x[1])).join(" · ")}</p>`}).join("")}</div>`}
+
+/* Share card: 1080×1350 PNG drawn on a canvas. All three checks, always. */
+async function shareCard(kind,id){const key=kind+":"+id,checks=checksOf(key);if(!checks)return;
+ const title=FOLLOW_LABEL[kind](id),lab=kind==="claim"?(claim(id)?.lab||""):kind==="family"?"OpenAI · catalogue family":"One collection";
+ const cv=document.createElement("canvas");cv.width=1080;cv.height=1350;const x=cv.getContext("2d");
+ const F="Inter, Roboto, 'Segoe UI', system-ui, sans-serif";
+ x.fillStyle="#0D1020";x.fillRect(0,0,1080,1350);
+ x.fillStyle="#8FB8AE";x.font=`600 34px ${F}`;x.fillText("AI FORMAL PROOF TRACKER",90,140);
+ x.fillStyle="#E8E9EC";x.font=`700 76px ${F}`;let y=290;
+ const wrap=(t,max,lh)=>{const words=String(t).split(/\s+/);let line="";for(const w of words){const test=line?line+" "+w:w;
+  if(x.measureText(test).width>max&&line){x.fillText(line,90,y);y+=lh;line=w}else line=test}if(line){x.fillText(line,90,y);y+=lh}};
+ wrap(title,900,92);x.fillStyle="#A8ADB9";x.font=`400 36px ${F}`;y+=10;wrap(lab,900,48);
+ y=Math.max(y+40,640);const col={passed:"#8FB8AE",partial:"#C9B078",listed:"#C9B078",unverified:"#A8ADB9",failed:"#D3BE8D",disputed:"#D3BE8D"};
+ for(const[n,word,state]of checks){x.fillStyle="#1D2029";x.beginPath();x.roundRect(90,y,900,150,40);x.fill();
+  x.fillStyle=col[state]||"#A8ADB9";x.beginPath();x.arc(165,y+75,26,0,7);x.fill();
+  x.fillStyle="#E8E9EC";x.font=`700 44px ${F}`;x.fillText(n,225,y+68);
+  x.fillStyle="#B9C0CF";x.font=`400 36px ${F}`;x.fillText(word,225,y+116);y+=180}
+ x.fillStyle="#A8ADB9";x.font=`400 30px ${F}`;
+ x.fillText("Three separate checks, never a score. Data "+fmt(D.meta.data_date,true)+".",90,1260);
+ const blob=await new Promise(r=>cv.toBlob(r,"image/png"));const name=`tracker-${slug(title).slice(0,40)}.png`;
+ const text=`${title}: ${checks.map(c=>c[0]+" "+c[1]).join(" · ")} (AI Formal Proof Tracker, data ${fmt(D.meta.data_date,true)})`;
+ window.__TRACKER_LAST_SHARE__={name,text,checks:checks.map(c=>c[0]+":"+c[1]),size:blob?.size||0};
+ const fs=plugin("Filesystem"),sh=plugin("Share");
+ if(fs&&sh){const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(",")[1]);fr.readAsDataURL(blob)});
+  const w=await fs.writeFile({path:name,data:b64,directory:"CACHE"}).catch(()=>null);
+  if(w)return safe(sh.share({title,text,files:[w.uri],dialogTitle:"Share"}))}
+ const file=new File([blob],name,{type:"image/png"});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title,text});return}catch(e){if(e.name==="AbortError")return}}
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+ setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+
+function leanPeek(c){const e=explainerFor("claim",c.id);if(!e||!(e.lean_peek||[]).length)return "";
+ return `<div class="card pad leanpeek" data-testid="lean-peek"><div class="exlabel">${ic("code","sm")}Lean peek · editorial notes</div>
+  ${e.lean_peek.map(l=>`<div class="lpline"><pre>${esc(l.code)}</pre><p class="small">${prose(l.note)}</p></div>`).join("")}
+  <p class="small exnote">The code is copied verbatim from the pinned challenge file. The notes are plain-language readings, not a check; the Lean file is the authority.</p></div>`}
+
+/* Map tour: three coach marks on the first visit to Explore. */
+const TOUR=[
+ {sel:"#gcanvas",title:"Clusters are fields of maths",text:"Each cluster is one discipline. The number in its centre counts the results in it. Tap a cluster to zoom in, then tap a dot for a preview."},
+ {sel:"#glegend",title:"What the dots mean",text:"A filled dot has Lean code or other formal evidence. A ring is still waiting. An outer ring marks independent checker records or a promoted claim."},
+ {sel:".graphbar",title:"Filter and search",text:"Show only results with formal evidence, or only those waiting. Search for a problem, a manuscript or a challenge. 3D shows the same map in depth."}];
+let tourStep=-1;
+const tourOpen=()=>tourStep>=0&&!!$("#tour");
+function startTour(){if(SAVED.tourSeen||view.name!=="map"||tourOpen())return;tourStep=0;drawTour()}
+function drawTour(){let el=$("#tour");const s=TOUR[tourStep],t=s&&$(s.sel);if(!s||!t){endTour();return}
+ if(!el){el=document.createElement("div");el.id="tour";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.dataset.testid="tour";document.body.appendChild(el)}
+ const r=t.getBoundingClientRect(),pad=6,vh=innerHeight,below=r.top+r.height/2<vh/2;
+ el.innerHTML=`<div class="tourspot" style="left:${r.left-pad}px;top:${r.top-pad}px;width:${r.width+pad*2}px;height:${r.height+pad*2}px"></div>
+  <div class="tourbubble" style="${below?`top:${Math.min(r.bottom+16,vh-240)}px`:`bottom:${Math.max(vh-r.top+16,16)}px`}" aria-live="polite">
+   <div class="small">${tourStep+1} of ${TOUR.length}</div><b>${s.title}</b><p class="small" style="margin-top:6px;color:var(--txt)">${s.text}</p>
+   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><button class="textbtn" data-tour-skip="1">Skip</button>
+   <button class="filledbtn" data-tour-next="1" data-testid="tour-next" style="width:auto;padding:0 22px">${tourStep===TOUR.length-1?"Done":"Next"}</button></div></div>`;
+ const b=el.querySelector("[data-tour-next]");if(b)b.focus({preventScroll:true})}
+function tourNext(){tourStep++;if(tourStep>=TOUR.length)endTour();else drawTour()}
+function endTour(){tourStep=-1;const el=$("#tour");if(el)el.remove();save({tourSeen:true})}
 
 /* ---------- Settings ---------- */
 const APP_VERSION=CFG.version||"";
@@ -1045,6 +1136,7 @@ function navigate(v,{replace=false,dir}={}){
  try{history[replace?"replaceState":"pushState"]({v,tab,depth},"",hashOf(v))}catch(e){}
  show(dir||(toTab?"tab":"fwd"))}
 function goBack(fromSystem){
+ if(tourOpen()){endTour();return}
  if(sheetOpen()){closeSheet();return}
  if(previewOpen()){closePreview();return}
  const sc=$("#gresults");if(sc&&!sc.hidden&&$("#gq")){$("#gq").value="";$("#gq").dispatchEvent(new Event("input"));return}
@@ -1081,11 +1173,17 @@ function render(scrollTop=true){
  if(v.name==="primer")initPrimer();
  document.body.classList.toggle("immersive",v.name==="primer");
  closeSheet();linkGlossary($("#app"));
+ if(tourOpen()&&v.name!=="map")endTour();
+ if(v.name==="map"&&!SAVED.tourSeen)setTimeout(startTour,450);
  const hi=$("#humaninfo");if(hi)hi.onclick=()=>{humanInfo=!humanInfo;render(false)};
  if(scrollTop){const s=$("#app .scroll");if(s)s.scrollTop=0}}
 
 document.addEventListener("click",e=>{
- const t=e.target.closest("[data-tab],[data-claim-open],[data-stage],[data-human],[data-go],[data-checker],[data-collection],[data-layer],[data-family],[data-list-filter],[data-list-more],[data-back],[data-close-preview],[data-theme-opt],[data-reset-saved],[data-gloss],[data-close-sheet],[data-disc],[data-primer-next],[data-primer-done],[data-primer-card],[data-level-opt]");if(!t)return;
+ const t=e.target.closest("[data-tab],[data-claim-open],[data-stage],[data-human],[data-go],[data-checker],[data-collection],[data-layer],[data-family],[data-list-filter],[data-list-more],[data-back],[data-close-preview],[data-theme-opt],[data-reset-saved],[data-gloss],[data-close-sheet],[data-disc],[data-primer-next],[data-primer-done],[data-primer-card],[data-level-opt],[data-follow],[data-share],[data-tour-next],[data-tour-skip]");if(!t)return;
+ if(t.dataset.tourNext){tourNext();return}
+ if(t.dataset.tourSkip){endTour();return}
+ if(t.dataset.follow){toggleFollow(t.dataset.follow);return}
+ if(t.dataset.share){const[k,...rest]=t.dataset.share.split(":");shareCard(k,rest.join(":"));return}
  if(t.dataset.closeSheet){closeSheet();return}
  if(t.dataset.gloss){openSheet(glossSheetHTML(t.dataset.gloss,{claim:t.dataset.claim,check:t.dataset.check}),"Glossary: "+(GL_BY_ID[t.dataset.gloss]?.term||""));return}
  if(t.dataset.primerNext){primerNext();return}
@@ -1135,7 +1233,7 @@ document.addEventListener("pointerdown",e=>{if(REDUCED.matches)return;
 /* Keyboard: Esc closes the preview or search, "/" focuses search. */
 document.addEventListener("keydown",e=>{
  const typing=/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||"");
- if(e.key==="Escape"){if(sheetOpen()){closeSheet();e.preventDefault()}else if(previewOpen()){closePreview();e.preventDefault()}else if(typing)document.activeElement.blur()}
+ if(e.key==="Escape"){if(tourOpen()){endTour();e.preventDefault()}else if(sheetOpen()){closeSheet();e.preventDefault()}else if(previewOpen()){closePreview();e.preventDefault()}else if(typing)document.activeElement.blur()}
  else if(e.key==="/"&&!typing){const q=$("#gq")||$("#lq");if(q){q.focus();e.preventDefault()}}});
 
 /* Lazy detail bundle (manuscripts, challenge configs): refresh only the
@@ -1152,7 +1250,7 @@ window.__TRACKER_QA__={
  state:()=>({view:view.name,id:view.id||null,tab,depth,hash:location.hash,mode:G.mode,filter:G.filter,query:G.query,
   nodes:GNODES.length,families:FAMS.length,manuscripts:N_MSS(),disciplines:DISCIPLINES.length,detail:DETAIL,
   leanFamilies:LEAN_FAMS,waitingFamilies:WAIT_FAMS,visible:G.drawn,labels:G.labels,preview:previewOpen(),sheet:sheetOpen(),
-  level:SAVED.level||"simple",glossTerms:document.querySelectorAll("#app .gterm").length,
+  level:SAVED.level||"simple",tour:tourOpen()?tourStep+1:0,follow:[...(SAVED.follow||[])],followChanges:[...FOLLOW_CHANGES],glossTerms:document.querySelectorAll("#app .gterm").length,
   theme:document.documentElement.dataset.theme,
   scale:+G.scale.toFixed(4),fit:+G.fit.toFixed(4),zoom:+(G.mode==="3d"?G.z3:G.scale/G.fit).toFixed(3),
   ox:Math.round(G.ox),oy:Math.round(G.oy),ry:+G.ry.toFixed(3),rx:+G.rx.toFixed(3),z3:+G.z3.toFixed(3),sel:G.sel,cols:G_COLS,
@@ -1165,13 +1263,17 @@ window.__TRACKER_QA__={
  search:q=>{const r=runSearch(q);return{items:r.items.map(e=>e.id),pool:r.pool.map(c=>c.name)}},
  openFamily:id=>navigate({name:"family",id}),
  go:name=>navigate({name}),
- back:()=>goBack(true)};
+ back:()=>goBack(true),
+ share:(k,id)=>shareCard(k,id).then(()=>window.__TRACKER_LAST_SHARE__),
+ /* Simulate an older data release for a followed result (test-only). */
+ fakeOldSig:key=>{save({followSig:{...(SAVED.followSig||{}),[key]:"[\"old\"]"}})}};
 
 /* ---------- Start ---------- */
 (function start(){
  G.filter=["all","lean","waiting"].includes(SAVED.gfilter)?SAVED.gfilter:"all";
  listFilter=["all","lean","waiting"].includes(SAVED.listFilter)?SAVED.listFilter:"all";
- applyTheme();
+ applyTheme();checkFollowChanges();
+ addEventListener("resize",()=>{if(tourOpen())drawTour()});
  const fromHash=viewOfHash(location.hash);
  view=fromHash||(!SAVED.primerSeen?{name:"primer"}:{name:TAB_NAMES.includes(SAVED.tab)?SAVED.tab:"map"});
  tab=tabFor(view);if(view.name==="settings")tab="map";depth=0;

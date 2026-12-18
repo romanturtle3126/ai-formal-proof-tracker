@@ -1,5 +1,23 @@
 # Update log
 
+## 2026-12-18 — v2.0.0: Phases 2 and 3 (built by Claude; full handoff in docs/MUSE_HANDOFF.md)
+
+- **v1.3.0, Phase 2.** Explainers (22, all "Explainer · draft" until owner
+  review) and a 65-term glossary, both validated. Five tabs: Explore, Latest,
+  Results, Learn, Labs. Result template: three separate check chips plus a
+  generated sentence, Why it matters, the statement, Related, and Details
+  holding the whole audit record. Glossary sheet and underlining. Read-only
+  primer. Latest as dated cards. Catalogue statistics moved to Labs, inside
+  Details. Label renames, with the original wording kept in Details.
+- **v2.0.0, Phase 3.** Map tour, discipline guides, reading level
+  (Simple or Student) with Lean peek, follow with "changed since your last
+  visit" and Android local notifications, a share card showing all three
+  checks, and a navigation rail on wide screens.
+- No data, count, verdict or audit fact changed. Validator clean.
+  Play-test 165/165. The v2.0.0 debug APK builds.
+- **Gates still open:** real-phone test, owner review of the explainers,
+  and the signing secrets. See `docs/MUSE_HANDOFF.md` §1 and §9.
+
 ## 2026-12-18 — v1.2.0: Phase 1 native shell (built by Claude; handoff to Muse)
 
 Phase 1 of `docs/MUSE_BRIEF.md` §8. No data, count, verdict or audit fact

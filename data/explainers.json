@@ -2,72 +2,192 @@
   "explainers": [
     {
       "id": "explainer-extended-riemann",
-      "target": { "kind": "claim", "id": "openai-extended-riemann-2026" },
+      "target": {
+        "kind": "claim",
+        "id": "openai-extended-riemann-2026"
+      },
       "headline": "OpenAI claims a proof of the extended Riemann hypothesis: every zero of a Dedekind zeta function in the critical strip lies on the line $\\operatorname{Re} s = \\tfrac12$.",
       "why_it_matters": [
         "The Riemann hypothesis is about where the zeros of the Riemann zeta function lie. Those zeros control how evenly the prime numbers are spread out. Bernhard Riemann stated it in 1859, and it is one of the seven Clay Millennium Prize Problems.",
         "The extended version asks the same question for every number field: a number system you get by adding roots of polynomials to the rational numbers. Each number field has its own zeta function, the Dedekind zeta function. The ordinary Riemann hypothesis is the simplest case.",
         "Many theorems in number theory start with the words \"assuming the generalized Riemann hypothesis\". A correct proof would turn a large body of conditional results into unconditional ones. That is why each of the three checks above deserves a careful look on its own."
       ],
-      "prerequisites": ["complex analysis", "algebraic number theory"],
-      "glossary_terms": ["riemann-hypothesis", "zeta-function", "number-field", "critical-strip", "prime"],
+      "prerequisites": [
+        "complex analysis",
+        "algebraic number theory"
+      ],
+      "glossary_terms": [
+        "riemann-hypothesis",
+        "zeta-function",
+        "number-field",
+        "critical-strip",
+        "prime"
+      ],
       "further_reading": [
-        { "label": "Riemann hypothesis (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Riemann_hypothesis" },
-        { "label": "Generalized Riemann hypothesis (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Generalized_Riemann_hypothesis" }
+        {
+          "label": "Riemann hypothesis (Wikipedia)",
+          "url": "https://en.wikipedia.org/wiki/Riemann_hypothesis"
+        },
+        {
+          "label": "Generalized Riemann hypothesis (Wikipedia)",
+          "url": "https://en.wikipedia.org/wiki/Generalized_Riemann_hypothesis"
+        }
       ],
       "kind": "editorial",
       "written_at": "2026-12-18",
-      "reviewed_by": null
+      "reviewed_by": null,
+      "lean_peek": [
+        {
+          "code": "def ExtendedRiemannHypothesis (K : Type*) [Field K] [NumberField K] : Prop :=",
+          "note": "This line defines the statement for one number field $K$. The square brackets say that $K$ is a field and a number field."
+        },
+        {
+          "code": "∀ Z : ℂ → ℂ, IsDedekindZeta K Z →",
+          "note": "Take any complex function $Z$ that is the Dedekind zeta function of $K$. Whether the definition IsDedekindZeta really pins down that function is part of what the Statement check looks at."
+        },
+        {
+          "code": "∀ s : ℂ, 0 < s.re → s.re < 1 → Z s = 0 →",
+          "note": "Take any complex number $s$ in the critical strip, $0 < \\operatorname{Re} s < 1$, where $Z$ is zero."
+        },
+        {
+          "code": "s.re = 1 / 2",
+          "note": "Then the real part of $s$ is $\\tfrac12$."
+        },
+        {
+          "code": "theorem extended_riemann_hypothesis (K : Type*) [Field K] [NumberField K] : ExtendedRiemannHypothesis K",
+          "note": "The theorem: the statement above holds for every number field $K$."
+        }
+      ]
     },
     {
       "id": "explainer-abc",
-      "target": { "kind": "claim", "id": "openai-abc-2026" },
+      "target": {
+        "kind": "claim",
+        "id": "openai-abc-2026"
+      },
       "headline": "OpenAI claims a proof of the $abc$ conjecture, which links adding whole numbers to multiplying their prime factors.",
       "why_it_matters": [
         "Take three positive whole numbers with no common factor, where $a + b = c$. Multiply together the distinct primes that divide $a$, $b$ or $c$. That product is the radical, $\\operatorname{rad}(abc)$. The conjecture says $c$ is only rarely much bigger than the radical: for any $\\varepsilon > 0$, the inequality $c > \\operatorname{rad}(abc)^{1+\\varepsilon}$ has only finitely many solutions.",
-        "Joseph Oesterl\u00e9 and David Masser stated it in 1985. A huge range of other problems would follow from it, including Fermat's Last Theorem for all large enough exponents and strong results about rational points on curves.",
+        "Joseph Oesterlé and David Masser stated it in 1985. A huge range of other problems would follow from it, including Fermat's Last Theorem for all large enough exponents and strong results about rational points on curves.",
         "Shinichi Mochizuki announced a proof in 2012. Many experts, including Peter Scholze and Jakob Stix, do not accept it, and the problem is widely treated as open. A new claim here is therefore read with great care."
       ],
-      "prerequisites": ["elementary number theory", "abstract algebra"],
-      "glossary_terms": ["conjecture", "radical", "prime", "coprime", "diophantine-equation"],
+      "prerequisites": [
+        "elementary number theory",
+        "abstract algebra"
+      ],
+      "glossary_terms": [
+        "conjecture",
+        "radical",
+        "prime",
+        "coprime",
+        "diophantine-equation"
+      ],
       "further_reading": [
-        { "label": "$abc$ conjecture (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Abc_conjecture" }
+        {
+          "label": "$abc$ conjecture (Wikipedia)",
+          "url": "https://en.wikipedia.org/wiki/Abc_conjecture"
+        }
       ],
       "kind": "editorial",
       "written_at": "2026-12-18",
-      "reviewed_by": null
+      "reviewed_by": null,
+      "lean_peek": [
+        {
+          "code": "theorem abc (ε : ℝ) (hε : 0 < ε) :",
+          "note": "For every real number $\\varepsilon > 0$, the following holds."
+        },
+        {
+          "code": "{(a, b, c) : ℕ × ℕ × ℕ | 0 < a ∧ 0 < b ∧ 0 < c ∧",
+          "note": "Consider the set of triples of positive whole numbers $(a, b, c)$ that satisfy the conditions below."
+        },
+        {
+          "code": "({a, b, c} : Set ℕ).Pairwise Nat.Coprime ∧",
+          "note": "Any two of $a$, $b$ and $c$ share no prime factor."
+        },
+        {
+          "code": "a + b = c ∧ (radical <| a * b * c : ℝ)^(1 + ε) < c}",
+          "note": "They satisfy $a + b = c$, and $c$ is bigger than $\\operatorname{rad}(abc)^{1+\\varepsilon}$."
+        },
+        {
+          "code": ".Finite",
+          "note": "The claim: this set is finite."
+        }
+      ]
     },
     {
       "id": "explainer-schanuel",
-      "target": { "kind": "claim", "id": "openai-schanuel-2026" },
+      "target": {
+        "kind": "claim",
+        "id": "openai-schanuel-2026"
+      },
       "headline": "OpenAI claims a proof of Schanuel's conjecture, a sweeping statement about how numbers like $e$ and $\\pi$ relate to each other.",
       "why_it_matters": [
         "A number is transcendental if it is not a root of any polynomial with whole-number coefficients. Charles Hermite showed that $e$ is transcendental in 1873, and Ferdinand von Lindemann did the same for $\\pi$ in 1882.",
         "Much simpler-looking questions are still open. Nobody knows whether $e + \\pi$ or $e \\pi$ is transcendental, or even irrational. Schanuel's conjecture, from the 1960s, would answer these and many similar questions in one stroke.",
         "In words: exponentials cannot hide simple algebraic relations among numbers. It sits at the centre of transcendental number theory, and much of the field is organised around special cases of it."
       ],
-      "prerequisites": ["abstract algebra", "field theory"],
-      "glossary_terms": ["transcendental-number", "algebraic-number", "conjecture", "polynomial"],
+      "prerequisites": [
+        "abstract algebra",
+        "field theory"
+      ],
+      "glossary_terms": [
+        "transcendental-number",
+        "algebraic-number",
+        "conjecture",
+        "polynomial"
+      ],
       "further_reading": [
-        { "label": "Schanuel's conjecture (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Schanuel%27s_conjecture" }
+        {
+          "label": "Schanuel's conjecture (Wikipedia)",
+          "url": "https://en.wikipedia.org/wiki/Schanuel%27s_conjecture"
+        }
       ],
       "kind": "editorial",
       "written_at": "2026-12-18",
-      "reviewed_by": null
+      "reviewed_by": null,
+      "lean_peek": [
+        {
+          "code": "theorem schanuel (n : ℕ) (z : Fin n → ℂ) (h : LinearIndependent ℚ z) :",
+          "note": "Take $n$ complex numbers that are linearly independent over the rational numbers."
+        },
+        {
+          "code": "n ≤ Algebra.trdeg ℚ",
+          "note": "The transcendence degree over $\\mathbb{Q}$ counts how many of the numbers below are algebraically independent. The claim is that it is at least $n$."
+        },
+        {
+          "code": "(adjoin ℚ (Set.range z ∪ Set.range (cexp ∘ z)))",
+          "note": "The numbers counted are the original $n$ numbers together with their exponentials."
+        }
+      ]
     },
     {
       "id": "explainer-etp",
-      "target": { "kind": "claim", "id": "equational-theories-2025" },
+      "target": {
+        "kind": "claim",
+        "id": "equational-theories-2025"
+      },
       "headline": "A large open collaboration, using automated theorem provers, set out to answer about 22 million small questions in algebra.",
       "why_it_matters": [
         "A magma is a set with one way of combining two elements, written $x \\diamond y$, and no other rules. An equational law is a rule such as $x \\diamond y = y \\diamond x$. For each pair of laws the question is: if a magma obeys the first, must it obey the second?",
         "The project looked at 4,694 laws, which gives about 22 million pairs. Terence Tao started it in 2024, and many contributors, from professional mathematicians to hobbyists, worked on it in the open.",
         "This is classical automation, not AI discovery. Most of the work was done by automated theorem provers and ordinary computer search, with people steering. It shows what large, open, computer-assisted collaborations can attempt."
       ],
-      "prerequisites": ["abstract algebra", "mathematical logic"],
-      "glossary_terms": ["magma", "equational-law", "automated-theorem-prover", "classical-automation", "lean"],
+      "prerequisites": [
+        "abstract algebra",
+        "mathematical logic"
+      ],
+      "glossary_terms": [
+        "magma",
+        "equational-law",
+        "automated-theorem-prover",
+        "classical-automation",
+        "lean"
+      ],
       "further_reading": [
-        { "label": "Equational Theories Project site", "url": "https://teorth.github.io/equational_theories/" }
+        {
+          "label": "Equational Theories Project site",
+          "url": "https://teorth.github.io/equational_theories/"
+        }
       ],
       "kind": "editorial",
       "written_at": "2026-12-18",
@@ -75,15 +195,27 @@
     },
     {
       "id": "explainer-alpoge-collection",
-      "target": { "kind": "collection", "id": "alpoge-anonymous-claude-2026" },
-      "headline": "A single release of 41 statements from number theory and arithmetic geometry, each with Lean code, credited to Levent Alp\u00f6ge, an anonymous colleague and Claude.",
+      "target": {
+        "kind": "collection",
+        "id": "alpoge-anonymous-claude-2026"
+      },
+      "headline": "A single release of 41 statements from number theory and arithmetic geometry, each with Lean code, credited to Levent Alpöge, an anonymous colleague and Claude.",
       "why_it_matters": [
         "The statements cover famous territory: the $abc$ and Szpiro conjectures, the Riemann hypothesis and its relatives, the Mordell, Shafarevich and Bombieri-Lang conjectures, Vojta's conjecture and Zilber-Pink. Several of them are among the best-known open problems in number theory.",
         "Each statement comes with a Lean file. A proof assistant can check that the Lean proof matches the Lean statement. It cannot tell you whether the Lean statement says what the famous conjecture says; that is what the Statement check is for.",
         "The release is grouped as one collection because it arrived as one release. It is not an Anthropic lab entry: the primary pages checked do not say who did which part of the work."
       ],
-      "prerequisites": ["algebraic number theory", "algebraic geometry"],
-      "glossary_terms": ["lean", "proof-assistant", "formalization", "statement-match", "conjecture"],
+      "prerequisites": [
+        "algebraic number theory",
+        "algebraic geometry"
+      ],
+      "glossary_terms": [
+        "lean",
+        "proof-assistant",
+        "formalization",
+        "statement-match",
+        "conjecture"
+      ],
       "further_reading": [],
       "kind": "editorial",
       "written_at": "2026-12-18",
@@ -91,14 +223,25 @@
     },
     {
       "id": "explainer-discipline-number-theory",
-      "target": { "kind": "discipline", "id": "number-theory" },
+      "target": {
+        "kind": "discipline",
+        "id": "number-theory"
+      },
       "headline": "Number theory studies whole numbers, primes and the equations they satisfy.",
       "why_it_matters": [
         "It starts with questions a child can ask, such as how the primes are spread out or which equations have whole-number solutions. The answers often need deep tools from algebra, analysis and geometry.",
         "Modern cryptography rests on number theory, and many of the most famous open problems, such as the Riemann hypothesis and the $abc$ conjecture, live here."
       ],
-      "prerequisites": ["elementary number theory", "abstract algebra", "complex analysis"],
-      "glossary_terms": ["prime", "diophantine-equation", "number-field"],
+      "prerequisites": [
+        "elementary number theory",
+        "abstract algebra",
+        "complex analysis"
+      ],
+      "glossary_terms": [
+        "prime",
+        "diophantine-equation",
+        "number-field"
+      ],
       "further_reading": [],
       "kind": "editorial",
       "written_at": "2026-12-18",
@@ -106,14 +249,24 @@
     },
     {
       "id": "explainer-discipline-algebraic-and-complex-geometry",
-      "target": { "kind": "discipline", "id": "algebraic-and-complex-geometry" },
+      "target": {
+        "kind": "discipline",
+        "id": "algebraic-and-complex-geometry"
+      },
       "headline": "Algebraic geometry studies shapes defined by polynomial equations.",
       "why_it_matters": [
         "A circle is the set of points where $x^2 + y^2 = 1$. Algebraic geometry studies such shapes, called varieties, in any number of dimensions and over any number system. Complex geometry studies the same kind of shapes using complex numbers and calculus.",
         "The subject connects to number theory, physics and coding theory. Its language underlies the proof of Fermat's Last Theorem."
       ],
-      "prerequisites": ["abstract algebra", "commutative algebra", "complex analysis"],
-      "glossary_terms": ["variety", "polynomial"],
+      "prerequisites": [
+        "abstract algebra",
+        "commutative algebra",
+        "complex analysis"
+      ],
+      "glossary_terms": [
+        "variety",
+        "polynomial"
+      ],
       "further_reading": [],
       "kind": "editorial",
       "written_at": "2026-12-18",
@@ -121,14 +274,24 @@
     },
     {
       "id": "explainer-discipline-algebra",
-      "target": { "kind": "discipline", "id": "algebra" },
+      "target": {
+        "kind": "discipline",
+        "id": "algebra"
+      },
       "headline": "Algebra studies structures with operations, such as rings, fields and modules.",
       "why_it_matters": [
         "School algebra is about solving equations. University algebra asks what all number-like systems have in common, and what follows from a few rules for adding and multiplying.",
         "These structures appear everywhere in mathematics, so a new algebraic result often has uses far from where it started."
       ],
-      "prerequisites": ["linear algebra", "abstract algebra"],
-      "glossary_terms": ["ring", "field-algebra", "group"],
+      "prerequisites": [
+        "linear algebra",
+        "abstract algebra"
+      ],
+      "glossary_terms": [
+        "ring",
+        "field-algebra",
+        "group"
+      ],
       "further_reading": [],
       "kind": "editorial",
       "written_at": "2026-12-18",
@@ -136,14 +299,22 @@
     },
     {
       "id": "explainer-discipline-group-theory",
-      "target": { "kind": "discipline", "id": "group-theory" },
+      "target": {
+        "kind": "discipline",
+        "id": "group-theory"
+      },
       "headline": "Group theory is the mathematics of symmetry.",
       "why_it_matters": [
         "A group collects the ways you can transform an object while keeping its structure, such as the rotations of a cube. Group theory studies what such collections of symmetries can look like.",
         "Groups appear in chemistry, physics, cryptography and the study of equations. Classifying the finite simple groups took decades and thousands of pages of work."
       ],
-      "prerequisites": ["abstract algebra", "linear algebra"],
-      "glossary_terms": ["group"],
+      "prerequisites": [
+        "abstract algebra",
+        "linear algebra"
+      ],
+      "glossary_terms": [
+        "group"
+      ],
       "further_reading": [],
       "kind": "editorial",
       "written_at": "2026-12-18",
@@ -151,14 +322,23 @@
     },
     {
       "id": "explainer-discipline-combinatorics",
-      "target": { "kind": "discipline", "id": "combinatorics" },
+      "target": {
+        "kind": "discipline",
+        "id": "combinatorics"
+      },
       "headline": "Combinatorics studies counting, arrangements and networks.",
       "why_it_matters": [
         "How many ways can you arrange a set of objects? When must a large network contain a certain pattern? Combinatorics asks questions like these, often about graphs: dots joined by lines.",
         "Its questions are easy to state and often very hard to answer. The results feed directly into computer science, scheduling and the design of networks."
       ],
-      "prerequisites": ["discrete mathematics", "graph theory", "probability"],
-      "glossary_terms": ["graph"],
+      "prerequisites": [
+        "discrete mathematics",
+        "graph theory",
+        "probability"
+      ],
+      "glossary_terms": [
+        "graph"
+      ],
       "further_reading": [],
       "kind": "editorial",
       "written_at": "2026-12-18",
@@ -166,14 +346,23 @@
     },
     {
       "id": "explainer-discipline-convex-and-metric-geometry",
-      "target": { "kind": "discipline", "id": "convex-and-metric-geometry" },
+      "target": {
+        "kind": "discipline",
+        "id": "convex-and-metric-geometry"
+      },
       "headline": "Convex and metric geometry studies shapes and distances in their most general form.",
       "why_it_matters": [
         "A convex shape has no dents: the straight line between any two of its points stays inside it. Metric geometry studies any space where you can measure distance, even very strange ones.",
         "Questions about packing, covering and the shapes of high-dimensional bodies come from here, with uses in optimisation and data science."
       ],
-      "prerequisites": ["real analysis", "linear algebra"],
-      "glossary_terms": ["convex-set", "metric-space"],
+      "prerequisites": [
+        "real analysis",
+        "linear algebra"
+      ],
+      "glossary_terms": [
+        "convex-set",
+        "metric-space"
+      ],
       "further_reading": [],
       "kind": "editorial",
       "written_at": "2026-12-18",
@@ -181,14 +370,24 @@
     },
     {
       "id": "explainer-discipline-real-and-complex-analysis",
-      "target": { "kind": "discipline", "id": "real-and-complex-analysis" },
+      "target": {
+        "kind": "discipline",
+        "id": "real-and-complex-analysis"
+      },
       "headline": "Analysis is the rigorous study of limits, calculus and functions.",
       "why_it_matters": [
         "Real analysis puts calculus on firm ground: what it means for a sequence to converge or a function to be continuous. Complex analysis does calculus with complex numbers, where functions behave with surprising rigidity.",
         "Many questions about primes are answered with complex analysis. The Riemann zeta function is its most famous example."
       ],
-      "prerequisites": ["calculus", "real analysis", "complex analysis"],
-      "glossary_terms": ["holomorphic-function", "analytic-continuation"],
+      "prerequisites": [
+        "calculus",
+        "real analysis",
+        "complex analysis"
+      ],
+      "glossary_terms": [
+        "holomorphic-function",
+        "analytic-continuation"
+      ],
       "further_reading": [],
       "kind": "editorial",
       "written_at": "2026-12-18",
@@ -196,14 +395,24 @@
     },
     {
       "id": "explainer-discipline-functional-analysis",
-      "target": { "kind": "discipline", "id": "functional-analysis" },
+      "target": {
+        "kind": "discipline",
+        "id": "functional-analysis"
+      },
       "headline": "Functional analysis studies spaces whose points are functions.",
       "why_it_matters": [
         "It treats a whole function as a single point in a space with infinitely many dimensions. Ideas from geometry, like length and angle, then carry over to functions.",
         "This is the mathematical language of quantum mechanics and of much of modern signal processing and partial differential equations."
       ],
-      "prerequisites": ["real analysis", "linear algebra", "measure theory"],
-      "glossary_terms": ["hilbert-space", "banach-space"],
+      "prerequisites": [
+        "real analysis",
+        "linear algebra",
+        "measure theory"
+      ],
+      "glossary_terms": [
+        "hilbert-space",
+        "banach-space"
+      ],
       "further_reading": [],
       "kind": "editorial",
       "written_at": "2026-12-18",
@@ -211,14 +420,23 @@
     },
     {
       "id": "explainer-discipline-partial-differential-equations",
-      "target": { "kind": "discipline", "id": "partial-differential-equations" },
+      "target": {
+        "kind": "discipline",
+        "id": "partial-differential-equations"
+      },
       "headline": "Partial differential equations describe how quantities change across space and time.",
       "why_it_matters": [
         "Heat flow, waves, fluids and quantum particles are all described by equations involving rates of change in several directions at once.",
         "Mathematicians ask whether solutions exist, whether they are unique and whether they stay well behaved. The Navier-Stokes Millennium Prize Problem is one such question."
       ],
-      "prerequisites": ["multivariable calculus", "real analysis", "ordinary differential equations"],
-      "glossary_terms": ["partial-differential-equation"],
+      "prerequisites": [
+        "multivariable calculus",
+        "real analysis",
+        "ordinary differential equations"
+      ],
+      "glossary_terms": [
+        "partial-differential-equation"
+      ],
       "further_reading": [],
       "kind": "editorial",
       "written_at": "2026-12-18",
@@ -226,14 +444,24 @@
     },
     {
       "id": "explainer-discipline-dynamical-systems-and-ergodic-theory",
-      "target": { "kind": "discipline", "id": "dynamical-systems-and-ergodic-theory" },
+      "target": {
+        "kind": "discipline",
+        "id": "dynamical-systems-and-ergodic-theory"
+      },
       "headline": "Dynamical systems studies how things evolve when the same rule is applied again and again.",
       "why_it_matters": [
         "Planets, populations and pendulums all follow rules that repeat. Some systems come to rest, some repeat forever and some become chaotic. Ergodic theory studies the long-run averages of such systems.",
         "Ideas from this field have helped answer questions in number theory, such as finding long arithmetic progressions in the primes."
       ],
-      "prerequisites": ["real analysis", "ordinary differential equations", "measure theory"],
-      "glossary_terms": ["dynamical-system", "ergodic"],
+      "prerequisites": [
+        "real analysis",
+        "ordinary differential equations",
+        "measure theory"
+      ],
+      "glossary_terms": [
+        "dynamical-system",
+        "ergodic"
+      ],
       "further_reading": [],
       "kind": "editorial",
       "written_at": "2026-12-18",
@@ -241,14 +469,23 @@
     },
     {
       "id": "explainer-discipline-probability-and-statistical-mechanics",
-      "target": { "kind": "discipline", "id": "probability-and-statistical-mechanics" },
+      "target": {
+        "kind": "discipline",
+        "id": "probability-and-statistical-mechanics"
+      },
       "headline": "Probability is the mathematics of chance; statistical mechanics applies it to systems with many parts.",
       "why_it_matters": [
         "Probability makes uncertainty precise, from coin tosses to random walks. Statistical mechanics uses it to explain how the behaviour of huge numbers of particles produces temperature, magnetism and phase changes.",
         "The field supplies the theory behind statistics and machine learning, and it is full of hard problems about randomness in high dimensions."
       ],
-      "prerequisites": ["probability", "real analysis", "measure theory"],
-      "glossary_terms": ["random-variable"],
+      "prerequisites": [
+        "probability",
+        "real analysis",
+        "measure theory"
+      ],
+      "glossary_terms": [
+        "random-variable"
+      ],
       "further_reading": [],
       "kind": "editorial",
       "written_at": "2026-12-18",
@@ -256,14 +493,24 @@
     },
     {
       "id": "explainer-discipline-differential-geometry",
-      "target": { "kind": "discipline", "id": "differential-geometry" },
+      "target": {
+        "kind": "discipline",
+        "id": "differential-geometry"
+      },
       "headline": "Differential geometry uses calculus to study curved spaces.",
       "why_it_matters": [
         "A manifold is a space that looks flat up close but may curve overall, like the surface of the Earth. Differential geometry measures how such spaces bend.",
-        "It is the language of Einstein's general relativity, and it was central to the work on the Poincar\u00e9 conjecture."
+        "It is the language of Einstein's general relativity, and it was central to the work on the Poincaré conjecture."
       ],
-      "prerequisites": ["multivariable calculus", "linear algebra", "topology"],
-      "glossary_terms": ["manifold", "curvature"],
+      "prerequisites": [
+        "multivariable calculus",
+        "linear algebra",
+        "topology"
+      ],
+      "glossary_terms": [
+        "manifold",
+        "curvature"
+      ],
       "further_reading": [],
       "kind": "editorial",
       "written_at": "2026-12-18",
@@ -271,14 +518,23 @@
     },
     {
       "id": "explainer-discipline-topology",
-      "target": { "kind": "discipline", "id": "topology" },
+      "target": {
+        "kind": "discipline",
+        "id": "topology"
+      },
       "headline": "Topology studies the properties of shapes that survive stretching and bending.",
       "why_it_matters": [
         "To a topologist a coffee mug and a doughnut are the same shape, because each has one hole. Topology asks which features of a space cannot be changed without tearing it.",
         "Its tools now reach physics, robotics and data analysis, where the shape of a data set can carry information."
       ],
-      "prerequisites": ["topology", "abstract algebra"],
-      "glossary_terms": ["topological-space", "homotopy"],
+      "prerequisites": [
+        "topology",
+        "abstract algebra"
+      ],
+      "glossary_terms": [
+        "topological-space",
+        "homotopy"
+      ],
       "further_reading": [],
       "kind": "editorial",
       "written_at": "2026-12-18",
@@ -286,14 +542,23 @@
     },
     {
       "id": "explainer-discipline-operator-algebras",
-      "target": { "kind": "discipline", "id": "operator-algebras" },
+      "target": {
+        "kind": "discipline",
+        "id": "operator-algebras"
+      },
       "headline": "Operator algebras study systems of linear transformations on infinite-dimensional spaces.",
       "why_it_matters": [
         "In quantum mechanics, measurable quantities are modelled by operators: linear maps on a Hilbert space. Operator algebras study families of such maps that can be added and multiplied together.",
         "The field links analysis, algebra and quantum physics, and it has its own famous problems, some of them recently connected to computer science."
       ],
-      "prerequisites": ["linear algebra", "functional analysis"],
-      "glossary_terms": ["operator-algebra", "hilbert-space"],
+      "prerequisites": [
+        "linear algebra",
+        "functional analysis"
+      ],
+      "glossary_terms": [
+        "operator-algebra",
+        "hilbert-space"
+      ],
       "further_reading": [],
       "kind": "editorial",
       "written_at": "2026-12-18",
@@ -301,14 +566,24 @@
     },
     {
       "id": "explainer-discipline-mathematical-physics",
-      "target": { "kind": "discipline", "id": "mathematical-physics" },
+      "target": {
+        "kind": "discipline",
+        "id": "mathematical-physics"
+      },
       "headline": "Mathematical physics gives physical theories a precise mathematical footing.",
       "why_it_matters": [
         "Physicists often use methods that work before anyone can explain exactly why. Mathematical physicists try to turn those methods into precise statements with complete arguments.",
         "The traffic goes both ways: ideas from quantum field theory and string theory have led to new results in geometry and topology."
       ],
-      "prerequisites": ["linear algebra", "ordinary differential equations", "functional analysis"],
-      "glossary_terms": ["hilbert-space", "partial-differential-equation"],
+      "prerequisites": [
+        "linear algebra",
+        "ordinary differential equations",
+        "functional analysis"
+      ],
+      "glossary_terms": [
+        "hilbert-space",
+        "partial-differential-equation"
+      ],
       "further_reading": [],
       "kind": "editorial",
       "written_at": "2026-12-18",
@@ -316,14 +591,25 @@
     },
     {
       "id": "explainer-discipline-mathematical-logic",
-      "target": { "kind": "discipline", "id": "mathematical-logic" },
+      "target": {
+        "kind": "discipline",
+        "id": "mathematical-logic"
+      },
       "headline": "Mathematical logic studies proof, truth and computation themselves.",
       "why_it_matters": [
-        "Logic asks what can be shown from a set of axioms, and what cannot. G\u00f6del showed that some true statements cannot be shown from any reasonable fixed set of axioms.",
+        "Logic asks what can be shown from a set of axioms, and what cannot. Gödel showed that some true statements cannot be shown from any reasonable fixed set of axioms.",
         "Proof assistants such as Lean are built on ideas from logic, so this field underpins the formal checks recorded throughout this app."
       ],
-      "prerequisites": ["discrete mathematics", "mathematical logic", "set theory"],
-      "glossary_terms": ["axiom", "decidability", "proof-assistant"],
+      "prerequisites": [
+        "discrete mathematics",
+        "mathematical logic",
+        "set theory"
+      ],
+      "glossary_terms": [
+        "axiom",
+        "decidability",
+        "proof-assistant"
+      ],
       "further_reading": [],
       "kind": "editorial",
       "written_at": "2026-12-18",
@@ -331,14 +617,24 @@
     },
     {
       "id": "explainer-discipline-theoretical-computer-science",
-      "target": { "kind": "discipline", "id": "theoretical-computer-science" },
+      "target": {
+        "kind": "discipline",
+        "id": "theoretical-computer-science"
+      },
       "headline": "Theoretical computer science studies what computers can do, and how efficiently.",
       "why_it_matters": [
         "It asks which problems have fast algorithms, which are hard, and how to prove the difference. The P versus NP question, another Millennium Prize Problem, comes from here.",
         "Results in this field shape cryptography, optimisation and the design of the software that checks proofs."
       ],
-      "prerequisites": ["discrete mathematics", "algorithms", "theory of computation"],
-      "glossary_terms": ["algorithm", "complexity-class"],
+      "prerequisites": [
+        "discrete mathematics",
+        "algorithms",
+        "theory of computation"
+      ],
+      "glossary_terms": [
+        "algorithm",
+        "complexity-class"
+      ],
       "further_reading": [],
       "kind": "editorial",
       "written_at": "2026-12-18",

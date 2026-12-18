@@ -106,7 +106,12 @@ cd android && ./gradlew assembleDebug
   exist it also builds a signed release AAB + APK. Locally, export
   `ANDROID_KEYSTORE_PATH` plus the three passwords/alias and run
   `./gradlew bundleRelease assembleRelease`. Never commit a keystore.
-- Package `io.github.aiformaltracker`, no permissions beyond the WebView.
+- Package `io.github.aiformaltracker`. Permissions: INTERNET (WebView default; the app itself makes no network requests), VIBRATE (haptics) and the local-notification set (POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, WAKE_LOCK) for followed results.
+- Plugins: App, Haptics, Preferences, SplashScreen, StatusBar, LocalNotifications, Share, Filesystem.
+
+## Learning content (v2)
+
+`data/explainers.json` (editorial "why it matters" text, never evidence; `reviewed_by` stays null until the owner reviews it) and `data/glossary.json` are validated by `scripts/validate.mjs` (targets resolve, no status words, scores or hype in explainers, LaTeX notation) and bundled into `www/data.js`. See `docs/MUSE_HANDOFF.md` for the full v2 record and maintenance how-tos.
 
 ## Data split (fast start)
 
