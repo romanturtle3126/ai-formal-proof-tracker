@@ -16,10 +16,12 @@ The tracker keeps its strict, sourced data. What changes is who it is for and ho
 | --- | --- |
 | Audit detail | Keep it, collapsed behind a "Details" expander on each screen. |
 | Main audience | Casual STEM fans first, then undergraduates. |
-| Platforms | Android is the priority. The browser must be usable, and an installable web app (PWA) is enough there. No iOS work. |
+| Platforms | Android is the priority. The browser version only needs to work when opened from a link (for example the GitHub Pages URL). No installable web app (PWA) for now, and no iOS work. |
 | Visual style | Material 3 on Android. Keep the dark navy theme and add a light theme. |
 | Learning features | Welcome: primer, glossary, tour, follow, share and so on. |
 | New explanatory text | Allowed: "why it matters" text and definitions, labelled as editorial. |
+| Check names | Keep "Formal", "Statement" and "Peer review" as the UI names. Explain them; don't rename them. |
+| Quizzes | None. Users are never quizzed. |
 | Process | Work in the phases below. Each phase is one release. |
 
 ## 3. Rules that must not break
@@ -53,24 +55,26 @@ These rules come from the existing project and must hold in every screen, explai
 - No exclamation marks, and no emoji in content.
 - Keep exact dates. Use "Dec 15" style on cards and "December 15, 2026" in Details.
 
-## 5. New user-facing names
+## 5. Check names and plain-language labels
 
-Use these labels in the main UI. Keep the original technical term in Details and in the glossary so the two can be matched up.
+**Keep the three check names exactly as they are: "Formal", "Statement" and "Peer review".** Also keep the "Released" stage name and the existing state words ("Passed", "Partial", "Waiting", "Failed", "Disputed"). Don't rename them. Make them understandable instead: each check name gets a one-tap explainer (tapping the name or its ⓘ opens a small bottom sheet), and each has a glossary entry.
 
-| Internal key / current label | New UI label | One-line explainer (tap the label or the ⓘ to show it) |
+| Check (internal key) | UI name | One-tap explainer |
 | --- | --- | --- |
-| `formal_check` / "Formal" | **Computer-checked** | A proof assistant such as Lean checked every logical step. |
-| `statement_match` / "Statement" | **Proves the right thing** | Someone confirmed the computer proved the famous problem, not a weaker look-alike. |
-| `peer_review` / "Peer review" | **Reviewed by experts** | Mathematicians in the field read and accepted it. |
-| `released` / "Released" | **Announced** | The lab made the claim public. |
+| `formal_check` | **Formal** (unchanged) | A proof assistant such as Lean checked every logical step. |
+| `statement_match` | **Statement** (unchanged) | Someone confirmed the computer proved the famous problem, not a weaker look-alike. |
+| `peer_review` | **Peer review** (unchanged) | Mathematicians in the field read and accepted it. |
+
+Rename these other labels in the main UI. Keep the original wording in Details so the two can be matched up.
+
+| Current label | New UI label | One-line explainer |
+| --- | --- | --- |
 | Human proof lane | **Human-readable proof** | A version people can read and learn from, not just a computer can check. |
 | "Lean doc listed" | **Has Lean code** | The lab published Lean code. Nobody independent has checked it yet. |
-| "Waiting" (`unverified`) | **Not yet** | No record found in the sources checked so far. |
-| "Partial" | **In progress** | Some of this check has happened, but not all of it. |
-| "Passed" | **Done** | Keep the existing evidence links. |
-| "Failed" / "Disputed" | **Failed** / **Disputed** | No change. |
+| "Not timeline-scrubbed", "snapshot" notes | Move to Details | Readers don't need these on the main screen. |
+| "Catalogue family 384" and similar | Move to Details | Use the result's mathematical name instead. |
 
-Status words live in `STAGES` and `WORD` near the top of `www/js/app.js` (lines 21–22 in v1.1.1). Change the labels there, and keep the internal keys unchanged so the data and validator are unaffected.
+Labels live in `STAGES` and `WORD` near the top of `www/js/app.js` (lines 21–22 in v1.1.1). Leave the check names there as they are, and never change the internal keys, so the data and validator are unaffected.
 
 ## 6. Navigation and information architecture
 
@@ -94,7 +98,7 @@ Claim, family and collection pages all use this order. Today these are `claimScr
 
 1. **Top app bar.** A back arrow, the short title, and share and follow (star) actions.
 2. **Headline.** One plain sentence on what was claimed, with the lab and date underneath.
-3. **Where it stands.** Three status chips (Computer-checked, Proves the right thing, Reviewed by experts), each with a Material Symbol and a state word. Under them is a one-line summary built from the states, for example "The computer check passed. Experts haven't reviewed it yet." Generate this sentence from the data, never write it by hand, so it can't drift from the evidence.
+3. **Where it stands.** Three status chips (Formal, Statement, Peer review), each with a Material Symbol and a state word. Under them is a one-line summary built from the states, for example "The computer check passed. Experts haven't reviewed it yet." Generate this sentence from the data, never write it by hand, so it can't drift from the evidence.
 4. **Why it matters.** The editorial explainer (Section 9), with its "Explainer" label. If there is none yet, show the discipline's intro and a "More soon" note.
 5. **The statement.** The precise LaTeX statement, as now. Terms in the glossary are underlined and open a glossary bottom sheet.
 6. **Related.** The discipline, the parent family and related results.
@@ -120,7 +124,7 @@ Each item lists what to do, then how you will know it is finished.
    *Done when:* first paint happens before the data is parsed.
 10. **Saved state.** Remember the last tab, filters, Details open/closed, reading level, theme and followed results (`@capacitor/preferences`, falling back to `localStorage` on the web).
 11. **Release build.** Commit the generated `android/` project so the icon, theme and plugin settings are versioned. Extend `.github/workflows/android.yml` to build a **signed release AAB and APK**, using a keystore from GitHub Actions secrets (never committed). Make `versionCode` and `versionName` follow `package.json`.
-12. **Installable web app.** Add `www/manifest.webmanifest` and a service worker that caches the shell, data and KaTeX for offline use. Add `<meta name="description">` and Open Graph tags. Remove the duplicate favicon `<link>` in `www/index.html`.
+12. **Web page clean-ups.** Add `<meta name="description">` and Open Graph tags, so a shared link shows a preview card. Remove the duplicate favicon `<link>` in `www/index.html`. Do **not** add a web app manifest or service worker for now: opening the GitHub Pages link in a browser is enough.
 
 ## 9. Content work (Phase 2)
 
@@ -170,10 +174,10 @@ In build order:
    - What a proof is.
    - What a proof assistant does.
    - Why a computer check isn't the end of the story.
-   - What "proves the right thing" and "reviewed by experts" add.
+   - What the Statement and Peer review checks add after a Formal pass.
    - How to read this app.
 
-   End with an optional three-question check, for example "If Lean accepts a proof, is the famous conjecture definitely settled?".
+   The primer only explains. It has no questions, quiz or check at the end.
 2. **Glossary screen** (Phase 2). Searchable, A–Z, with linked terms.
 3. **Map tour.** A three-step coach-mark overlay on first visit to Explore: what the clusters are, what the node styles mean, and how to filter or search.
 4. **Discipline pages.** One per hub: a plain intro, the undergraduate courses it connects to, its explainer-backed results first, then the rest.
@@ -182,7 +186,7 @@ In build order:
 7. **Share card.** Render an image card (title, three chips with states, data date, app name) and share it with `@capacitor/share` (the Web Share API on the browser). The card must show all three checks, never a subset.
 8. **Lean peek** (Student mode, later). A short annotated excerpt of the formal statement next to the LaTeX, with plain notes on what each line says.
 
-Do **not** add points, streaks, badges, leaderboards or any form of score. They conflict with the app's "no scores" principle.
+Do **not** add quizzes, points, streaks, badges, leaderboards or any form of score. They conflict with the app's "no scores" principle.
 
 ## 11. Testing and acceptance for every release
 
@@ -195,7 +199,7 @@ Do **not** add points, streaks, badges, leaderboards or any form of score. They 
   - first-paint-before-data.
   Run it on both phone and desktop viewports.
 - Manually test the APK on at least one real Android phone before tagging a release: back gesture, rotation, dark and light mode, offline (airplane mode) and the share sheet.
-- Lighthouse on the web build: PWA installable; accessibility at 90 or above.
+- Lighthouse on the web build: accessibility at 90 or above.
 - No new network requests at runtime. Verify by running offline.
 - Add an `UPDATE_LOG.md` entry per release in the existing style.
 
@@ -214,4 +218,7 @@ Do **not** add points, streaks, badges, leaderboards or any form of score. They 
 - Don't build an iOS target.
 - Don't add AI-generated images or diagrams presented as mathematical evidence.
 - Don't change data ids or internal status keys. Rename labels only in the UI.
-- Don't merge "Computer-checked", "Proves the right thing" and "Reviewed by experts" into one indicator, colour or sentence that hides a missing check.
+- Don't rename the Formal, Statement and Peer review checks.
+- Don't add quizzes, tests or questions for users anywhere in the app.
+- Don't add a web app manifest, service worker or "install app" prompt for the browser version yet.
+- Don't merge Formal, Statement and Peer review into one indicator, colour or sentence that hides a missing check.
