@@ -181,6 +181,11 @@ const scrollTo = (sel) => `document.querySelector(${JSON.stringify(sel)})?.scrol
  *    (v3: the map is 2D only — 3D and its spin are removed. The brain checks
  *    below assert drift, neighbourhood selection and the recent-change pulse
  *    population instead.)
+ *    (v3.1: the brain is 3D again — the v3 web laid out and rendered in 3D
+ *    with v1's perspective construction and B6's corrected spin signs
+ *    (ry -= dx, rx += dy). A one-pointer drag now orbits instead of
+ *    panning, so the drag check below asserts ry/rx change, and the reload
+ *    check asserts mode "3d". Two-pointer drag still pans.)
  * B7 (v1.1.1, real device) title clipped at the top edge / expected: title
  *    fully below the status-bar inset / fix: CSS env(safe-area-inset-top)
  *    padding in the web app + native status-bar padding in the APK shell.
@@ -256,10 +261,10 @@ async function main(){
    const drawMs=await cdp.eval(`(()=>{const a=performance.now();for(let i=0;i<30;i++)window.__TRACKER_GRAPH_DRAW__();return +((performance.now()-a)/30).toFixed(2)})()`);
    console.log(`      ${label} Chromium-only perf: navigate+settle ${loadMs}ms, mean canvas draw ${drawMs}ms (headless, --disable-gpu)`);
    await cdp.shot(label+"-01-map.png");
-   // pan, then pinch (phone) / wheel (desktop)
+   // orbit by drag, then pinch (phone) / wheel (desktop)
    let cr=await cdp.eval(rectOf("#gcanvas")); const cx=cr.cx, cy=cr.cy;
    mobile?await cdp.touchDrag(cx,cy,-60,30):await cdp.drag(cx,cy,-80,30);
-   let s2=await state(); check(label+" pan moves world",s2.ox!==s.ox||s2.oy!==s.oy,`${s.ox},${s.oy} -> ${s2.ox},${s2.oy}`);
+   let s2=await state(); check(label+" drag orbits the brain (ry/rx change)",s2.ry!==s.ry||s2.rx!==s.rx,`${s.ry},${s.rx} -> ${s2.ry},${s2.rx}`);
    if(mobile) await cdp.pinch(cx,cy,80,210); else {await cdp.wheel(cx,cy,-600);await cdp.wheel(cx,cy,-600);await cdp.wheel(cx,cy,-600)}
    s2=await state(); check(label+(mobile?" pinch zoom in":" wheel zoom in"),s2.zoom>1.25,"zoom="+s2.zoom+" labels="+s2.labels);
    await cdp.shot(label+"-02-zoom.png");
@@ -289,9 +294,8 @@ async function main(){
    cr=await cdp.eval(rectOf("#gcanvas"));
    let n383=(await cdp.eval(`window.__TRACKER_QA__.nodes()`)).find(n=>n.num==="383");
    cr=await cdp.eval(rectOf("#gcanvas"));
-   if(n383.y>cr.h-40||n383.y<40||n383.x<40||n383.x>cr.w-60){ // pan it into view first, as a person would
-     const dx=Math.round(cr.w/2-n383.x),dy=Math.round(cr.h/2-n383.y);
-     mobile?await cdp.touchDrag(cr.cx,cr.cy,dx,dy):await cdp.drag(cr.cx,cr.cy,dx,dy); await sleep(200);
+   if(n383.y>cr.h-40||n383.y<40||n383.x<40||n383.x>cr.w-60){ // reset to the home view first, as a person would (v3.1: a drag orbits, it cannot pan a node into view)
+     await tapSel("#zreset",mobile); await sleep(200);
      n383=(await cdp.eval(`window.__TRACKER_QA__.nodes()`)).find(n=>n.num==="383")}
    console.log(`      ${label} node383 at canvas ${n383.x},${n383.y} of ${Math.round(cr.w)}x${Math.round(cr.h)}`);
    mobile?await cdp.tap(cr.x+n383.x,cr.y+n383.y):await cdp.click(cr.x+n383.x,cr.y+n383.y); await sleep(400);
@@ -390,6 +394,9 @@ async function main(){
      await cdp.eval(`document.querySelector("[data-testid=latest-card]").getAttribute("data-claim-open")==="openai-abc-2026"`));
    check(label+" Latest: dated plain cards, newest first, no slider",await cdp.eval(`document.querySelectorAll("[data-testid=latest-card]").length>=12`)&&/DEC/i.test(t)&&await cdp.eval(`!document.querySelector("input[type=range]")`));
    check(label+" Latest: secondary reporting marked as such",/secondary reporting/.test(t));
+   check(label+" Latest cards: three separate tracker bars each, no percentages",
+     await cdp.eval(`(()=>{const cs=[...document.querySelectorAll("[data-testid=latest-card]")];if(!cs.length)return false;
+      return cs.every(c=>{const b=c.querySelector("[data-testid=tracker-bars]");return b&&b.querySelectorAll(".tbar").length===3&&!/\\d+%/.test(b.textContent)})})()`));
    await noBad(label,"updates"); await cdp.shot(label+"-10-updates.png");
    // catalogue stats moved to Labs, inside Details
    await tapSel('[data-tab="labs"]',mobile);
@@ -405,7 +412,24 @@ async function main(){
    // Claims list + exact list filters + B2 scroll preserved
    await tapSel('[data-tab="claims"]',mobile); t=await text();
    check(label+" Claims counts, never double-counted",/4 promoted claims/.test(t)&&/380 catalogue families/.test(t)&&/never double-counted/.test(t));
+   check(label+" Results cards: tracker bars on all 4 claim cards + the collection card",
+     await cdp.eval(`document.querySelectorAll(".claimsgrid [data-testid=tracker-bars]").length===4&&!!document.querySelector("[data-collection] [data-testid=tracker-bars]")`));
+   check(label+" ERH bars from the record: formal 3/3, statement 3/3, peer release only",
+     await cdp.eval(`(()=>{const card=document.querySelector("[data-claim-open=openai-extended-riemann-2026]").closest(".card");
+      const bars=[...card.querySelectorAll(".tbar")].map(b=>({n:b.querySelector(".tbname").textContent,f:b.querySelectorAll(".tbfill").length,t:b.querySelectorAll(".tbseg").length}));
+      const F=bars.find(b=>b.n==="Formal"),S=bars.find(b=>b.n==="Statement"),P=bars.find(b=>b.n==="Peer review");
+      return F.f===3&&F.t===3&&S.f===3&&S.t===3&&P.f===1&&P.t===2})()`));
+   check(label+" ETP bars from the record: formal 2/3, no independent check",
+     await cdp.eval(`(()=>{const card=document.querySelector("[data-claim-open=equational-theories-2025]").closest(".card");
+      const F=[...card.querySelectorAll(".tbar")].find(b=>b.querySelector(".tbname").textContent==="Formal");
+      return F.querySelectorAll(".tbfill").length===2&&F.querySelectorAll(".tbseg").length===3})()`));
    await cdp.shot(label+"-12-claims.png");
+   await tapSel('[data-claim-open="openai-extended-riemann-2026"]',mobile); await sleep(200);
+   check(label+" ERH page: computed zeta figure loads with its caption",
+     await cdp.eval(`(()=>{const w=document.querySelector("[data-testid=figure-openai-extended-riemann-2026]");const i=w&&w.querySelector("img");
+      return i&&i.complete&&i.naturalWidth>0&&/Computed by the tracker/.test(w.innerText)})()`));
+   await cdp.shot(label+"-12b-erh-figure.png");
+   await tapSel('[data-tab="claims"]',mobile);
    await tapSel('[data-testid=list-filter-lean]',mobile);
    const sc1=await cdp.eval(`document.querySelector(".scroll").scrollTop`);
    check(label+" list Lean listed exact 253",/^253 families/.test(await cdp.eval(`document.querySelector("[data-testid=catalogue-list-count]").innerText`)));
@@ -422,6 +446,9 @@ async function main(){
    // Alpöge + ETP
    await tapSel('[data-collection]',mobile);
    check(label+" collection: explainer + 3 chips",await cdp.eval(`!!document.querySelector("[data-testid=explainer]")&&document.querySelectorAll("[data-testid=where-it-stands] .stchip").length===3`));
+   check(label+" collection photo: licensed Alpöge portrait, credit line with licence",
+     await cdp.eval(`(()=>{const w=document.querySelector("[data-testid=collection-photo]");const i=w&&w.querySelector("img");
+      return i&&i.complete&&i.naturalWidth===400&&/Marlene Ruf/.test(w.innerText)&&/CC BY-SA 2.0 DE/.test(w.innerText)})()`));
    await cdp.eval(`document.querySelector("[data-testid=details-collection-details]").open=true`); await sleep(150); t=await text();
    check(label+" Alpöge 41/59/62/60, not Anthropic",/41/.test(t)&&/62/.test(t)&&/60/.test(t)&&/not an Anthropic entry/.test(t)&&/Further theorems are unverified/.test(t));
    check(label+" Alpöge human-proof flag: Advisory Group obfuscation, sourced",/Flagged on the human-proof lane/.test(t)&&/Advisory Group on Mathematics and Artificial Intelligence/.test(t)&&/human-readable reconstruction/.test(t)&&/not a finding that any proof is wrong/.test(t));
@@ -447,6 +474,13 @@ async function main(){
    await tapSel('[data-tab="labs"]',mobile); t=await text();
    check(label+" Labs: computed stats on the cards, directory never ranked",/752/.test(t)&&/380/.test(t)&&/253/.test(t)&&!/leaderboard|reliability: \d/.test(t));
    await noBad(label,"labs"); await cdp.shot(label+"-16-labs.png");
+   check(label+" Labs: OpenAI logo loads from the recorded asset",
+     await cdp.eval(`(()=>{const i=document.querySelector("[data-labsec=labs] [data-testid=lab-logo]");return i&&i.complete&&i.naturalWidth>0})()`));
+   await tapSel('[data-go="lab"]',mobile); await sleep(200);
+   check(label+" OpenAI lab page: logo in header, credit line names the source",
+     await cdp.eval(`(()=>{const i=document.querySelector(".logowrap [data-testid=lab-logo]");return i&&i.complete&&i.naturalWidth>0&&/Wikimedia Commons/.test(document.body.innerText)})()`));
+   await cdp.shot(label+"-16d-lab-logo.png");
+   await tapSel('[data-tab="labs"]',mobile); await sleep(150);
    check(label+" no horizontal overflow",await cdp.eval(`document.documentElement.scrollWidth<=innerWidth+1&&document.body.scrollWidth<=innerWidth+1`),
      await cdp.eval(`document.documentElement.scrollWidth+" vs "+innerWidth`));
    check(label+" no external resources (offline)",await cdp.eval(`performance.getEntriesByType("resource").every(r=>r.name.startsWith(location.origin))`),
@@ -460,11 +494,25 @@ async function main(){
    await tapSel('[data-theme-opt="dark"]',mobile); await sleep(200);
    check(label+" Settings theme -> dark applies",(await cdp.eval(`document.documentElement.dataset.theme`))==="dark");
    await tapSel('[data-theme-opt="system"]',mobile); await sleep(200);
+   // v3.1 settings: haptics, auto-rotate, reduce motion, labels, text size
+   await tapSel('[data-testid=haptics-full]',mobile); await tapSel('[data-testid=rotate-fast]',mobile);
+   await tapSel('[data-testid=labels-all]',mobile); await tapSel('[data-testid=textsize-large]',mobile);
+   await tapSel('[data-testid=reduce-motion]',mobile); await sleep(150);
+   s=await state();
+   check(label+" Settings prefs apply + persist (haptics/rotate/labels/textsize/motion)",
+     s.prefs.haptics==="full"&&s.prefs.rotate==="fast"&&s.prefs.labels==="all"&&s.prefs.textSize==="large"&&s.prefs.reduceMotion===true&&
+     (await cdp.eval(`document.documentElement.dataset.textsize`))==="large",JSON.stringify(s.prefs));
+   await cdp.shot(label+"-16c-settings-prefs.png");
+   await tapSel('[data-testid=haptics-light]',mobile); await tapSel('[data-testid=rotate-slow]',mobile);
+   await tapSel('[data-testid=labels-majors]',mobile); await tapSel('[data-testid=textsize-standard]',mobile);
+   await tapSel('[data-testid=reduce-motion]',mobile); await sleep(150);
+   s=await state();
+   check(label+" Settings prefs restore to defaults",s.prefs.haptics==="light"&&s.prefs.rotate==="slow"&&s.prefs.labels==="majors"&&s.prefs.textSize==="standard"&&s.prefs.reduceMotion===false,JSON.stringify(s.prefs));
    await tapSel('[data-tab="map"]',mobile); await sleep(200);
    // reload
    await cdp.send("Page.reload"); await cdp.waitFor(`window.__TRACKER_QA__ && document.querySelector("#gcanvas")`,"reload graph"); await sleep(400);
    s=await state();
-   check(label+" reload: graph C default 382, 2D, all",s.view==="map"&&s.visible===382&&s.mode==="2d"&&s.filter==="all",JSON.stringify(s));
+   check(label+" reload: graph C default 382, 3D, all",s.view==="map"&&s.visible===382&&s.mode==="3d"&&s.filter==="all",JSON.stringify(s));
    check(label+" primer not shown again after first launch",!(await cdp.eval(`!!document.querySelector("[data-testid=primer]")`)));
    // B7 safe area: simulate a 34px top inset; the title must move fully below it
    let saOk=false,saDetail="";

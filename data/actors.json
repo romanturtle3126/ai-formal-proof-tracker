@@ -5,6 +5,13 @@
       "name": "OpenAI",
       "kind": "lab",
       "affiliation": "OpenAI",
+      "logo": {
+        "file": "assets/openai-logo.png",
+        "alt": "OpenAI logo",
+        "credit": "OpenAI logo (2025 symbol) · OpenAI · public domain via Wikimedia Commons · rendered white from the official SVG; OpenAI's trademark, used to identify the lab",
+        "licence": "Public domain",
+        "source": "https://commons.wikimedia.org/wiki/File:OpenAI_logo_2025_(symbol).svg"
+      },
       "relationships": []
     },
     {

@@ -5,6 +5,13 @@
       "title": "Alpöge–Anonymous–Claude",
       "subtitle": "One release · 41 published statements · Lean",
       "role_label": "Attributed to Alpöge, an anonymous collaborator, and Claude; division of work and any lab role not established in the primary pages checked. Not an Anthropic lab entry.",
+      "photo": {
+        "file": "assets/alpoge.jpg",
+        "alt": "Levent Alpöge at Oberwolfach in 2024",
+        "credit": "Levent Alpöge at Oberwolfach, 2024 · Photo: Marlene Ruf, Oberwolfach Photo Collection (MFO) · CC BY-SA 2.0 DE · via Wikimedia Commons, unmodified",
+        "licence": "CC BY-SA 2.0 DE",
+        "source": "https://commons.wikimedia.org/wiki/File:Levent_Alp%C3%B6ge_2024_MFO.jpg"
+      },
       "statements_announced_at": "2026-12-07",
       "proofs_released_at": "2026-12-12",
       "checked_at": "2026-12-16T16:08:00Z",
