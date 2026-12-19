@@ -29,6 +29,17 @@ const ART={"openai-extended-riemann-2026":{img:"assets/erh-manuscript.png",ms:1,
 "equational-theories-2025":{img:"assets/etp-graph.png",glyph:"\\diamond",alt:"Computed schematic of an implication graph",cap:"Computed schematic · static · not project data"}};
 const art=c=>ART[c.id]||{img:"assets/zeta-3d.png",glyph:"\\vdash",alt:"Computed mathematical diagram",cap:"Computed 3D · static"};
 function math(tex){try{return katex.renderToString(tex,{throwOnError:false})}catch(e){return esc(tex)}}
+/* v3 artwork: a per-field gradient with the result's mathematics ghosted
+   in, typeset with the bundled KaTeX — never plain-text notation. Pure
+   CSS/SVG, no image files. */
+const discHue=d=>{const i=DISCIPLINES.indexOf(d);return i<0?252:(i*137.5+210)%360};
+function artBanner(tex,disc,h=140){const H=discHue(disc);
+ return `<div class="artbanner" style="height:${h}px;background:linear-gradient(130deg,hsl(${H} 46% 33%),hsl(${(H+48)%360} 52% 23%) 56%,hsl(${(H+96)%360} 58% 16%))"><span class="ghost" aria-hidden="true">${math(tex)}</span></div>`}
+/* The three checks as compact pills: icon + name, colour carries the
+   state, the full state word rides in the aria-label. Always three,
+   always separate. */
+function pills3(triples){return `<span class="pillrow">${triples.map(([n,w,st])=>`<span class="cpill ${st}" role="img" aria-label="${n}: ${esc(w)}">${ic(ST_ICON[st]||"schedule","sm")}${n}</span>`).join("")}</span>`}
+const claimPills=(c,st)=>pills3(CHECKS.map(([k,n])=>[n,WORD[st[k]],st[k]]));
 function prose(s){return String(s??"").split(/(\$[^$]+\$)/g).map(p=>p.startsWith("$")&&p.endsWith("$")&&p.length>2?math(p.slice(1,-1)):esc(p)).join("")}
 const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 function fmt(iso,year){if(!iso)return"—";const d=new Date(iso.length===10?iso+"T12:00:00Z":iso);return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}${year?", "+d.getUTCFullYear():""}`}
@@ -40,7 +51,7 @@ function stateAt(c,until=LATEST){const st={formal_check:"unverified",statement_m
  for(const e of eventsFor(c.id,until)){if(e.kind==="claim_released")released=e;for(const t of e.track_changes||[]){st[t.track]=t.to;changes[t.track]={...t,event:e};lastChange=e}}
  return{...st,released,lastChange,changes,until}}
 const STAGES=[["released","Released"],["formal_check","Formal"],["statement_match","Statement"],["peer_review","Peer review"]];
-const WORD={passed:"Passed",partial:"Partial",unverified:"Waiting",failed:"Failed",disputed:"Disputed",released:"Released"};
+const WORD={passed:"Passed",partial:"Partial",unverified:"Not found",failed:"Failed",disputed:"Disputed",released:"Released"};
 function stageState(st,k){return k==="released"?(st.released?"released":"unverified"):st[k]}
 function waitingOn(st){const p=STAGES.slice(1).filter(([k])=>st[k]==="partial").map(([,n])=>n.toLowerCase());
  if(p.length)return p.join(" + ")+(p.includes("statement")?" review":"");
@@ -55,11 +66,12 @@ function humanLane(c,compact){return `<button class="row" data-human="${c.id}" s
  <span style="width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,var(--human-a),var(--human-b));display:grid;place-items:center;flex:none;color:#fff">${ic("edit-note","sm")}</span>
  <span style="flex:1"><b>Human-readable proof</b><div class="small">${c.human_proof?esc(c.human_proof.label):"None found · checked "+fmt(D.meta.data_date)}</div>
  ${compact?"":`<div class="track" style="margin-top:10px"></div>`}</span><span class="chip">Parallel</span>${CHEV}</button>`}
-function claimCard(c,until=LATEST){const st=stateAt(c,until);return `<div class="card">
- <button data-claim-open="${c.id}" style="display:block;width:100%"><span class="hero ${art(c).ms?"ms":""}" style="display:block;${art(c).ms?"":"height:132px"}"><img src="${art(c).img}" alt="${esc(art(c).alt)}"></span>
- <span style="display:block;padding:15px 17px 6px"><span class="title">${prose(c.title)}</span>
- <span class="small" style="display:block;margin:5px 0 12px">${esc(c.lab)} · ${ROLE[c.ai_role.primary]||""} · ${esc(c.proof_assistant)} · waiting on ${waitingOn(st)} · ${daysAt(st)} day${daysAt(st)===1?"":"s"} at this stage</span></span></button>
- <div style="padding:0 17px 14px">${bar(c,st,true,true)}</div></div>`}
+function claimCard(c,until=LATEST){const st=stateAt(c,until),a=art(c);
+ const banner=artBanner(a.glyph,claimDisc(c),132);
+ return `<div class="card"><button data-claim-open="${c.id}" style="display:block;width:100%">${banner}
+ <span style="display:block;padding:14px 17px 15px"><span class="title">${prose(c.title)}</span>
+ <span class="small" style="display:block;margin:4px 0 11px">${esc(c.lab)} · ${ROLE[c.ai_role.primary]||""} · ${esc(c.proof_assistant)}</span>
+ ${claimPills(c,st)}</span></button></div>`}
 
 /* ---------- Catalogue (graph C) ----------
    Graph C layout only: 2D clustered discipline hubs with counts by
@@ -99,12 +111,6 @@ const FAMILY_OF_CLAIM=Object.fromEntries(Object.entries(PROMOTED_IN).map(([n,id]
 const DISCIPLINES=[...new Set(FAMS.map(f=>f.discipline))];
 const DISC_SHORT={"Number theory":"Number theory","Algebraic and complex geometry":"Alg. geom.","Algebra":"Algebra","Group theory":"Groups","Combinatorics":"Combinatorics","Convex and metric geometry":"Convex","Real and complex analysis":"Analysis","Functional analysis":"Functional","Partial differential equations":"PDE","Dynamical systems and ergodic theory":"Dynamics","Probability and statistical mechanics":"Probability","Differential geometry":"Diff. geom.","Topology":"Topology","Operator algebras":"Operator alg.","Mathematical physics":"Math physics","Mathematical logic":"Logic","Theoretical computer science":"Theory CS"};
 const DISC_COL={},DISC_COL_LIGHT={};DISCIPLINES.forEach((d,i)=>{const h=(i*137.5+210)%360;DISC_COL[d]=`hsl(${h} 32% 68%)`;DISC_COL_LIGHT[d]=`hsl(${h} 40% 44%)`});
-/* Canvas colours per theme (the canvas cannot read CSS variables directly). */
-function canvasPalette(){const light=document.documentElement.dataset.theme==="light";
- return light?{light,disc:DISC_COL_LIGHT,edge:"rgba(60,75,110,.17)",edgeDim:"rgba(60,75,110,.04)",hubFill:"#FFFFFF",hubTxt:"#1A1C22",hubLab:"#2F3A4F",hubLabBack:"#7A8293",
-   halo:"rgba(255,255,255,.95)",lab:"#3A4150",labMajor:"#0D1020",prom:"#1A1C22",ring:"#A07F2E",glyph:"rgba(255,255,255,.92)",sel:"#3D5A8C"}
-  :{light,disc:DISC_COL,edge:"rgba(150,165,195,.13)",edgeDim:"rgba(150,165,195,.04)",hubFill:"#1C2331",hubTxt:"#E6E9F0",hubLab:"#C3CBDB",hubLabBack:"#7D8798",
-   halo:"rgba(13,16,26,.95)",lab:"#C9CEDA",labMajor:"#FFFFFF",prom:"#E8E9EC",ring:"#C9B078",glyph:"rgba(13,16,26,.85)",sel:"#E8E9EC"}}
 const checkedCount=f=>(f.checker_progress?.challenges_with_independent_records||[]).length;
 const plural=(n,w,pl)=>`${n} ${n===1?w:(pl||w+"s")}`;
 
@@ -156,7 +162,7 @@ function familyChips(f,original){const ch=checkedCount(f),p=PROMOTED_IN[f.family
 function familyRow(f){return `<button class="row famrow" data-family="${f.id}" data-testid="family-row-${f.family_number}">
  <span class="famnum">${f.family_number}</span><span style="flex:1;min-width:0">
  <b style="font-size:14.5px;line-height:1.35">${texProse(f.title_tex_verbatim_overview)}</b>
- <span class="small" style="display:block;margin:3px 0 7px">${esc(f.discipline)} · ${plural(famMsCount(f),"manuscript")}</span>
+ <span class="small" style="display:block;margin:3px 0 7px"><span class="fdot" style="background:${DISC_COL[f.discipline]}"></span>${esc(f.discipline)} · ${plural(famMsCount(f),"manuscript")}</span>
  <span class="chips">${familyChips(f)}</span></span>${CHEV}</button>`}
 const prominence=(a,b)=>(checkedCount(b)>0)-(checkedCount(a)>0)||
  (!!b.formal_artifact_doc_exists)-(!!a.formal_artifact_doc_exists)||a.family_number.localeCompare(b.family_number);
@@ -197,11 +203,8 @@ function searchResultsHTML(q){const{items,pool}=runSearch(q);
    discipline membership from the source catalogue only — no similarity,
    no inferred relationships, no lines to a lab. */
 function hash01(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return((h>>>0)%10000)/10000}
-const HUBS={},GNODES=[];let G_COLS=4,G_WORLD={w:1200,h:1500};
+const GNODES=[];
 (function buildGraph(){
- DISCIPLINES.forEach((d,i)=>{
-  const t=Math.acos(1-2*(i+.5)/DISCIPLINES.length),p=i*2.39996;
-  HUBS[d]={d,x:0,y:0,x3:Math.sin(t)*Math.cos(p)*430,y3:Math.cos(t)*430,z3:Math.sin(t)*Math.sin(p)*430}});
  /* Content nodes come from catalogue.graph itself (382): families carry
     lean_doc, the collection and ETP carry lean_doc:null with
     formal_waiting:false and their own formal_evidence — no Lean doc is
@@ -213,63 +216,97 @@ const HUBS={},GNODES=[];let G_COLS=4,G_WORLD={w:1200,h:1500};
    title:plainTex(g.label_tex||g.label||g.id),leanDoc:g.lean_doc,waiting:!!g.formal_waiting,
    lean:!g.formal_waiting,formalEvidence:g.formal_evidence||(g.lean_doc?"lean_doc_listed":null),
    checked:f?checkedCount(f):(g.checked_challenges||[]).length,
-   promoted:(g.promoted_claim_ids||[])[0]||null,major:!!g.prominent})});
+   promoted:(g.promoted_claim_ids||[])[0]||null,major:!!g.prominent,seed:g.seed||null})});
  if(!GNODES.length)FAMS.forEach(f=>GNODES.push({id:f.id,kind:"family",f,num:f.family_number,d:f.discipline,
   title:plainTex(f.title_tex_verbatim_overview),leanDoc:!!f.formal_artifact_doc_exists,
   waiting:!f.formal_artifact_doc_exists,lean:!!f.formal_artifact_doc_exists,
-  checked:checkedCount(f),promoted:PROMOTED_IN[f.family_number]||null}));
+  checked:checkedCount(f),promoted:PROMOTED_IN[f.family_number]||null,seed:null}));
  GNODES.forEach(n=>n.major=n.major||n.checked>0||!!n.promoted);
- layoutGraph(4);
+ /* Recent = a recorded change inside the data's last 14 days. Families
+    carry no dates, so only claims and the collection can pulse. */
+ const RECENT_MS=14*864e5;
+ GNODES.forEach(n=>{n.recent=false;
+  const dates=[];
+  if(n.kind==="claim")eventsFor(n.id).forEach(e=>dates.push(new Date(e.event_at).getTime()));
+  if(n.promoted)eventsFor(n.promoted).forEach(e=>dates.push(new Date(e.event_at).getTime()));
+  if(n.kind==="collection"){const x=byId(D.collections,n.id)||{};
+   [x.statements_announced_at,x.proofs_released_at,x.human_proof_flag?.statement_date].forEach(d=>{if(d)dates.push(new Date(d).getTime())})}
+  n.recent=dates.some(t=>LATEST-t<=RECENT_MS&&t<=LATEST)});
 })();
-/* Same deterministic clusters in a 4-column phone grid or a 6-column
-   wide grid; cluster order and jitter never change with data or filters. */
-function layoutGraph(cols){G_COLS=cols;
- const rows=Math.ceil(DISCIPLINES.length/cols);
- DISCIPLINES.forEach((d,i)=>{const row=(i/cols)|0,inRow=Math.min(cols,DISCIPLINES.length-row*cols);
-  HUBS[d].x=(cols-inRow)*150+((i%cols)+.5)*300;HUBS[d].y=(row+.5)*300});
- G_WORLD={w:cols*300,h:rows*300};
- const byD={};GNODES.forEach(n=>{(byD[n.d]??=[]).push(n)});
- Object.values(byD).forEach(a=>a.forEach((n,i)=>{const h=HUBS[n.d];if(!h)return;
-  const ang=i*2.39996+(hash01(n.id)-.5)*.55, r=44+Math.sqrt(i+.6)*16.5+(hash01(n.id+"r")-.5)*12;
-  n.x=h.x+Math.cos(ang)*r*1.06;n.y=h.y+Math.sin(ang)*r*.94;
-  const rr=20+Math.sqrt(i+.6)*20;
-  n.x3=h.x3+Math.cos(ang)*rr;n.y3=h.y3+Math.sin(ang)*rr*.8;n.z3=h.z3+(hash01(n.id+"z")-.5)*130}))}
-const G={mode:"2d",filter:"all",query:"",scale:1,fit:1,ox:0,oy:0,ry:.6,rx:-.25,z3:1,fitted:false,sel:null,drawn:0,labels:0};
-const gVisible=n=>G.filter==="all"||(G.filter==="lean")===n.lean;
+
+/* ---------- The brain (v3) ----------
+   A force-directed web, Obsidian-style: physics arranges it and nothing
+   sits on a grid. Discipline anchors take part in the physics and render
+   as soft glow points, never as hub buckets. Edges are real relationships
+   only: node -> its discipline (source catalogue); the families with
+   Sutherland pages share an independent checker; the promoted OpenAI
+   claims are joined by the sourced shared-method connections in
+   data/connections.json, drawn between the families they sit inside. */
+const BALL=[],BIDX={},BEDGES=[],BADJ=new Map();
+let BWORLD={x0:0,y0:0,x1:1500,y1:1500};
+(function buildBrain(){
+ const hubSeed={};(CAT.graph?.nodes||[]).forEach(n=>{if(n.kind==="discipline_hub")hubSeed[n.label]=n.seed});
+ GNODES.forEach(n=>{BIDX[n.id]=BALL.length;
+  BALL.push({n,x:n.seed?.x??600,y:n.seed?.y??600,vx:0,vy:0,anchor:false,d:n.d,ph:hash01(n.id)*6.28})});
+ DISCIPLINES.forEach(d=>{const sd=hubSeed[d]||{x:600,y:600};BIDX["disc:"+d]=BALL.length;
+  BALL.push({n:null,d,x:sd.x,y:sd.y,vx:0,vy:0,anchor:true,seedX:sd.x,seedY:sd.y,ph:0})});
+ const adj=(a,b)=>{(BADJ.get(a)||BADJ.set(a,new Set()).get(a)).add(b);(BADJ.get(b)||BADJ.set(b,new Set()).get(b)).add(a)};
+ const addEdge=(a,b,kind,rest)=>{if(a==null||b==null||a===b)return;BEDGES.push({a,b,kind,rest});adj(a,b)};
+ GNODES.forEach((n,i)=>addEdge(i,BIDX["disc:"+n.d],"disc",150));
+ const suth=GNODES.map((n,i)=>n.f&&(n.f.checker_progress?.sutherland_pages||[]).length?i:-1).filter(i=>i>=0);
+ for(let a=0;a<suth.length;a++)for(let b=a+1;b<suth.length;b++)addEdge(suth[a],suth[b],"checker",250);
+ const nodeForClaim=id=>BIDX[id]!=null?BIDX[id]:(FAMILY_OF_CLAIM[id]?BIDX["openai-family-"+FAMILY_OF_CLAIM[id]]:null);
+ (D.connections||[]).forEach(cn=>addEdge(nodeForClaim(cn.from_claim_id||cn.from),nodeForClaim(cn.to_claim_id||cn.to),"connection",270));
+ /* Normalise seeds into a 1500 x 1500 world. */
+ const xs=BALL.map(p=>p.x),ys=BALL.map(p=>p.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const sx=1260/Math.max(1,x1-x0),sy=1180/Math.max(1,y1-y0);
+ BALL.forEach(p=>{p.x=120+(p.x-x0)*sx;p.y=160+(p.y-y0)*sy;
+  if(p.anchor){p.x+=(hash01("j1"+p.d)-0.5)*150;p.y+=(hash01("j2"+p.d)-0.5)*150}
+  p.x+=(750-p.x)*0.16;p.y+=(750-p.y)*0.16;if(p.anchor){p.seedX=p.x;p.seedY=p.y}});
+ /* Relax: springs on the real edges, bucketed repulsion, anchors held. */
+ const cell=120;
+ for(let it=0;it<240;it++){
+  for(const e of BEDGES){const A=BALL[e.a],B=BALL[e.b];let dx=B.x-A.x,dy=B.y-A.y;const d=Math.hypot(dx,dy)||1,f=(d-e.rest)/d*0.038;
+   dx*=f;dy*=f;if(!A.anchor){A.x+=dx;A.y+=dy}if(!B.anchor){B.x-=dx;B.y-=dy}}
+  const grid=new Map();
+  BALL.forEach((p,i)=>{const k=((p.x/cell)|0)+":"+((p.y/cell)|0);if(!grid.has(k))grid.set(k,[]);grid.get(k).push(i)});
+  BALL.forEach((p,i)=>{if(p.anchor)return;const cx=(p.x/cell)|0,cy=(p.y/cell)|0;let fx=0,fy=0;
+   for(let gx=cx-1;gx<=cx+1;gx++)for(let gy=cy-1;gy<=cy+1;gy++){const arr=grid.get(gx+":"+gy);if(!arr)continue;
+    for(const j of arr){if(j===i)continue;const q=BALL[j];let dx=p.x-q.x,dy=p.y-q.y,d2=dx*dx+dy*dy;
+     if(d2<4){dx=hash01((p.n?.id||p.d)+j)-0.5;dy=0.6;d2=1}
+     if(d2>cell*cell*2.4)continue;const f=Math.min(2300/d2,0.8)/Math.sqrt(d2);fx+=dx*f;fy+=dy*f}}
+   p.vx=(p.vx+fx)*0.55;p.vy=(p.vy+fy)*0.55;
+   p.x+=Math.max(-7,Math.min(7,p.vx))+(750-p.x)*0.004;p.y+=Math.max(-7,Math.min(7,p.vy))+(750-p.y)*0.004});
+ }
+ BALL.forEach(p=>{p.bx=p.x;p.by=p.y});
+ GNODES.forEach((n,i)=>{n.deg=(BADJ.get(i)||new Set()).size});
+ const cs=BALL.filter(p=>!p.anchor);
+ BWORLD={x0:Math.min(...cs.map(p=>p.bx)),y0:Math.min(...cs.map(p=>p.by)),x1:Math.max(...cs.map(p=>p.bx)),y1:Math.max(...cs.map(p=>p.by))};
+})();
+const G={filter:"all",disc:null,query:"",scale:1,fit:1,ox:0,oy:0,fitted:false,sel:null,neigh:null,drawn:0,labels:0};
+const gVisible=n=>(G.filter==="all"||(G.filter==="lean")===n.lean)&&(!G.disc||n.d===G.disc);
 let _qCache=["",null];
 const gQueryIds=()=>{if(_qCache[0]!==G.query)_qCache=[G.query,G.query.trim()?new Set(runSearch(G.query).items.map(e=>e.id)):null];return _qCache[1]};
 
-const modeLabel=()=>G.mode==="3d"?`${ic("grid-on","sm")}2D`:`${ic("view-in-ar","sm")}3D`;
 const settingsBtn=()=>`<button class="iconbtn" data-go="settings" aria-label="Settings" data-testid="open-settings">${ic("settings")}</button>`;
 const headGear=()=>`<div class="headgear">${settingsBtn()}</div>`;
 const detOpen=k=>(SAVED.details||{})[k]?" open":"";
 function mapScreen(){
  return `<div id="mapwrap" data-testid="graph">
- <div class="maphead"><div><h1>AI Formal Proof Tracker</h1>
-  <div class="small tagline" data-testid="tagline">New maths results from AI and automation, and how far each has been checked.</div></div>
-  ${settingsBtn()}</div>
- <div class="graphbar" role="group" aria-label="Graph filters and search">
-  ${[["all",`All ${GNODES.length}`],["lean","Lean/formal"],["waiting","Waiting"]].map(([k,n])=>
-   `<button class="gchip ${G.filter===k?"on":""}" data-gfilter="${k}" data-testid="filter-${k}" aria-pressed="${G.filter===k}">${n}</button>`).join("")}
-  <label class="searchwrap">${ic("search")}<input id="gq" data-testid="graph-search" type="search" placeholder="Search" aria-label="Search families, manuscripts, challenges and claims" value="${esc(G.query)}" autocomplete="off"></label>
-  <button class="gchip" id="gmode" data-testid="toggle-3d" aria-pressed="${G.mode==="3d"}">${modeLabel()}</button></div>
  <div id="gcanvaswrap"><canvas id="gcanvas" data-testid="graph-canvas" role="img"
-   aria-label="Clustered graph of ${GNODES.length} nodes around ${DISCIPLINES.length} discipline hubs. The Claims tab has the same catalogue as a list."></canvas>
+   aria-label="A web of ${GNODES.length} results linked by field, shared checkers and sourced connections. The Results tab has the same catalogue as a list."></canvas>
+  <div class="braintop">
+   <label class="searchwrap searchpill">${ic("search")}<input id="gq" data-testid="graph-search" type="search" placeholder="Search results, fields, labs" aria-label="Search families, manuscripts, challenges and claims" value="${esc(G.query)}" autocomplete="off"></label>
+   ${settingsBtn()}</div>
+  <div class="fchips" role="group" aria-label="Graph filters">
+   ${[["all","All"],["lean","Formal"],["waiting","Waiting"]].map(([k,n])=>
+    `<button class="fchip ${G.filter===k?"on":""}" data-gfilter="${k}" data-testid="filter-${k}" aria-pressed="${G.filter===k}">${n}</button>`).join("")}
+   <span class="fsep"></span>
+   ${DISCIPLINES.map(d=>`<button class="fchip ${G.disc===d?"on":""}" data-gdisc="${esc(d)}" data-testid="disc-chip-${slug(d)}" aria-pressed="${G.disc===d}"><span class="fdot" style="background:${DISC_COL[d]}"></span>${esc(DISC_SHORT[d]||d)}</button>`).join("")}
+  </div>
   <div class="zoom"><button id="zin" data-testid="zoom-in" aria-label="Zoom in">${ic("add")}</button><button id="zout" data-testid="zoom-out" aria-label="Zoom out">${ic("remove")}</button><button id="zreset" data-testid="zoom-reset" aria-label="Reset graph">${ic("fit-screen")}</button></div>
-  <div id="glegend"><span class="legdot"></span>Lean / formal&nbsp; <span class="legdot ring"></span>waiting&nbsp; <span class="ringkey"></span> checked / major</div>
   <div id="gresults" data-testid="search-results" hidden></div>
-  <div id="gpreview" data-testid="node-preview" role="dialog" aria-label="Selected node" hidden></div></div>
- <div class="sheet graphsheet">
-  <div class="small starthead">Start here</div>
-  <div class="startrow" data-testid="start-here">
-   <button class="startchip" data-go="primer">${ic("school","sm")}How proofs get checked</button>
-   ${D.claims.map(c=>`<button class="startchip" data-claim-open="${c.id}">${prose(c.title)}</button>`).join("")}
-   ${(D.collections||[]).map(x=>`<button class="startchip" data-collection="${x.id}">${esc(x.title)}</button>`).join("")}</div>
-  <details class="sheetdetails" data-testid="snapshot-details" data-persist="map-snapshot"${detOpen("map-snapshot")}><summary>About this map</summary>
-   <div class="small" style="margin-top:4px" data-testid="snapshot-label">Catalogue · ${fmt(CAT_DATE,true)} · snapshot, not timeline-scrubbed.</div>
-   <div class="small" style="margin-top:4px" data-testid="graph-counts">${FAMS.length} OpenAI families · ${N_MSS()} manuscripts · ${DISCIPLINES.length} disciplines · Alpöge–Anonymous–Claude · ETP</div>
-   <div class="small" style="margin-top:4px" data-testid="snapshot-note">${LEAN_FAMS} families with a Lean doc listed · ${WAIT_FAMS} without · exact formalized-manuscript count unknown. A Lean doc listed is never an independent pass.</div>
-   <div class="small" style="margin-top:4px">Lean/formal is those ${LEAN_FAMS} plus Alpöge and ETP, which have formal evidence but no Lean doc in the catalogue. The catalogue is a dated snapshot of the primary sources; promoted claims keep their own sourced event chronology. Tap a node for a preview; tap a hub to zoom in.</div></details>
+  <div id="gpreview" data-testid="node-preview" role="dialog" aria-label="Selected node" hidden></div>
  </div></div>`}
 
 /* Small claim-specific drawings inside major nodes (never flattened
@@ -287,132 +324,128 @@ function glyphDrawing(ctx,n,x,y,r,P){if(r<5.5)return;ctx.save();ctx.strokeStyle=
  else if(n.kind==="collection"){[[-.6,-.5],[.1,-.7],[.65,-.2],[-.3,.15],[.4,.35],[-.55,.65],[.15,.75]].forEach(([a,b])=>dot(a*u,b*u,1.5))}
  ctx.restore()}
 
-function initMap(){const cv=$("#gcanvas");if(!cv)return;G.sel=null;const ctx=cv.getContext("2d");
- let W=0,H=0;
- const fit=()=>{G.fit=Math.min(W/(G_WORLD.w+90),(H-38)/(G_WORLD.h+60));G.scale=G.fit;G.ox=W/2-G_WORLD.w/2*G.scale;G.oy=(H-38)/2-G_WORLD.h/2*G.scale;G.z3=1;G.ry=.6;G.rx=-.25;G.fitted=true};
+const BPAL={edge:"rgba(148,163,196,.12)",lab:"#C9CEDA",labMajor:"#FFFFFF",halo:"rgba(9,12,23,.92)",
+ ring:"#C9B078",prom:"#E8E9EC",sel:"#FFFFFF",anchorLab:"#AEB8D0",glyph:"rgba(13,16,26,.85)"};
+function initMap(){const cv=$("#gcanvas");if(!cv)return;G.sel=null;G.neigh=null;const ctx=cv.getContext("2d");
+ let W=0,H=0,raf=0;
+ const fit=()=>{const bw=BWORLD.x1-BWORLD.x0,bh=BWORLD.y1-BWORLD.y0;
+  G.fit=Math.min(W/(bw+90),H/(bh+90));G.scale=G.fit;
+  G.ox=W/2-(BWORLD.x0+bw/2)*G.scale;G.oy=H/2-(BWORLD.y0+bh/2)*G.scale;G.fitted=true};
  const size=()=>{const r=cv.parentElement.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);
   W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
-  const cols=W>H*1.15?6:4;
-  if(cols!==G_COLS){layoutGraph(cols);G.fitted=false}
-  if(!G.fitted)fit();else G.fit=Math.min(W/(G_WORLD.w+90),(H-38)/(G_WORLD.h+60))};
- const proj3=o=>{let x=o.x3,y=o.y3,z=o.z3,a=x*Math.cos(G.ry)+z*Math.sin(G.ry);z=-x*Math.sin(G.ry)+z*Math.cos(G.ry);x=a;
-  a=y*Math.cos(G.rx)-z*Math.sin(G.rx);z=y*Math.sin(G.rx)+z*Math.cos(G.rx);y=a;
-  const k=Math.min(W,H*1.15)/1240*G.z3*1150/(1150+z);return{x:W/2+x*k,y:H/2+y*k,s:1150/(1150+z),z}};
- const proj=n=>G.mode==="3d"?proj3(n):{x:n.x*G.scale+G.ox,y:n.y*G.scale+G.oy,s:1,z:0};
- const hubP=d=>G.mode==="3d"?proj3(HUBS[d]):{x:HUBS[d].x*G.scale+G.ox,y:HUBS[d].y*G.scale+G.oy,s:1,z:0};
- const zoomF=()=>G.mode==="3d"?G.z3:G.scale/G.fit;
- function draw(){if(!W)size();ctx.clearRect(0,0,W,H);const P=canvasPalette();
-  const qids=gQueryIds(), zf=zoomF();
-  const items=GNODES.filter(gVisible).map(n=>({n,p:proj(n)})).sort((a,b)=>b.p.z-a.p.z);
-  G.drawn=items.length;G.labels=0;
-  ctx.lineWidth=.6;
-  items.forEach(({n,p})=>{const h=hubP(n.d);
-   ctx.strokeStyle=qids&&!qids.has(n.id)?P.edgeDim:P.edge;
-   ctx.beginPath();ctx.moveTo(h.x,h.y);ctx.lineTo(p.x,p.y);ctx.stroke()});
-  const grow=Math.pow(Math.min(3.2,Math.max(1,zf)),.55);
-  items.forEach(({n,p})=>{const depth=G.mode==="3d"?Math.max(.25,Math.min(1,p.s*.95)):1;
-   let r=(n.major?7:n.lean?3.5:2.9)*(G.mode==="3d"?p.s*Math.pow(Math.min(2.4,Math.max(1,G.z3)),.5):grow);
-   if(n.major)r=Math.min(r,G.mode==="3d"?10:12.5);
-   ctx.globalAlpha=depth*(qids&&!qids.has(n.id)?.16:n.lean?1:.85);
-   ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);
-   if(n.lean){ctx.fillStyle=P.disc[n.d];ctx.fill()}else{ctx.strokeStyle=P.disc[n.d];ctx.lineWidth=1.2;ctx.stroke()}
-   if(n.checked||n.promoted||n.kind!=="family"){ctx.strokeStyle=n.promoted?P.prom:P.ring;ctx.lineWidth=n.promoted?1.8:1.3;
-    ctx.beginPath();ctx.arc(p.x,p.y,r+2.6,0,7);ctx.stroke()}
-   if(n.major)glyphDrawing(ctx,n,p.x,p.y,r,P);
-   if(G.sel===n.id){ctx.globalAlpha=1;ctx.strokeStyle=P.sel;ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(p.x,p.y,r+6,0,7);ctx.stroke()}
-   n._p=p;n._r=r});
+  if(!G.fitted)fit()};
+ const proj=(p,t)=>{const dr=REDUCED.matches?0:1;
+  const dx=dr*3.4*Math.sin(t*0.00021+p.ph),dy=dr*3.4*Math.cos(t*0.00017+p.ph*1.3);
+  return{x:(p.bx+dx)*G.scale+G.ox,y:(p.by+dy)*G.scale+G.oy}};
+ function draw(t=0){if(!W)size();ctx.clearRect(0,0,W,H);
+  const qids=gQueryIds(),zf=G.scale/G.fit;
+  const vis=BALL.map((p,i)=>({p,i})).filter(({p})=>p.anchor||gVisible(p.n));
+  const visSet=new Set(vis.map(v=>v.i));
+  G.drawn=vis.filter(v=>!v.p.anchor).length;G.labels=0;
+  const P={};vis.forEach(({p,i})=>P[i]=proj(p,t));
+  const dimmed=i=>{if(qids)return !qids.has(BALL[i].n?.id);if(G.sel!=null)return !(i===G.sel||(G.neigh&&G.neigh.has(i)));return false};
+  for(const e of BEDGES){if(!visSet.has(e.a)||!visSet.has(e.b))continue;const a=P[e.a],b=P[e.b];if(!a||!b)continue;
+   let al=e.kind==="disc"?0.10:0.30;
+   if(G.sel!=null||qids)al=(dimmed(e.a)&&dimmed(e.b))?0.03:((e.a===G.sel||e.b===G.sel)?0.55:0.08);
+   ctx.strokeStyle=`rgba(148,163,196,${al})`;ctx.lineWidth=e.kind==="disc"?0.6:1;
+   ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
+  vis.filter(v=>v.p.anchor).forEach(({p,i})=>{const pt=P[i];const on=G.disc===p.d;
+   const g=ctx.createRadialGradient(pt.x,pt.y,0,pt.x,pt.y,26);
+   g.addColorStop(0,DISC_COL[p.d]);g.addColorStop(1,"rgba(0,0,0,0)");
+   ctx.globalAlpha=on?0.5:0.26;ctx.fillStyle=g;ctx.beginPath();ctx.arc(pt.x,pt.y,26,0,7);ctx.fill();
+   ctx.globalAlpha=on?0.95:0.7;ctx.fillStyle=DISC_COL[p.d];ctx.beginPath();ctx.arc(pt.x,pt.y,3.4,0,7);ctx.fill();ctx.globalAlpha=1;
+   p._p=pt;p._r=16});
+  const grow=Math.pow(Math.min(3.2,Math.max(1,zf)),0.55);
+  vis.filter(v=>!v.p.anchor).forEach(({p,i})=>{const n=p.n,pt=P[i];
+   let r=(n.major?7.6:2.6+Math.min(4.6,n.deg*0.32))*(zf>1?grow:1);
+   if(n.major)r=Math.min(r,12.5);
+   if(n.recent&&!REDUCED.matches)r*=1+0.15*Math.sin(t*0.0022+p.ph);
+   ctx.globalAlpha=dimmed(i)?0.15:(n.lean?1:0.85);
+   ctx.beginPath();ctx.arc(pt.x,pt.y,r,0,7);
+   if(n.lean){ctx.fillStyle=DISC_COL[n.d];ctx.fill()}else{ctx.strokeStyle=DISC_COL[n.d];ctx.lineWidth=1.2;ctx.stroke()}
+   if(n.checked||n.promoted||n.kind!=="family"){ctx.strokeStyle=n.promoted?BPAL.prom:BPAL.ring;ctx.lineWidth=n.promoted?1.8:1.3;
+    ctx.beginPath();ctx.arc(pt.x,pt.y,r+2.6,0,7);ctx.stroke()}
+   if(n.major)glyphDrawing(ctx,n,pt.x,pt.y,r,BPAL);
+   if(G.sel===i){ctx.globalAlpha=1;ctx.strokeStyle=BPAL.sel;ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(pt.x,pt.y,r+6,0,7);ctx.stroke()}
+   p._p=pt;p._r=r;n._p=pt;n._r=r});
   ctx.globalAlpha=1;ctx.textAlign="center";
-  /* Node labels by zoom, majors first, colliding labels yield. */
-  const taken=[],hubTaken=[];
-  const tryLabel=(text,x,y,font,color,list=taken)=>{ctx.font=font;const w=ctx.measureText(text).width;
+  const taken=[];
+  const tryLabel=(text,x,y,font,color)=>{ctx.font=font;const w=ctx.measureText(text).width;
    const box={x:x-w/2-3,y:y-11,w:w+6,h:15};
-   if(box.x<2||box.x+box.w>W-2||box.y<2||box.y+box.h>H-44)return false;
-   if(list.some(b=>box.x<b.x+b.w&&b.x<box.x+box.w&&box.y<b.y+b.h&&b.y<box.y+box.h))return false;
-   list.push(box);if(list!==taken)taken.push(box);
-   ctx.strokeStyle=P.halo;ctx.lineWidth=4;ctx.strokeText(text,x,y);
+   if(box.x<2||box.x+box.w>W-2||box.y<64||box.y+box.h>H-8)return false;
+   if(taken.some(b=>box.x<b.x+b.w&&b.x<box.x+box.w&&box.y<b.y+b.h&&b.y<box.y+box.h))return false;
+   taken.push(box);ctx.strokeStyle=BPAL.halo;ctx.lineWidth=4;ctx.strokeText(text,x,y);
    ctx.fillStyle=color;ctx.fillText(text,x,y);G.labels++;return true};
-  const visByD={};items.forEach(({n})=>visByD[n.d]=(visByD[n.d]||0)+1);
-  DISCIPLINES.forEach(d=>{const h=hubP(d);
-   if(G.mode==="3d"&&h.z>220){HUBS[d]._p=null;return}
-   HUBS[d]._p=h;HUBS[d]._r=G.mode==="3d"?Math.min(12.5,9*h.s):11.5*Math.min(1.5,Math.max(1,zf*.75));
-   taken.push({x:h.x-HUBS[d]._r,y:h.y-HUBS[d]._r,w:2*HUBS[d]._r,h:2*HUBS[d]._r});
-   hubTaken.push({x:h.x-HUBS[d]._r,y:h.y-HUBS[d]._r,w:2*HUBS[d]._r,h:2*HUBS[d]._r})});
-  /* Major circles reserve their space before NODE labels are placed, so a
-     node label is never drawn across a major node (B4). Hub labels use
-     hubTaken instead and paint over plain dots with a dark stroke. */
-  items.forEach(({n,p})=>{if(n.major)taken.push({x:p.x-(n._r||4)-2,y:p.y-(n._r||4)-2,w:2*(n._r||4)+4,h:2*(n._r||4)+4})});
-  DISCIPLINES.forEach(d=>{const h=HUBS[d]._p;if(!h)return;
-   const hr=HUBS[d]._r;
-   ctx.beginPath();ctx.arc(h.x,h.y,hr,0,7);ctx.fillStyle=P.hubFill;ctx.fill();
-   ctx.strokeStyle=P.disc[d];ctx.lineWidth=1.4;ctx.stroke();
-   ctx.fillStyle=P.hubTxt;ctx.font="600 10.5px Roboto,sans-serif";
-   ctx.fillText(String(visByD[d]||0),h.x,h.y+3.5);HUBS[d]._p=h;HUBS[d]._r=hr;
-   if(!(G.mode==="3d"&&h.z>120)){
-    const lab=DISC_SHORT[d]||d,lf=`600 ${W<500?8.5:10}px Roboto,sans-serif`,
-     lc=G.mode==="3d"&&h.z>0?P.hubLabBack:P.hubLab;
-    /* Hub labels collide only against hub circles and other hub labels
-       (hubTaken): they are painted after the nodes with a dark stroke, so
-       they stay readable over plain dots, and all 17 survive the phone
-       default view. Node labels below still yield to major circles.
-       Below the hub first, then above, then a second row below. */
-    if(!tryLabel(lab,h.x,h.y+hr+13,lf,lc,hubTaken)&&!tryLabel(lab,h.x,h.y-hr-4,lf,lc,hubTaken))
-     tryLabel(lab,h.x,h.y+hr+27,lf,lc,hubTaken)}});
-  if(zf>1.35||qids){const order=[...items].sort((a,b)=>(b.n.major-a.n.major)||(b.n.checked-a.n.checked));
-   order.forEach(({n,p})=>{if(qids?!qids.has(n.id):(zf<2.3&&!n.major))return;
-    if(G.mode==="3d"&&p.z>160)return;
-    const t=(n.kind==="family"?n.num+" · ":"")+(n.title.length>38?n.title.slice(0,37)+"…":n.title);
-    tryLabel(t,p.x,p.y-(n._r||4)-6,(n.major?"600 ":"")+"10.5px Roboto,sans-serif",n.major?P.labMajor:P.lab)})}
-  window.__TRACKER_GRAPH_DRAW__=draw}
- size();draw();
- /* Controls stay local: typing or filtering never rebuilds the screen. */
+  vis.filter(v=>!v.p.anchor&&v.p.n.major).forEach(({p})=>{if(p._p)taken.push({x:p._p.x-(p._r||4)-2,y:p._p.y-(p._r||4)-2,w:2*(p._r||4)+4,h:2*(p._r||4)+4})});
+  vis.filter(v=>v.p.anchor).forEach(({p})=>{if(!(zf>1.05||G.disc===p.d))return;
+   tryLabel(DISC_SHORT[p.d]||p.d,p._p.x,p._p.y+30,"600 10px Roboto,sans-serif",BPAL.anchorLab)});
+  const order=vis.filter(v=>!v.p.anchor).sort((a,b)=>(b.p.n.major-a.p.n.major)||(b.p.n.checked-a.p.n.checked));
+  const trySide=(text,x,y,font,color,dir)=>{ctx.font=font;const w=ctx.measureText(text).width;
+   const box={x:dir>0?x:x-w,y:y-8,w,h:15};
+   if(box.x<2||box.x+box.w>W-2||box.y<64||box.y+box.h>H-8)return false;
+   if(taken.some(b=>box.x<b.x+b.w&&b.x<box.x+box.w&&box.y<b.y+b.h&&b.y<box.y+box.h))return false;
+   taken.push(box);ctx.save();ctx.textAlign=dir>0?"left":"right";ctx.strokeStyle=BPAL.halo;ctx.lineWidth=4;
+   ctx.strokeText(text,x,y);ctx.fillStyle=color;ctx.fillText(text,x,y);ctx.restore();G.labels++;return true};
+  order.forEach(({p,i})=>{const n=p.n;if(dimmed(i))return;
+   if(!n.major&&zf<1.5&&!qids)return;
+   if(qids&&!qids.has(n.id))return;
+   const t=(n.kind==="family"?n.num+" · ":"")+(n.title.length>(zf<1.2?24:38)?n.title.slice(0,(zf<1.2?24:38)-1)+"…":n.title);
+   const font=(n.major?"600 ":"")+(zf<1.2&&n.major?"9.5px":"10.5px")+" Roboto,sans-serif",col=n.major?BPAL.labMajor:BPAL.lab;
+   if(tryLabel(t,p._p.x,p._p.y-(p._r||4)-6,font,col))return;
+   if(!n.major)return;
+   if(tryLabel(t,p._p.x,p._p.y+(p._r||4)+15,font,col))return;
+   trySide(t,p._p.x+(p._r||4)+7,p._p.y+3,font,col,1)||
+   trySide(t,p._p.x-(p._r||4)-7,p._p.y+3,font,col,-1)});
+  window.__TRACKER_GRAPH_DRAW__=()=>draw(performance.now())}
+ size();draw(0);
+ const loop=t=>{if(!cv.isConnected)return;if(document.hidden){raf=0;return}draw(t);raf=requestAnimationFrame(loop)};
+ if(!REDUCED.matches)raf=requestAnimationFrame(loop);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!raf&&!REDUCED.matches&&cv.isConnected)raf=requestAnimationFrame(loop)});
  const results=$("#gresults");
  const showResults=()=>{const h=searchResultsHTML(G.query);results.innerHTML=h;results.hidden=!h};
  showResults();
  document.querySelectorAll("[data-gfilter]").forEach(b=>b.onclick=()=>{G.filter=b.dataset.gfilter;save({gfilter:G.filter});
-  document.querySelectorAll("[data-gfilter]").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b)});draw()});
- $("#gq").addEventListener("input",e=>{G.query=e.target.value;showResults();draw()});
- $("#gmode").onclick=e=>{G.mode=G.mode==="3d"?"2d":"3d";
-  e.currentTarget.innerHTML=modeLabel();e.currentTarget.setAttribute("aria-pressed",G.mode==="3d");draw()};
- const zoomAt=(f,cx=W/2,cy=H/2)=>{if(G.mode==="3d"){G.z3=Math.min(3.2,Math.max(.55,G.z3*f))}
-  else{const ns=Math.min(G.fit*9,Math.max(G.fit*.6,G.scale*f));
-   G.ox=cx-(cx-G.ox)*ns/G.scale;G.oy=cy-(cy-G.oy)*ns/G.scale;G.scale=ns}draw()};
+  document.querySelectorAll("[data-gfilter]").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b)});draw(performance.now())});
+ document.querySelectorAll("[data-gdisc]").forEach(b=>b.onclick=()=>{const d=b.dataset.gdisc;G.disc=G.disc===d?null:d;
+  document.querySelectorAll("[data-gdisc]").forEach(x=>{const on=x.dataset.gdisc===G.disc;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});draw(performance.now())});
+ $("#gq").addEventListener("input",e=>{G.query=e.target.value;showResults();draw(performance.now())});
+ const zoomAt=(f,cx=W/2,cy=H/2)=>{const ns=Math.min(G.fit*9,Math.max(G.fit*0.6,G.scale*f));
+  G.ox=cx-(cx-G.ox)*ns/G.scale;G.oy=cy-(cy-G.oy)*ns/G.scale;G.scale=ns;draw(performance.now())};
  $("#zin").onclick=()=>zoomAt(1.35);$("#zout").onclick=()=>zoomAt(1/1.35);
- $("#zreset").onclick=()=>{fit();draw()};
+ $("#zreset").onclick=()=>{fit();draw(performance.now())};
  cv.addEventListener("wheel",e=>{e.preventDefault();const r=cv.getBoundingClientRect();
   zoomAt(e.deltaY<0?1.14:1/1.14,e.clientX-r.left,e.clientY-r.top)},{passive:false});
- /* Pan / spin, pinch zoom, tap. One pointer drags, two pinch.
-    3D spin signs (real-device testing, Dec 17: the spin felt opposite to the
-    user's finger): measured with a real-input probe tracking the front-most node —
-    drag right +120px moved it LEFT 239px with ry+=dx (fixed: ry-=dx), while
-    drag down +110px moved it DOWN 124px with rx+=dy (kept). The playtest
-    re-asserts both directions from tracked node positions. */
+ /* Pan, pinch zoom, tap. One pointer drags, two pinch. A tap selects a
+    node and lights its neighbourhood; a tap on a discipline glow point
+    filters the web to that field. */
  const pts=new Map();let moved=0,pinch=0,mid=null;
  cv.addEventListener("pointerdown",e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===1)moved=0;
   try{cv.setPointerCapture(e.pointerId)}catch(_){}});
  cv.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;
   const old=pts.get(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);
   if(pts.size===1){const dx=e.clientX-old[0],dy=e.clientY-old[1];moved+=Math.abs(dx)+Math.abs(dy);
-   if(moved>3){if(G.mode==="3d"){G.ry-=dx*.008;G.rx=Math.max(-1.2,Math.min(1.2,G.rx+dy*.006))}
-    else{G.ox+=dx;G.oy+=dy}draw()}}
+   if(moved>3){G.ox+=dx;G.oy+=dy;draw(performance.now())}}
   else if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),
     m=[(a[0]+b[0])/2,(a[1]+b[1])/2],r=cv.getBoundingClientRect();moved=99;
-   if(pinch){if(G.mode!=="3d"&&mid){G.ox+=m[0]-mid[0];G.oy+=m[1]-mid[1]}
-    zoomAt(d/pinch,m[0]-r.left,m[1]-r.top)}
+   if(pinch){if(mid){G.ox+=m[0]-mid[0];G.oy+=m[1]-mid[1]}zoomAt(d/pinch,m[0]-r.left,m[1]-r.top)}
    pinch=d;mid=m}});
  const end=e=>{pts.delete(e.pointerId);if(pts.size<2){pinch=0;mid=null}};
  cv.addEventListener("pointerup",e=>{const wasTap=moved<7&&pts.size===1;end(e);if(!wasTap)return;
   const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
-  const hub=DISCIPLINES.find(d=>HUBS[d]._p&&Math.hypot(HUBS[d]._p.x-x,HUBS[d]._p.y-y)<Math.max(16,HUBS[d]._r||0));
-  if(hub&&G.mode==="2d"){const target=G.fit*3.4;G.scale=target;
-   G.ox=W/2-HUBS[hub].x*target;G.oy=H/2-HUBS[hub].y*target;draw();return}
-  let best=null,bd=28;
-  GNODES.filter(gVisible).forEach(n=>{if(!n._p)return;const d=Math.hypot(n._p.x-x,n._p.y-y);
-   const score=d-(n.major?5:0);if(score<bd){bd=score;best=n}});
-  if(best){G.sel=best.id;showPreview(best);hap()}else if(G.sel)closePreview();draw()});
+  const ai=BALL.findIndex(p=>p.anchor&&p._p&&Math.hypot(p._p.x-x,p._p.y-y)<20);
+  if(ai>=0){const d=BALL[ai].d;G.disc=G.disc===d?null:d;
+   document.querySelectorAll("[data-gdisc]").forEach(el=>{const on=el.dataset.gdisc===G.disc;el.classList.toggle("on",on);el.setAttribute("aria-pressed",on)});
+   draw(performance.now());return}
+  let best=-1,bd=30;
+  BALL.forEach((p,i)=>{if(p.anchor||!gVisible(p.n)||!p._p)return;const dd=Math.hypot(p._p.x-x,p._p.y-y)-(p.n.major?5:0);
+   if(dd<bd){bd=dd;best=i}});
+  if(best>=0){G.sel=best;G.neigh=BADJ.get(best)||new Set();showPreview(BALL[best].n);hap()}
+  else if(G.sel!=null){G.sel=null;G.neigh=null;closePreview()}
+  draw(performance.now())});
  cv.addEventListener("pointercancel",end);
  cv.addEventListener("dblclick",e=>{const r=cv.getBoundingClientRect();
   zoomAt(1.6,e.clientX-r.left,e.clientY-r.top)});
- let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(document.body.contains(cv)){size();draw()}},120)})}
+ let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(document.body.contains(cv)){size();draw(performance.now())}},120)})}
 function nodeView(n){return n.kind==="family"?{name:"family",id:n.id}:
  n.kind==="collection"?{name:"collection",id:n.id}:{name:"claim",id:n.id}}
 function openNode(n){navigate(nodeView(n))}
@@ -428,11 +461,11 @@ function previewHTML(n){
    <p class="small pvsum" style="margin-top:4px;color:var(--txt)">${texProse(f.summary_tex_verbatim_overview)}</p>`}
  else if(n.kind==="collection"){const x=byId(D.collections,n.id)||{},k=(CAT.alpoge_collection||{}).counts||{};
   eyebrow="Collection · Number theory";title=esc(x.title||n.title);
-  body=`<div class="chips" style="margin-top:10px"><span class="chip">Formal passed · readable edition</span><span class="chip">Statement unverified</span><span class="chip">Peer unverified</span></div>
+  body=`<div style="margin-top:12px">${pills3([["Formal","Passed","passed"],["Statement","Not found","unverified"],["Peer review","Not found","unverified"]])}</div>
    <p class="small" style="margin-top:12px">${k.published_statements||41} published statements · ${k.further_listed||62} further listed · not an Anthropic entry</p>`}
  else{const c=claim(n.id);if(!c)return "";const st=stateAt(c);
   eyebrow=`${esc(c.lab)} · ${ROLE[c.ai_role.primary]||""}`;title=prose(c.title);
-  body=`<div style="margin-top:14px">${bar(c,st,true,false)}</div>`}
+  body=`<div style="margin-top:14px">${claimPills(c,st)}</div>`}
  return `<div class="grab"></div><div class="pvhead"><div><div class="small">${eyebrow}</div><div class="pvtitle">${title}</div></div>
   <button class="iconbtn" data-close-preview="1" aria-label="Close preview">${ic("close")}</button></div>${body}
   <button class="filledbtn pvopen" ${open} data-testid="preview-open">Open${ic("chevron-right","sm")}</button>`}
@@ -590,27 +623,41 @@ function historyHeadings(){return `<div class="eyebrow">OPENAI HISTORY HEADINGS 
    result. Promoted-claim events and the collection's own dated release
    facts only; the catalogue is a snapshot and has no event feed. Followed
    results come first. */
-function latestItems(){const items=D.events.map(e=>({at:e.event_at,kind:"claim",id:e.claim_id,title:claim(e.claim_id).title,text:e.summary,
-  who:(actor(e.actor_id)?.name||"")+" · primary source"}));
+function latestItems(){const items=D.events.map(e=>{const c=claim(e.claim_id),st=stateAt(c,new Date(e.event_at));
+  const touched=new Set((e.track_changes||[]).map(t=>t.track));
+  if(e.kind==="independent_check"||e.kind==="self_reported_check")touched.add("formal_check");
+  if(e.kind==="statement_review")touched.add("statement_match");
+  if(e.kind==="claim_released")touched.add("formal_check");
+  return{at:e.event_at,kind:"claim",id:e.claim_id,title:c.title,tex:(ART[c.id]||{}).glyph||"\\vdash",disc:claimDisc(c),st,touched}});
  for(const x of D.collections||[]){
-  if(x.statements_announced_at)items.push({at:x.statements_announced_at,kind:"collection",id:x.id,title:x.title,text:`${(x.items||[]).length} statements announced.`,who:"Release date from the primary pages"});
-  if(x.proofs_released_at)items.push({at:x.proofs_released_at,kind:"collection",id:x.id,title:x.title,text:"Proofs released, with Lean files.",who:"Release date from the primary pages"});
-  const fl=x.human_proof_flag;if(fl)items.push({at:fl.statement_date,kind:"collection",id:x.id,title:x.title,
-   text:"Readability flagged: an advisory statement said the proofs were unnecessarily difficult to understand. It is not a finding that any proof is wrong.",
-   who:`${fl.attribution} · secondary reporting (Quanta Magazine)`})}
+  const st=collectionStates(x),tex="41";
+  if(x.statements_announced_at)items.push({at:x.statements_announced_at,kind:"collection",id:x.id,title:x.title,tex,disc:"Number theory",st,touched:new Set(["formal_check"])});
+  if(x.proofs_released_at)items.push({at:x.proofs_released_at,kind:"collection",id:x.id,title:x.title,tex,disc:"Number theory",st,touched:new Set(["formal_check"])});
+  const fl=x.human_proof_flag;if(fl)items.push({at:fl.statement_date,kind:"collection",id:x.id,title:x.title,tex,disc:"Number theory",st,touched:new Set(),secondary:true})}
  const fol=new Set(SAVED.follow||[]),key=i=>i.kind+":"+i.id;
  return items.sort((a,b)=>(fol.has(key(b))-fol.has(key(a)))||new Date(b.at)-new Date(a.at)).map(i=>({...i,followed:fol.has(key(i))}))}
-function latestCard(i){const open=i.kind==="claim"?`data-claim-open="${i.id}"`:`data-collection="${i.id}"`,[mo,dy]=fmt(i.at).split(" ");
- return `<div class="card"><button class="row lrow" ${open} data-testid="latest-card"><span class="ldate"><b>${mo}</b><span>${dy}</span></span>
-  <span style="flex:1;min-width:0"><b style="line-height:1.35">${prose(i.title)}</b>${i.followed?` <span class="chip">${ic("star-fill","inl")}Following</span>`:""}
-  <span class="small" style="display:block;margin-top:4px;color:var(--txt)">${prose(i.text)}</span>
-  <span class="small" style="display:block;margin-top:4px">${esc(i.who)}</span></span>${CHEV}</button></div>`}
-function updates(){const items=latestItems(),fol=items.filter(i=>i.followed),rest=items.filter(i=>!i.followed);
- return `<div class="scroll" data-testid="latest"><div class="head">${headGear()}<h1>Latest</h1><div class="sub">What changed, newest first · each item from a primary source unless marked</div></div>
+let latestFilter="all";
+function latestCard(i){const open=i.kind==="claim"?`data-claim-open="${i.id}"`:`data-collection="${i.id}"`;
+ return `<div class="card"><button ${open} data-testid="latest-card" style="display:block;width:100%">${artBanner(i.tex,i.disc,118)}
+  <span style="display:block;padding:13px 17px 15px"><span class="title" style="display:block;line-height:1.35">${prose(i.title)}</span>
+  <span class="small" style="display:flex;align-items:center;gap:6px;margin:5px 0 11px"><span class="fdot" style="background:${DISC_COL[i.disc]||"#888"}"></span>${esc(DISC_SHORT[i.disc]||i.disc)}<span style="flex:1"></span><span style="white-space:nowrap">${fmt(i.at)}</span></span>${i.followed||i.secondary?`<span style="display:flex;gap:6px;margin:-4px 0 11px">${i.followed?`<span class="chip">${ic("star-fill","inl")}Following</span>`:""}${i.secondary?`<span class="chip">Source: secondary reporting</span>`:""}</span>`:""}
+  ${pills3(CHECKS.map(([k,n])=>[n,WORD[i.st[k]],i.st[k]]))}</span></button></div>`}
+function updates(){const all=latestItems();
+ const items=latestFilter==="all"?all:all.filter(i=>i.touched.has(latestFilter));
+ const fol=items.filter(i=>i.followed),rest=items.filter(i=>!i.followed);
+ return `<div class="scroll" data-testid="latest"><div class="head">${headGear()}<h1>Latest</h1></div>
+ <div class="graphbar listbar" role="group" aria-label="Latest filters">
+  ${[["all","All"],["formal_check","Formal"],["statement_match","Statement"],["peer_review","Peer review"]].map(([k,n])=>
+   `<button class="gchip ${latestFilter===k?"on":""}" data-latest-filter="${k}" data-testid="latest-filter-${k}" aria-pressed="${latestFilter===k}">${n}</button>`).join("")}</div>
  ${followChangesHTML()}
  ${fol.length?`<div class="eyebrow">FOLLOWING</div>${fol.map(latestCard).join("")}<div class="eyebrow">EVERYTHING ELSE</div>`:""}
- ${rest.map(latestCard).join("")}
- <p class="small" style="padding:4px 24px 24px">The catalogue counts, the Sutherland summary and the lab's dated history headings are in Labs, under Catalogue details.</p></div>`}
+ ${rest.map(latestCard).join("")||`<p class="small" style="padding:6px 24px 24px">No items.</p>`}
+ </div>`}
+function followChangesHTML(){if(!FOLLOW_CHANGES.length)return "";
+ return `<div class="card pad changed" data-testid="follow-changes"><b>${ic("notifications","inl")} Changed since your last visit</b>
+  ${FOLLOW_CHANGES.map(key=>{const[k,id]=key.split(":"),chk=checksOf(key);if(!chk)return "";
+   return `<div style="margin-top:10px"><div style="font-weight:600;font-size:14.5px">${esc(FOLLOW_LABEL[k]?FOLLOW_LABEL[k](id):id)}</div>
+   <div style="margin-top:6px">${pills3(chk.map(([n,w,st])=>[n,w,st]))}</div></div>`}).join("")}</div>`}
 
 let listFilter="all",listLimit=80,listQuery="";
 function catalogueListHTML(){
@@ -621,7 +668,7 @@ function catalogueListHTML(){
  <div class="card">${fs.slice(0,listLimit).map(familyRow).join("")||`<div class="row"><span class="small">No family matches. Unmapped Comparator challenges stay in the pool, never guessed onto a family.</span></div>`}</div>
  ${fs.length>listLimit?`<div style="padding:0 16px 14px"><button class="widebtn" data-list-more="1" data-testid="list-more">Show more · ${listLimit} of ${fs.length}</button></div>`:""}`}
 function claims(){return `<div class="scroll"><div class="head">${headGear()}<h1>Results</h1>
- <div class="sub" data-testid="claims-counts">${D.claims.length} promoted claims · 1 collection · ${FAMS.length} catalogue families · no scores. Extended Riemann, ${safeMath("abc")} and Schanuel sit inside families 384, 383 and 382 and are never double-counted.</div></div>
+ <div class="sub" data-testid="claims-counts">${D.claims.length} promoted claims · 1 collection · ${FAMS.length} catalogue families · Extended Riemann, ${safeMath("abc")} and Schanuel sit inside families 384, 383 and 382 — never double-counted.</div></div>
  <div class="eyebrow">PROMOTED CLAIMS</div>
  <div class="claimsgrid">${D.claims.map(c=>claimCard(c)).join("")}</div>${(D.collections||[]).map(collectionCard).join("")}
  <div class="eyebrow">FULL OPENAI CATALOGUE · LIST EQUIVALENT OF THE GRAPH</div>
@@ -637,21 +684,30 @@ function claims(){return `<div class="scroll"><div class="head">${headGear()}<h1
 function initClaims(){const q=$("#lq");if(!q)return;
  q.addEventListener("input",e=>{listQuery=e.target.value;listLimit=80;$("#catlist").innerHTML=catalogueListHTML()})}
 
-function labs(){const st=D.claims.filter(c=>c.lab_id==="openai").map(c=>stateAt(c));
- return `<div class="scroll"><div class="head">${headGear()}<h1>Labs</h1><div class="sub">Labs and collaborations · no ranking, no scores, no reliability percentage</div></div>
- <div class="card"><button data-go="lab" style="display:block;width:100%"><span class="hero" style="display:block;height:150px"><img src="assets/zeta-3d.png" alt=""></span>
- <span style="display:flex;gap:14px;align-items:center;padding:18px"><span class="mono">OAI</span>
- <span style="flex:1"><span class="title">OpenAI</span><span class="small" style="display:block" data-testid="lab-counts">${FAMS.length} families · ${N_MSS()} manuscripts · ${DISCIPLINES.length} disciplines · 3 promoted claims inside them · Lean</span>
- <span style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px"><span class="chip">${LEAN_FAMS} have Lean code</span>
- <span class="chip">${WAIT_FAMS} formal-waiting</span><span class="chip chk">${SUTH_FAMS.length} Sutherland-checked families</span>
- <span class="chip">${st.filter(s=>s.formal_check==="passed").length} promoted formal passed</span><span class="chip">peer unverified</span></span></span>${CHEV}</span></button></div>
- ${(D.collections||[]).map(collectionCard).join("")}
- <div class="card"><button class="row" data-claim-open="equational-theories-2025"><span class="mono">ETP</span><span style="flex:1"><b>Equational Theories Project</b><div class="small">Classical automation · human collaboration · Lean · formal partial, graph extension external to Lean</div></span>${CHEV}</button></div>
+let labFilter="all";
+function statGrid(stats){return `<span class="statgrid">${stats.map(([n,l])=>`<span><b>${n}</b><span>${l}</span></span>`).join("")}</span>`}
+function labs(){const coll=(D.collections||[])[0],etp=claim("equational-theories-2025");
+ return `<div class="scroll"><div class="head">${headGear()}<h1>Labs</h1></div>
+ <div class="graphbar listbar" role="group" aria-label="Labs filters">
+  ${[["all","All sources"],["labs","Labs"],["checkers","Checkers"]].map(([k,n])=>
+   `<button class="gchip ${labFilter===k?"on":""}" data-lab-filter="${k}" data-testid="lab-filter-${k}" aria-pressed="${labFilter===k}">${n}</button>`).join("")}</div>
+ <div data-labsec="labs" ${labFilter==="checkers"?"hidden":""}>
+ <div class="card"><button data-go="lab" style="display:block;width:100%">
+  <span class="artbanner" style="display:block;height:104px;background:linear-gradient(120deg,#101828,#1F3A5F 58%,#0E4D5C)"><span class="artname">OpenAI</span></span>
+  <span style="display:block;padding:14px 17px 16px">${statGrid([[N_MSS(),"manuscripts"],[FAMS.length,"families"],[DISCIPLINES.length,"fields"]])}</span></button></div>
+ ${coll?collectionCard(coll):""}
+ <div class="card"><button data-claim-open="${etp.id}" style="display:block;width:100%">${artBanner("\\diamond","Mathematical logic",104)}
+  <span style="display:block;padding:14px 17px 16px"><span class="title" style="display:block;margin-bottom:10px">Equational Theories Project</span>
+  ${statGrid([[etp.challenges.length,etp.challenges.length===1?"challenge":"challenges"],[eventsFor(etp.id).length,"recorded events"],[etp.resources.length,"primary resources"]])}</span></button></div>
+ </div>
+ <div data-labsec="checkers" ${labFilter==="labs"?"hidden":""}>
  <div class="eyebrow">INDEPENDENT CHECKERS</div><div class="card">
  ${D.actors.filter(a=>a.kind==="person").map(a=>`<button class="row" data-checker="${a.id}"><span class="mono" style="background:var(--chip);color:var(--chip-txt)">${esc(a.name.split(" ").map(x=>x[0]).join(""))}</span>
   <span style="flex:1"><b>${esc(a.name)}</b><div class="small">${esc(a.affiliation)}${a.id==="sutherland-andrew"?` · ${SUTH_FAMS.length} OpenAI families, ${SUTH_CH} challenges`:""}</div></span>${CHEV}</button>`).join("")}</div>
+ </div>
  <div style="margin:0 16px 20px">${DETAILS("labs-details",catalogueCountsCard()+sutherlandCard()+historyHeadings(),"Catalogue details")}</div>
 </div>`}
+
 function lab(){return `<div class="scroll"><div class="head"><button class="back" data-back="1">${ic("arrow-back")}Labs</button>
  <div style="display:flex;gap:14px;align-items:center"><span class="mono">OAI</span><div><h1>OpenAI</h1>
  <div class="sub">${FAMS.length} families · ${N_MSS()} manuscripts · <span class="chip">Lean</span> · ${SNAPSHOT_LINE}</div></div></div></div>
@@ -682,12 +738,13 @@ function checker(id){const a=actor(id),evs=D.events.filter(e=>e.actor_id===id);
  <div class="eyebrow">RECORDED CHECKS ON PROMOTED CLAIMS</div><div class="card">${evs.map(e=>`<button class="row" data-claim-open="${e.claim_id}">
   <span style="flex:1"><b>${prose(claim(e.claim_id).title)}</b><div class="small">${fmt(e.event_at)} · ${prose(e.summary)}</div></span>${CHEV}</button>`).join("")}</div></div>`}
 
-function collectionCard(x){const a=CAT.alpoge_collection||{},k=a.counts||{};
+function collectionCard(x){const a=CAT.alpoge_collection||{},k=a.counts||{},st=collectionStates(x);
  return `<div class="card"><button data-collection="${x.id}" style="display:block;width:100%">
  <span class="hero" style="display:block;height:120px"><img src="assets/collection.png" alt="Computed schematic of 41 statements"></span>
  <span style="display:block;padding:15px 17px"><span class="title">${esc(x.title)}</span>
- <span class="small" style="display:block;margin:5px 0 10px">One collection · ${k.published_statements||41} published statements · ${k.target_theorems_reported||59} target theorems · ${k.further_listed||62} further listed, ${k.further_standalone||60} standalone · not an Anthropic entry</span>
- <span style="display:flex;gap:7px;flex-wrap:wrap"><span class="chip">Formal passed · readable edition</span><span class="chip">Statement unverified</span><span class="chip">Peer unverified</span></span></span></button></div>`}
+ <span class="small" style="display:block;margin:5px 0 11px">${k.published_statements||41} published statements · ${k.target_theorems_reported||59} target theorems · ${k.further_listed||62} further listed</span>
+ ${pills3(CHECKS.map(([kk,n])=>[n,WORD[st[kk]],st[kk]]))}</span></button></div>`}
+
 function collectionScreen(id){const x=byId(D.collections,id),a=CAT.alpoge_collection||{},k=a.counts||{};
  const items=a.published_statements||[],further=a.further_theorems||[],ex=explainerFor("collection",id);
  const details=`
@@ -714,7 +771,7 @@ function collectionScreen(id){const x=byId(D.collections,id),a=CAT.alpoge_collec
  <p class="small" style="margin-top:6px">${prose(x.further.note)}</p>
  ${further.map(i=>`<details class="msitem"><summary>${esc(i.name)}${i.standalone_statement?"":` <span class="chip">conditional, no standalone statement</span>`}</summary>
    <p class="small" style="margin-top:7px">${esc(i.editorial_group||"")} · edition-chosen name and statement, not announced by the authors.<br>
-   Formal: ${esc(i.formal_check||"")} · Statement: ${esc(i.statement_match||"")} · Peer: ${esc(i.peer_review||"")}${i.notes?"<br>"+prose(i.notes):""}</p></details>`).join("")}</div>
+   Formal: ${esc(i.formal_check||"")} · Statement: ${prose(i.statement_match||"")} · Peer: ${esc(i.peer_review||"")}${i.notes?"<br>"+prose(i.notes):""}</p></details>`).join("")}</div>
  <div class="eyebrow">PRIMARY RESOURCES</div><div class="card">${(a.sources?.length?a.sources.map(u=>({label:u,url:u})):x.resources).map(r=>`<div class="row"><a style="flex:1" href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.label)}${EXT}</a></div>`).join("")}</div>`;
  const groups=[...new Set(items.map(i=>i.field_group_rubinstein).filter(Boolean))];
  const stmt=`<div class="eyebrow">THE STATEMENTS</div><div class="card pad" data-gloss-scope><p>${k.published_statements||41} published statements in ${groups.length} groups. Each is a Lean statement with its own Formal, Statement and Peer review states.</p>
@@ -733,13 +790,14 @@ function collectionScreen(id){const x=byId(D.collections,id),a=CAT.alpoge_collec
   ${D.claims.filter(c=>c.lab_id==="openai").map(c=>`<button class="row" data-claim-open="${c.id}"><span class="lic">${ic("star")}</span><span style="flex:1"><b>${prose(c.title)}</b><span class="small" style="display:block">A separate OpenAI claim on related territory</span></span>${CHEV}</button>`).join("")}</div>
  ${DETAILS("collection-details",details)}</div>`}
 
-function claimScreen(id){const c=claim(id),st=stateAt(c),evs=eventsFor(id),sv=c.statement_view||{},ex=explainerFor("claim",id),disc=claimDisc(c);
+function claimScreen(id){const c=claim(id),st=stateAt(c),evs=eventsFor(id),sv=c.statement_view||{},ex=explainerFor("claim",id),disc=claimDisc(c),a=art(c);
  const trust=[...evs].reverse().find(e=>(e.trust_base||[]).length);
  const lag=STAGES.slice(1).map(([k,n])=>{const ch=st.changes[k];
   return `<div class="row"><b style="flex:1">${n}</b><span class="small">${ch?WORD[ch.to]+" · "+fmt(ch.event.event_at)+" ("+Math.max(0,Math.round((new Date(ch.event.event_at)-new Date(st.released.event_at))/36e5))+" h after release)":"Waiting · "+daysAt({until:LATEST,lastChange:null,released:st.released})+" days since release"}</span></div>`}).join("");
  const famN=FAMILY_OF_CLAIM[c.id],fam=famN?FAMS.find(f=>f.family_number===famN):null;
  const details=`
  <p class="small" style="margin:4px 8px 12px">${esc(c.lab)} · <span class="chip">${esc(c.proof_assistant)}</span> · ${plural(c.challenges.length,"challenge")} · ${daysAt(st)} days at this stage${famN?` · catalogue family ${famN}`:""}</p>
+ <div class="card"><div class="hero ${a.ms?"ms":""}"><img src="${a.img}" alt="${esc(a.alt)}"><span class="badge">${esc(a.cap)}</span></div></div>
  <div class="card pad"><div style="display:flex;justify-content:space-between;margin-bottom:14px"><b>Progress</b><span class="small">Milestones, not a percentage · tap a stage</span></div>
  ${bar(c,st,true,true)}
  <div class="wait"><span class="dot"></span><div><b>Waiting on</b><div class="small">${waitingOn(st)} · peer review none found through ${fmt(D.meta.data_date)}</div></div></div></div>
@@ -767,9 +825,9 @@ function claimScreen(id){const c=claim(id),st=stateAt(c),evs=eventsFor(id),sv=c.
  <div class="head"><div class="appbar"><button class="back" data-back="1">${ic("arrow-back")}Back</button><span style="flex:1"></span>${followBtn("claim:"+id)}${shareBtn("claim",id)}</div>
  <h1>${prose(c.title)}</h1>${ex?`<p class="headline" data-gloss-scope>${prose(ex.headline)}</p>`:""}
  <div class="sub">${esc(c.lab)} · ${ROLE[c.ai_role.primary]||""}${st.released?` · released ${fmt(st.released.event_at,true)}`:""}</div></div>
+ ${artBanner(a.glyph,disc,150)}
  ${standsClaim(c,st)}
  ${student()?statement+why:why+statement}
- <div class="card"><div class="hero ${art(c).ms?"ms":""}"><img src="${art(c).img}" alt="${esc(art(c).alt)}"><span class="badge">${esc(art(c).cap)}</span></div></div>
  <div class="eyebrow">RELATED</div><div class="card">
   <button class="row" data-disc="${slug(disc)}"><span class="lic">${ic("school")}</span><span style="flex:1"><b>${esc(disc)}</b><span class="small" style="display:block">Discipline guide</span></span>${CHEV}</button>
   ${fam?`<button class="row" data-family="${fam.id}" data-testid="claim-family-link"><span class="lic">${ic("hub")}</span><span style="flex:1"><b>${texProse(fam.title_tex_verbatim_overview)}</b><span class="small" style="display:block">This claim sits inside that family of the lab's catalogue. The family page has every manuscript and checker record, with no family verdict. Not double-counted.</span></span>${CHEV}</button>`:""}
@@ -846,34 +904,24 @@ function explainerHTML(e,{fallbackDisc}={}){
    Unverified is "not found yet", never "none exists". */
 const CHECKS=[["formal_check","Formal","formal-check"],["statement_match","Statement","statement-match"],["peer_review","Peer review","peer-review"]];
 const ST_ICON={passed:"check",partial:"contrast",unverified:"schedule",failed:"close",disputed:"warning",listed:"code"};
-const SENT={
- formal_check:{passed:"A computer checked every step of the formal proof.",partial:"A computer has checked part of the formal proof.",unverified:"No computer check of the proof has been found yet.",failed:"A computer check of the proof failed.",disputed:"The computer check is disputed."},
- statement_match:{passed:"Someone confirmed the formal statement matches the problem as mathematicians state it.",partial:"The formal statement has only been partly matched to the problem as mathematicians state it.",unverified:"No check that the formal statement matches the famous problem has been found yet.",failed:"The formal statement was found not to match the famous problem.",disputed:"Whether the formal statement matches the famous problem is disputed."},
- peer_review:{passed:"Experts in the field have reviewed and accepted it.",partial:"Expert review is under way.",unverified:"No expert peer review has been found yet.",failed:"Expert review did not accept it.",disputed:"Experts disagree about it."}};
-function checkChip(k,name,gid,word,state,ctx=""){
- return `<button class="stchip ${state}" data-gloss="${gid}" ${ctx} data-testid="stchip-${k}" aria-label="${name}: ${esc(word)}. What does ${name} mean?">
-  <span class="stic">${ic(ST_ICON[state]||"schedule","sm")}</span><span class="stw"><b>${name}</b><span>${esc(word)}</span></span>${ic("info","inl")}</button>`}
-function standsHTML(chips,sentence){return `<div class="stands" data-testid="where-it-stands">
- <div class="eyebrow" style="margin:0 0 10px">WHERE IT STANDS</div><div class="stchips">${chips}</div>
- <p class="standsum" data-testid="stands-summary">${sentence}</p></div>`}
+/* Where it stands: three separate check rows — icon, name, one status
+   word, in colour. No sentence, no merged verdict (brief v3 strip list). */
+function checkRow(k,name,gid,word,state,ctx=""){
+ return `<button class="stchip chkrow ${state}" data-gloss="${gid}" ${ctx} data-testid="stchip-${k}" aria-label="${name}: ${esc(word)}. What does ${name} mean?">
+  <span class="stic">${ic(ST_ICON[state]||"schedule")}</span><b>${name}</b><span class="stword">${esc(word)}</span></button>`}
+function standsHTML(rows){return `<div class="stands" data-testid="where-it-stands">${rows}</div>`}
 function standsClaim(c,st){
- return standsHTML(CHECKS.map(([k,n,g])=>checkChip(k,n,g,WORD[st[k]],st[k],`data-claim="${c.id}" data-check="${k}"`)).join(""),
-  CHECKS.map(([k])=>SENT[k][st[k]]).join(" "))}
+ return standsHTML(CHECKS.map(([k,n,g])=>checkRow(k,n,g,WORD[st[k]],st[k],`data-claim="${c.id}" data-check="${k}"`)).join(""))}
 function standsFamily(f){const ch=checkedCount(f),stmt=Array.isArray(f.tracks_display?.statement_match);
- const sent=[f.formal_artifact_doc_exists?"The lab published Lean code for this family.":"No Lean code is listed for this family yet.",
-  ch?`An independent checker has records for ${plural(ch,"named challenge")} in it, not for the family as a whole.`:"No independent check of it has been found yet.",
-  stmt?"Some statement evidence exists for named challenges.":"",SENT.peer_review.unverified].filter(Boolean).join(" ");
  return standsHTML(
-  checkChip("formal_check","Formal","formal-check",f.formal_artifact_doc_exists?(ch?"Has Lean code · some records":"Has Lean code"):"No Lean code listed",f.formal_artifact_doc_exists?"listed":"unverified")+
-  checkChip("statement_match","Statement","statement-match",stmt?"Records for named challenges":"Waiting",stmt?"partial":"unverified")+
-  checkChip("peer_review","Peer review","peer-review","Waiting","unverified"),sent)}
+  checkRow("formal_check","Formal","formal-check",f.formal_artifact_doc_exists?"Listed":"Not listed",f.formal_artifact_doc_exists?"listed":"unverified")+
+  checkRow("statement_match","Statement","statement-match",stmt?"Partial":"Not found",stmt?"partial":"unverified")+
+  checkRow("peer_review","Peer review","peer-review","Not found","unverified"))}
 function collectionStates(x){const items=x.items||[],agg=k=>items.length&&items.every(i=>i[k]==="passed")?"passed":
  items.some(i=>i[k]==="passed"||i[k]==="partial")?"partial":"unverified";
  return{formal_check:agg("formal_check"),statement_match:agg("statement_match"),peer_review:agg("peer_review")}}
 function standsCollection(x){const st=collectionStates(x),n=(x.items||[]).length;
- return standsHTML(CHECKS.map(([k,nm,g])=>checkChip(k,nm,g,WORD[st[k]]+(k==="formal_check"&&st[k]==="passed"?` · all ${n}`:""),st[k])).join(""),
-  CHECKS.map(([k])=>SENT[k][st[k]]).join(" ")+` Each of the ${n} statements carries its own three checks.`)}
-
+ return standsHTML(CHECKS.map(([k,nm,g])=>checkRow(k,nm,g,WORD[st[k]]+(k==="formal_check"&&st[k]==="passed"?` · all ${n}`:""),st[k])).join(""))}
 /* One bottom sheet for glossary terms and check explainers. */
 function sheetEls(){let s=$("#sheet");if(!s){const sc=document.createElement("div");sc.id="scrim";sc.hidden=true;sc.dataset.closeSheet="1";
  s=document.createElement("div");s.id="sheet";s.setAttribute("role","dialog");s.setAttribute("aria-modal","true");s.dataset.testid="sheet";s.hidden=true;
@@ -918,7 +966,7 @@ function glossaryListHTML(){const q=glQuery.trim().toLowerCase();
  return Object.entries(groups).map(([l,arr])=>`<div class="eyebrow">${l}</div><div class="card">${arr.map(g=>`<button class="row" data-gloss="${g.id}" data-testid="gloss-row-${g.id}">
   <span style="flex:1;min-width:0"><b>${esc(g.term)}</b><span class="small" style="display:block">${prose(g.short)}</span></span>${CHEV}</button>`).join("")}</div>`).join("")}
 function glossaryScreen(){return `<div class="scroll" data-testid="glossary"><div class="head"><div class="appbar"><button class="back" data-back="1">${ic("arrow-back")}Back</button></div>
- <h1>Glossary</h1><div class="sub">${GL.length} terms · plain definitions, editorial, not evidence</div></div>
+ <h1>Glossary</h1><div class="sub">${GL.length} terms</div></div>
  <div class="graphbar listbar"><label class="searchwrap" style="flex:1">${ic("search")}<input id="glq" type="search" placeholder="Search terms" aria-label="Search the glossary" value="${esc(glQuery)}" autocomplete="off" data-testid="glossary-search"></label></div>
  <div id="gllist">${glossaryListHTML()}</div></div>`}
 function initGlossary(){const q=$("#glq");if(q)q.addEventListener("input",e=>{glQuery=e.target.value;$("#gllist").innerHTML=glossaryListHTML()})}
@@ -948,8 +996,7 @@ function primerNext(){const c=$("#pcards");if(!c)return;const i=primerIndex();
  c.scrollTo({left:(i+1)*c.clientWidth,behavior:REDUCED.matches?"auto":"smooth"});setTimeout(primerSync,REDUCED.matches?0:380)}
 function primerDone(){save({primerSeen:true});if(depth>0)history.back();else navigate({name:"map"},{replace:true,dir:"back"})}
 
-function learnScreen(){return `<div class="scroll" data-testid="learn"><div class="head">${headGear()}<h1>Learn</h1>
- <div class="sub">Short, plain explanations. Nothing to test you on, nothing to score.</div></div>
+function learnScreen(){return `<div class="scroll" data-testid="learn"><div class="head">${headGear()}<h1>Learn</h1></div>
  <div class="card"><button class="row" data-go="primer" data-testid="learn-primer"><span class="lic">${ic("school")}</span>
   <span style="flex:1"><b>How AI proofs get checked</b><span class="small" style="display:block">Five short cards · about two minutes</span></span>${CHEV}</button>
   <button class="row" data-go="glossary" data-testid="learn-glossary"><span class="lic">${ic("menu-book")}</span>
@@ -962,7 +1009,7 @@ function learnScreen(){return `<div class="scroll" data-testid="learn"><div clas
  <div class="eyebrow">DISCIPLINE GUIDES · ${DISCIPLINES.length}</div>
  <div class="card">${[...DISCIPLINES].sort().map(d=>{const e=discExplainer(d);return `<button class="row" data-disc="${slug(d)}" data-testid="disc-row-${slug(d)}">
   <span style="flex:1;min-width:0"><b>${esc(d)}</b><span class="small" style="display:block">${e?prose(e.headline):""}</span></span>${CHEV}</button>`}).join("")}</div>
- <p class="small" style="padding:4px 24px 20px">Explainers and definitions are editorial. They help you read the evidence; they are never part of it.</p></div>`}
+</div>`}
 
 /* Discipline guide: plain intro, the courses it connects to, its
    explainer-backed results first, then the rest of the catalogue in it. */
@@ -1013,9 +1060,7 @@ function checkFollowChanges(){const sigs={...(SAVED.followSig||{})};FOLLOW_CHANG
  const ln=plugin("LocalNotifications");
  if(ln&&FOLLOW_CHANGES.length)safe(ln.schedule({notifications:FOLLOW_CHANGES.slice(0,5).map((key,i)=>{const[k,id]=key.split(":");
   return{id:1000+i,title:"Check updated: "+(FOLLOW_LABEL[k]?FOLLOW_LABEL[k](id):id),body:(checksOf(key)||[]).map(x=>x[0]+": "+x[1]).join(" · "),extra:{key}}})}))}
-function followChangesHTML(){if(!FOLLOW_CHANGES.length)return "";
- return `<div class="card pad changed" data-testid="follow-changes"><b>${ic("notifications","inl")} Changed since your last visit</b>
-  ${FOLLOW_CHANGES.map(key=>{const[k,id]=key.split(":");return `<p class="small" style="margin-top:6px">${esc(FOLLOW_LABEL[k]?FOLLOW_LABEL[k](id):id)}: ${(checksOf(key)||[]).map(x=>esc(x[0]+" "+x[1])).join(" · ")}</p>`}).join("")}</div>`}
+/* (followChangesHTML lives with the Latest section above.) */
 
 /* Share card: 1080×1350 PNG drawn on a canvas. All three checks, always. */
 async function shareCard(kind,id){const key=kind+":"+id,checks=checksOf(key);if(!checks)return;
@@ -1034,7 +1079,7 @@ async function shareCard(kind,id){const key=kind+":"+id,checks=checksOf(key);if(
   x.fillStyle="#E8E9EC";x.font=`700 44px ${F}`;x.fillText(n,225,y+68);
   x.fillStyle="#B9C0CF";x.font=`400 36px ${F}`;x.fillText(word,225,y+116);y+=180}
  x.fillStyle="#A8ADB9";x.font=`400 30px ${F}`;
- x.fillText("Three separate checks, never a score. Data "+fmt(D.meta.data_date,true)+".",90,1260);
+ x.fillText("Data "+fmt(D.meta.data_date,true)+" · AI Formal Proof Tracker",90,1260);
  const blob=await new Promise(r=>cv.toBlob(r,"image/png"));const name=`tracker-${slug(title).slice(0,40)}.png`;
  const text=`${title}: ${checks.map(c=>c[0]+" "+c[1]).join(" · ")} (AI Formal Proof Tracker, data ${fmt(D.meta.data_date,true)})`;
  window.__TRACKER_LAST_SHARE__={name,text,checks:checks.map(c=>c[0]+":"+c[1]),size:blob?.size||0};
@@ -1052,25 +1097,6 @@ function leanPeek(c){const e=explainerFor("claim",c.id);if(!e||!(e.lean_peek||[]
   ${e.lean_peek.map(l=>`<div class="lpline"><pre>${esc(l.code)}</pre><p class="small">${prose(l.note)}</p></div>`).join("")}
   <p class="small exnote">The code is copied verbatim from the pinned challenge file. The notes are plain-language readings, not a check; the Lean file is the authority.</p></div>`}
 
-/* Map tour: three coach marks on the first visit to Explore. */
-const TOUR=[
- {sel:"#gcanvas",title:"Clusters are fields of maths",text:"Each cluster is one discipline. The number in its centre counts the results in it. Tap a cluster to zoom in, then tap a dot for a preview."},
- {sel:"#glegend",title:"What the dots mean",text:"A filled dot has Lean code or other formal evidence. A ring is still waiting. An outer ring marks independent checker records or a promoted claim."},
- {sel:".graphbar",title:"Filter and search",text:"Show only results with formal evidence, or only those waiting. Search for a problem, a manuscript or a challenge. 3D shows the same map in depth."}];
-let tourStep=-1;
-const tourOpen=()=>tourStep>=0&&!!$("#tour");
-function startTour(){if(SAVED.tourSeen||view.name!=="map"||tourOpen())return;tourStep=0;drawTour()}
-function drawTour(){let el=$("#tour");const s=TOUR[tourStep],t=s&&$(s.sel);if(!s||!t){endTour();return}
- if(!el){el=document.createElement("div");el.id="tour";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.dataset.testid="tour";document.body.appendChild(el)}
- const r=t.getBoundingClientRect(),pad=6,vh=innerHeight,below=r.top+r.height/2<vh/2;
- el.innerHTML=`<div class="tourspot" style="left:${r.left-pad}px;top:${r.top-pad}px;width:${r.width+pad*2}px;height:${r.height+pad*2}px"></div>
-  <div class="tourbubble" style="${below?`top:${Math.min(r.bottom+16,vh-240)}px`:`bottom:${Math.max(vh-r.top+16,16)}px`}" aria-live="polite">
-   <div class="small">${tourStep+1} of ${TOUR.length}</div><b>${s.title}</b><p class="small" style="margin-top:6px;color:var(--txt)">${s.text}</p>
-   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><button class="textbtn" data-tour-skip="1">Skip</button>
-   <button class="filledbtn" data-tour-next="1" data-testid="tour-next" style="width:auto;padding:0 22px">${tourStep===TOUR.length-1?"Done":"Next"}</button></div></div>`;
- const b=el.querySelector("[data-tour-next]");if(b)b.focus({preventScroll:true})}
-function tourNext(){tourStep++;if(tourStep>=TOUR.length)endTour();else drawTour()}
-function endTour(){tourStep=-1;const el=$("#tour");if(el)el.remove();save({tourSeen:true})}
 
 /* ---------- Settings ---------- */
 const APP_VERSION=CFG.version||"";
@@ -1136,7 +1162,6 @@ function navigate(v,{replace=false,dir}={}){
  try{history[replace?"replaceState":"pushState"]({v,tab,depth},"",hashOf(v))}catch(e){}
  show(dir||(toTab?"tab":"fwd"))}
 function goBack(fromSystem){
- if(tourOpen()){endTour();return}
  if(sheetOpen()){closeSheet();return}
  if(previewOpen()){closePreview();return}
  const sc=$("#gresults");if(sc&&!sc.hidden&&$("#gq")){$("#gq").value="";$("#gq").dispatchEvent(new Event("input"));return}
@@ -1192,15 +1217,15 @@ function render(scrollTop=true){
  if(v.name==="primer")initPrimer();
  document.body.classList.toggle("immersive",v.name==="primer");
  closeSheet();linkGlossary($("#app"));
- if(tourOpen()&&v.name!=="map")endTour();
- if(v.name==="map"&&!SAVED.tourSeen)setTimeout(startTour,450);
  const hi=$("#humaninfo");if(hi)hi.onclick=()=>{humanInfo=!humanInfo;render(false)};
  if(scrollTop){const s=mainScrollEl();if(s)s.scrollTop=0}}
 
 document.addEventListener("click",e=>{
- const t=e.target.closest("[data-tab],[data-claim-open],[data-stage],[data-human],[data-go],[data-checker],[data-collection],[data-layer],[data-family],[data-list-filter],[data-list-more],[data-back],[data-close-preview],[data-theme-opt],[data-reset-saved],[data-gloss],[data-close-sheet],[data-disc],[data-primer-next],[data-primer-done],[data-primer-card],[data-level-opt],[data-follow],[data-share],[data-tour-next],[data-tour-skip]");if(!t)return;
- if(t.dataset.tourNext){tourNext();return}
- if(t.dataset.tourSkip){endTour();return}
+ const t=e.target.closest("[data-tab],[data-claim-open],[data-stage],[data-human],[data-go],[data-checker],[data-collection],[data-layer],[data-family],[data-list-filter],[data-list-more],[data-back],[data-close-preview],[data-theme-opt],[data-reset-saved],[data-gloss],[data-close-sheet],[data-disc],[data-primer-next],[data-primer-done],[data-primer-card],[data-level-opt],[data-follow],[data-share],[data-latest-filter],[data-lab-filter]");if(!t)return;
+ if(t.dataset.latestFilter){latestFilter=t.dataset.latestFilter;render(false);return}
+ if(t.dataset.labFilter){labFilter=t.dataset.labFilter;
+  document.querySelectorAll("[data-labsec]").forEach(sec=>{sec.hidden=(labFilter==="labs"&&sec.dataset.labsec==="checkers")||(labFilter==="checkers"&&sec.dataset.labsec==="labs")});
+  document.querySelectorAll("[data-lab-filter]").forEach(x=>{const on=x.dataset.labFilter===labFilter;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});return}
  if(t.dataset.follow){toggleFollow(t.dataset.follow);return}
  if(t.dataset.share){const[k,...rest]=t.dataset.share.split(":");shareCard(k,rest.join(":"));return}
  if(t.dataset.closeSheet){closeSheet();return}
@@ -1252,7 +1277,7 @@ document.addEventListener("pointerdown",e=>{if(REDUCED.matches)return;
 /* Keyboard: Esc closes the preview or search, "/" focuses search. */
 document.addEventListener("keydown",e=>{
  const typing=/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||"");
- if(e.key==="Escape"){if(tourOpen()){endTour();e.preventDefault()}else if(sheetOpen()){closeSheet();e.preventDefault()}else if(previewOpen()){closePreview();e.preventDefault()}else if(typing)document.activeElement.blur()}
+ if(e.key==="Escape"){if(sheetOpen()){closeSheet();e.preventDefault()}else if(previewOpen()){closePreview();e.preventDefault()}else if(typing)document.activeElement.blur()}
  else if(e.key==="/"&&!typing){const q=$("#gq")||$("#lq");if(q){q.focus();e.preventDefault()}}});
 
 /* Lazy detail bundle (manuscripts, challenge configs): refresh only the
@@ -1266,19 +1291,20 @@ window.__TRACKER_DETAIL_READY__=()=>{const X=window.TRACKER_DETAIL;if(!X||DETAIL
 /* Unobtrusive QA hooks: state and node screen positions, no data mutation
    beyond the same navigation a tap would do. */
 window.__TRACKER_QA__={
- state:()=>({view:view.name,id:view.id||null,tab,depth,hash:location.hash,mode:G.mode,filter:G.filter,query:G.query,
+ state:()=>({view:view.name,id:view.id||null,tab,depth,hash:location.hash,mode:"2d",filter:G.filter,disc:G.disc,query:G.query,
   nodes:GNODES.length,families:FAMS.length,manuscripts:N_MSS(),disciplines:DISCIPLINES.length,detail:DETAIL,
   leanFamilies:LEAN_FAMS,waitingFamilies:WAIT_FAMS,visible:G.drawn,labels:G.labels,preview:previewOpen(),sheet:sheetOpen(),
-  level:SAVED.level||"simple",tour:tourOpen()?tourStep+1:0,follow:[...(SAVED.follow||[])],followChanges:[...FOLLOW_CHANGES],glossTerms:document.querySelectorAll("#app .gterm").length,
+  level:SAVED.level||"simple",tour:0,follow:[...(SAVED.follow||[])],followChanges:[...FOLLOW_CHANGES],glossTerms:document.querySelectorAll("#app .gterm").length,
   theme:document.documentElement.dataset.theme,
-  scale:+G.scale.toFixed(4),fit:+G.fit.toFixed(4),zoom:+(G.mode==="3d"?G.z3:G.scale/G.fit).toFixed(3),
-  ox:Math.round(G.ox),oy:Math.round(G.oy),ry:+G.ry.toFixed(3),rx:+G.rx.toFixed(3),z3:+G.z3.toFixed(3),sel:G.sel,cols:G_COLS,
+  scale:+G.scale.toFixed(4),fit:+G.fit.toFixed(4),zoom:+(G.scale/G.fit).toFixed(3),
+  ox:Math.round(G.ox),oy:Math.round(G.oy),ry:0,rx:0,z3:1,sel:G.sel!=null&&BALL[G.sel]?BALL[G.sel].n?.id||null:null,cols:0,
   snapshot:SNAPSHOT_LINE,commit:CAT_COMMIT}),
  nodes:()=>GNODES.map(n=>({id:n.id,kind:n.kind,num:n.num,d:n.d,lean:n.lean,leanDoc:n.leanDoc,waiting:n.waiting,formalEvidence:n.formalEvidence,checked:n.checked,
-  promoted:n.promoted||null,major:!!n.major,visible:gVisible(n),
+  promoted:n.promoted||null,major:!!n.major,recent:!!n.recent,visible:gVisible(n),
   x:n._p?Math.round(n._p.x):null,y:n._p?Math.round(n._p.y):null,r:n._r?+n._r.toFixed(1):null})),
- hubs:()=>DISCIPLINES.map(d=>({d,count:GNODES.filter(n=>n.d===d&&gVisible(n)).length,
-  x:HUBS[d]._p?Math.round(HUBS[d]._p.x):null,y:HUBS[d]._p?Math.round(HUBS[d]._p.y):null})),
+ hubs:()=>DISCIPLINES.map(d=>{const a=BALL[BIDX["disc:"+d]];return{d,count:GNODES.filter(n=>n.d===d&&gVisible(n)).length,
+  x:a&&a._p?Math.round(a._p.x):null,y:a&&a._p?Math.round(a._p.y):null}}),
+ brain:()=>({ball:BALL.length,edges:BEDGES.length,anchors:BALL.filter(p=>p.anchor).length,recent:GNODES.filter(n=>n.recent).length}),
  search:q=>{const r=runSearch(q);return{items:r.items.map(e=>e.id),pool:r.pool.map(c=>c.name)}},
  openFamily:id=>navigate({name:"family",id}),
  go:name=>navigate({name}),
@@ -1292,7 +1318,6 @@ window.__TRACKER_QA__={
  G.filter=["all","lean","waiting"].includes(SAVED.gfilter)?SAVED.gfilter:"all";
  listFilter=["all","lean","waiting"].includes(SAVED.listFilter)?SAVED.listFilter:"all";
  applyTheme();checkFollowChanges();
- addEventListener("resize",()=>{if(tourOpen())drawTour()});
  let wideWas=WIDE_PANE.matches;
  addEventListener("resize",()=>{if(WIDE_PANE.matches!==wideWas){wideWas=WIDE_PANE.matches;render(false)}});
  const fromHash=viewOfHash(location.hash);
