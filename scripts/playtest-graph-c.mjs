@@ -168,6 +168,8 @@ const scrollTo = (sel) => `document.querySelector(${JSON.stringify(sel)})?.scrol
  * B3 Phone default map / expected: all 17 hub labels / observed: 15 (Alg./Diff.
  *    geometry yielded to neighbours) and search placeholder clipped to "Searc".
  *    Fixed: shorter hub names, 8.5px phone hub labels, tighter phone chips.
+ *    (v3: hubs are gone — the brain has 17 tappable field chips instead, and
+ *    discipline counts come from the QA hubs() hook, anchors included.)
  * B4 Zoomed labels / expected: no text across major circles or under zoom buttons
  *    / observed: 013 label across 384 node, 358 under buttons. Fixed: circles
  *    reserved in collision, labels kept above the control row.
@@ -176,6 +178,9 @@ const scrollTo = (sel) => `document.querySelector(${JSON.stringify(sel)})?.scrol
  *    v1.1.0: drag right +120 moved the front node LEFT 239px (ry+=dx); drag
  *    down +110 moved it DOWN 124px (rx+=dy, already following). Fix: ry-=dx
  *    only. Asserted below from tracked front-node positions, both axes.
+ *    (v3: the map is 2D only — 3D and its spin are removed. The brain checks
+ *    below assert drift, neighbourhood selection and the recent-change pulse
+ *    population instead.)
  * B7 (v1.1.1, real device) title clipped at the top edge / expected: title
  *    fully below the status-bar inset / fix: CSS env(safe-area-inset-top)
  *    padding in the web app + native status-bar padding in the APK shell.
@@ -183,7 +188,10 @@ const scrollTo = (sel) => `document.querySelector(${JSON.stringify(sel)})?.scrol
  * B8 (v1.1.1, real device) Catalogue sheet ~1/3 of the screen, wall of
  *    text, graph cramped / fix: short visible note + collapsed <details>,
  *    smaller hubs and capped major nodes, hub labels yield to major circles
- *    and far-side 3D hub labels are skipped. */
+ *    and far-side 3D hub labels are skipped.
+ *    (v3: the sheet, the header block and the tour are deleted outright; the
+ *    brain takes the whole Explore screen and the catalogue audit text lives
+ *    in Labs > Details.) */
 async function main(){
  const [httpPort,cdpPort]=[await freePort(),await freePort()];
  const server=spawn("python3",["-m","http.server",String(httpPort),"--bind","127.0.0.1","--directory",join(ROOT,"www")],{stdio:"ignore"});
@@ -218,11 +226,10 @@ async function main(){
      for(let i=0;i<5;i++){await tapSel('[data-primer-next]',mobile);await sleep(420)}
      await cdp.waitFor(`document.querySelector("#gcanvas")`,"map after primer");
      check(label+" primer Done lands on Explore map",(await state()).view==="map");
-     await cdp.waitFor(`window.__TRACKER_QA__.state().tour===1`,"map tour step 1");
-     await cdp.shot(label+"-00b-tour.png");
-     for(let i=0;i<3;i++){await tapSel('[data-tour-next]',mobile);await sleep(200)}
-     check(label+" map tour: 3 coach marks, then gone and remembered",(await state()).tour===0&&!(await cdp.eval(`!!document.querySelector("#tour")`))&&
-       (await cdp.eval(`JSON.parse(localStorage.getItem("tracker.v2")).tourSeen`))===true); }
+     await cdp.shot(label+"-00b-brain.png");
+     check(label+" v3 Explore chrome: no tour, no header block, floating search + field chips",
+       !(await cdp.eval(`!!document.querySelector("#tour,.maphead,[data-testid=start-here],[data-testid=snapshot-details]")`))&&
+       await cdp.eval(`!!document.querySelector(".braintop .searchpill")&&document.querySelectorAll("[data-gdisc]").length===17`)); }
    await cdp.waitFor(`window.__TRACKER_QA__ && window.__TRACKER_QA__.state().detail`,"core + detail data"); await sleep(250);
    const loadMs=Date.now()-t0;
    // Fast start: index.html paints a skeleton and loads data only from boot.js after the first frame
@@ -231,18 +238,19 @@ async function main(){
    let s=await state(), t=await text();
    check(label+" load counts 382/380/752/17, 253/127",s.nodes===382&&s.families===380&&s.manuscripts===752&&s.disciplines===17&&s.leanFamilies===253&&s.waitingFamilies===127&&s.visible===382,JSON.stringify(s)+` load=${loadMs}ms`);
    const hubs=await cdp.eval(`window.__TRACKER_QA__.hubs()`);
-   check(label+" B3 all 17 hub labels drawn at default",s.labels===17,"labels="+s.labels);
-   check(label+" 17 hubs sum to 382",hubs.length===17&&hubs.reduce((a,h)=>a+h.count,0)===382,hubs.map(h=>h.count).join(","));
+   check(label+" brain: 17 discipline anchors, counts sum to 382, majors labelled at default",
+     hubs.length===17&&hubs.reduce((a,h)=>a+h.count,0)===382&&hubs.every(h=>h.x!=null)&&s.labels>=4,
+     hubs.map(h=>h.count).join(",")+" labels="+s.labels);
    const align=await cdp.eval(`[...document.querySelectorAll("#nav button")].map(d=>{const a=d.querySelector(".ic").getBoundingClientRect(),b=d.lastElementChild.getBoundingClientRect(),c=d.getBoundingClientRect();return{tab:d.innerText,pill:(a.left+a.right)/2,label:(b.left+b.right)/2,cell:(c.left+c.right)/2}})`);
    check(label+" nav: 5 tabs Explore/Latest/Results/Learn/Labs",align.map(a=>a.tab.trim()).join(",")==="Explore,Latest,Results,Learn,Labs",align.map(a=>a.tab.trim()).join(","));
    check(label+" nav centres aligned",align.length===5&&align.every(x=>Math.abs(x.pill-x.cell)<1&&Math.abs(x.label-x.cell)<1.5),JSON.stringify(align.map(x=>[+(x.pill-x.cell).toFixed(2),+(x.label-x.cell).toFixed(2)])));
-   check(label+" snapshot honesty: no slider/range, not scrubbed, unknown, never a pass",
-     await cdp.eval(`!document.querySelector("input[type=range],#timeline")`)&&/snapshot, not timeline-scrubbed/.test(await cdp.eval(`document.body.textContent`))&&/exact formalized-manuscript count unknown/.test(await cdp.eval(`document.body.textContent`))&&/never an independent pass/.test(await cdp.eval(`document.body.textContent`)));
-   check(label+" Explore: plain tagline + Start here row",/how far each has been checked/.test(t)&&await cdp.eval(`document.querySelectorAll("[data-testid=start-here] .startchip").length>=5`));
-   check(label+" B1 filter wording Lean/formal, 253+Alpöge/ETP no Lean doc",
-     await cdp.eval(`document.querySelector('[data-testid=filter-lean]').innerText.trim()==="Lean/formal"`)&&/Lean\/formal is those 253 plus Alpöge and ETP, which have formal evidence but no Lean doc/.test(await cdp.eval(`document.body.textContent`)));
-   const sheet=await cdp.eval(`(()=>{const d=document.querySelector('[data-testid=snapshot-details]'),cv=document.querySelector("#gcanvas").getBoundingClientRect();return{exists:!!d,open:d?d.open:null,canvasH:Math.round(cv.height)}})()`);
-   check(label+" B8 sheet explanation collapsed by default, graph has room",sheet.exists&&sheet.open===false&&(!mobile||sheet.canvasH>=450),JSON.stringify(sheet));
+   check(label+" Explore carries no audit chrome: no range input, no tagline, no About/Start-here",
+     await cdp.eval(`!document.querySelector("input[type=range],#timeline")`)&&
+     !/how far each has been checked|About this map/.test(t));
+   check(label+" brain filter chips: All / Formal / Waiting",
+     await cdp.eval(`[["all","All"],["lean","Formal"],["waiting","Waiting"]].every(([k,n])=>document.querySelector('[data-testid=filter-'+k+']').innerText.trim()===n)`));
+   const sheet=await cdp.eval(`(()=>{const cv=document.querySelector("#gcanvas").getBoundingClientRect();return{canvasH:Math.round(cv.height)}})()`);
+   check(label+" brain takes the whole Explore screen",(!mobile||sheet.canvasH>=600),JSON.stringify(sheet));
    const nonfam=await cdp.eval(`window.__TRACKER_QA__.nodes().filter(n=>n.kind!=="family")`);
    check(label+" Alpöge/ETP leanDoc null + formal evidence",nonfam.length===2&&nonfam.every(n=>n.leanDoc===null&&n.formalEvidence&&!n.waiting),JSON.stringify(nonfam));
    const drawMs=await cdp.eval(`(()=>{const a=performance.now();for(let i=0;i<30;i++)window.__TRACKER_GRAPH_DRAW__();return +((performance.now()-a)/30).toFixed(2)})()`);
@@ -272,12 +280,13 @@ async function main(){
      JSON.stringify(await cdp.eval(`window.__TRACKER_QA__.search("AffineBernstein")`)));
    await clearIn("#gq",mobile);
    check(label+" search cleared, results hidden",await cdp.eval(`document.querySelector("#gresults").hidden&&document.querySelector("#gq").value===""`));
-   // hub tap zooms + labels, then real node tap on family 383
+   // discipline chip filters the brain; tapping it again clears
+   await tapSel('[data-testid=disc-chip-number-theory]',mobile); s=await state();
+   check(label+" field chip filters brain to Number theory (36)",s.disc==="Number theory"&&s.visible===36,`disc=${s.disc} visible=${s.visible}`);
+   await cdp.shot(label+"-04-field-filter.png");
+   await tapSel('[data-testid=disc-chip-number-theory]',mobile); s=await state();
+   check(label+" field chip again clears the filter",s.disc===null&&s.visible===382,`visible=${s.visible}`);
    cr=await cdp.eval(rectOf("#gcanvas"));
-   const hub=(await cdp.eval(`window.__TRACKER_QA__.hubs()`)).find(h=>h.d==="Number theory");
-   mobile?await cdp.tap(cr.x+hub.x,cr.y+hub.y):await cdp.click(cr.x+hub.x,cr.y+hub.y); await sleep(300);
-   s=await state(); check(label+" hub tap zooms, labels appear",s.zoom>3&&s.labels>=8,`zoom=${s.zoom} labels=${s.labels}`);
-   await cdp.shot(label+"-04-hub-labels.png");
    let n383=(await cdp.eval(`window.__TRACKER_QA__.nodes()`)).find(n=>n.num==="383");
    cr=await cdp.eval(rectOf("#gcanvas"));
    if(n383.y>cr.h-40||n383.y<40||n383.x<40||n383.x>cr.w-60){ // pan it into view first, as a person would
@@ -292,8 +301,8 @@ async function main(){
    await cdp.shot(label+"-04b-preview383.png");
    await tapSel('[data-testid=preview-open]',mobile); await sleep(300);
    s=await state();
-   check(label+" family page: discipline chip, three separate check chips, generated summary, explainer fallback",
-     await cdp.eval(`!!document.querySelector("[data-testid=family-disc-chip]")&&document.querySelectorAll("[data-testid=where-it-stands] .stchip").length===3&&!!document.querySelector("[data-testid=stands-summary]")&&!!document.querySelector("[data-testid=explainer-fallback]")`));
+   check(label+" family page: discipline chip, three separate check rows, no summary sentence, explainer fallback",
+     await cdp.eval(`!!document.querySelector("[data-testid=family-disc-chip]")&&document.querySelectorAll("[data-testid=where-it-stands] .stchip").length===3&&!document.querySelector("[data-testid=stands-summary],.standsum")&&!!document.querySelector("[data-testid=explainer-fallback]")`));
    check(label+" family Details collapsed by default",await cdp.eval(`document.querySelector("[data-testid=details-family-details]").open===false`));
    await cdp.eval(`document.querySelector("[data-testid=details-family-details]").open=true`); await sleep(150); t=await text();
    check(label+" preview Open goes to deep family 383 (depth 1, hash)",s.view==="family"&&s.id==="openai-family-383"&&s.depth===1&&s.hash.includes("family/openai-family-383"),JSON.stringify(s));
@@ -310,7 +319,9 @@ async function main(){
    await tapSel('[data-testid=promoted-inside]',mobile); s=await state();
    check(label+" claim page: headline, 3 chips, generated summary, explainer labelled (reviewed, no draft tag), glossary terms underlined",
      await cdp.eval(`!!document.querySelector(".headline")&&document.querySelectorAll("[data-testid=where-it-stands] .stchip").length===3&&/Explainer/.test(document.querySelector("[data-testid=explainer]").innerText)&&!/Explainer · draft/.test(document.querySelector("[data-testid=explainer]").innerText)`)&&s.glossTerms>=2,"glossTerms="+s.glossTerms);
-   check(label+" generated summary never says none exists",!/none exists|no review exists/i.test(await cdp.eval(`document.querySelector("[data-testid=stands-summary]").innerText`)));
+   check(label+" claim stands: icon + name + status word only (Passed/Partial/Not found)",
+     await cdp.eval(`[...document.querySelectorAll("[data-testid=where-it-stands] .stword")].map(e=>e.innerText.trim()).join(",")`)===
+       await cdp.eval(`[...document.querySelectorAll("[data-testid=where-it-stands] .stword")].map(e=>e.innerText.trim()).filter(w=>["Passed","Partial","Not found","Failed","Disputed"].includes(w)||w.startsWith("Passed")).join(",")`));
    // glossary sheet: a check chip opens it, Back closes it and stays on the page
    await tapSel('[data-testid=stchip-peer_review]',mobile); await sleep(200); s=await state();
    check(label+" check chip opens glossary sheet (Peer review)",s.sheet&&/Peer review/.test(await cdp.eval(`document.querySelector("[data-testid=sheet-term]").innerText`)));
@@ -330,7 +341,7 @@ async function main(){
    await tapSel('[data-testid=follow]',mobile);
    check(label+" follow star toggles on",(await state()).follow.includes("claim:openai-abc-2026")&&await cdp.eval(`document.querySelector("[data-testid=follow]").getAttribute("aria-pressed")==="true"`));
    const sh=await cdp.eval(`window.__TRACKER_QA__.share("claim","openai-abc-2026")`);
-   check(label+" share card: PNG with all three checks",sh&&sh.size>10000&&sh.checks.length===3&&sh.checks.join()==="Formal:Passed,Statement:Partial,Peer review:Waiting",JSON.stringify(sh&&{c:sh.checks,size:sh.size}));
+   check(label+" share card: PNG with all three checks",sh&&sh.size>10000&&sh.checks.length===3&&sh.checks.join()==="Formal:Passed,Statement:Partial,Peer review:Not found",JSON.stringify(sh&&{c:sh.checks,size:sh.size}));
    await tapSel('[data-testid=claim-family-link]',mobile); s=await state();
    check(label+" claim -> family 383 cross-link back",s.view==="family"&&s.id==="openai-family-383");
    check(label+" claim -> family pushes history (depth 3)",s.depth===3,"depth="+s.depth);
@@ -341,37 +352,25 @@ async function main(){
    check(label+" back pops to family 383",s.view==="family"&&s.id==="openai-family-383",JSON.stringify({v:s.view,id:s.id}));
    await tapSel(".back",mobile); await sleep(250); s=await state();
    check(label+" back returns to map, zoom kept",s.view==="map"&&s.depth===0&&Math.abs(s.scale-sBefore.scale)/sBefore.scale<.01,`zoom ${zBefore} -> ${s.zoom}; scale ${sBefore.scale}->${s.scale} fit ${sBefore.fit}->${s.fit}`);
-   // Details expander open state persists across navigation
-   await cdp.eval(`(()=>{const d=document.querySelector('[data-testid=snapshot-details]');d.open=true})()`); await sleep(150);
-   await tapSel('[data-tab="labs"]',mobile); await tapSel('[data-tab="map"]',mobile); await sleep(200);
-   check(label+" Details expander state remembered",await cdp.eval(`document.querySelector('[data-testid=snapshot-details]').open`));
-   await cdp.eval(`(()=>{const d=document.querySelector('[data-testid=snapshot-details]');d.open=false})()`); await sleep(150);
-   // 3D spin: two moments, pixels and state must change
-   await tapSel('[data-testid=toggle-3d]',mobile); await sleep(250);
-   const h1=await canvasHash(), r1=(await state()).ry;
-   await cdp.shot(label+"-08-3d-before.png");
-   cr=await cdp.eval(rectOf("#gcanvas"));
-   mobile?await cdp.touchDrag(cr.cx,cr.cy,130,35):await cdp.drag(cr.cx,cr.cy,170,40);
-   const h2=await canvasHash(); s=await state();
-   check(label+" 3D spin changes pixels + rotation",s.mode==="3d"&&h1!==h2&&Math.abs(s.ry-r1)>.3,`${h1} -> ${h2}, ry ${r1} -> ${s.ry}`);
-   await cdp.shot(label+"-09-3d-after.png");
-   await tapSel('[data-testid=toggle-3d]',mobile);
-   check(label+" back to 2D, 382 visible",(await state()).mode==="2d"&&(await state()).visible===382);
-   // B6 spin direction: the front-most node's projection must FOLLOW the drag
-   const frontNode=`(()=>{const ns=window.__TRACKER_QA__.nodes().filter(n=>n.visible&&n.x!=null&&!n.major);ns.sort((a,b)=>b.r-a.r);return ns[0]})()`;
-   const nodePos=id=>cdp.eval(`window.__TRACKER_QA__.nodes().find(n=>n.id===${JSON.stringify(id)})`);
-   for(const [axis,dx,dy] of [["right",120,0],["down",0,110]]){
-     await cdp.send("Page.reload"); await cdp.waitFor(`window.__TRACKER_QA__ && document.querySelector("#gcanvas")`,"reload for spin direction"); await sleep(300);
-     await tapSel('[data-testid=toggle-3d]',mobile); await sleep(250);
-     const f=await cdp.eval(frontNode); const before=await nodePos(f.id);
+   // Details expander open state persists across navigation (Labs catalogue details)
+   await tapSel('[data-tab="labs"]',mobile);
+   await cdp.eval(`document.querySelector("[data-testid=details-labs-details]").open=true`); await sleep(150);
+   await tapSel('[data-tab="map"]',mobile); await tapSel('[data-tab="labs"]',mobile); await sleep(200);
+   check(label+" Details expander state remembered",await cdp.eval(`document.querySelector("[data-testid=details-labs-details]").open`));
+   await tapSel('[data-tab="map"]',mobile); await sleep(150);
+   // Brain behaviour: slow drift, real edges, recent pulses, selection
+   { const brain=await cdp.eval(`window.__TRACKER_QA__.brain()`);
+     check(label+" brain structure: 399 bodies, 395 real edges, 17 anchors, recent nodes present",
+       brain.ball===399&&brain.edges===395&&brain.anchors===17&&brain.recent>=3,JSON.stringify(brain));
+     const pos=()=>cdp.eval(`window.__TRACKER_QA__.nodes().filter(n=>n.x!=null).map(n=>n.x+","+n.y).join("|")`);
+     const p1=await pos(); await sleep(1600); const p2=await pos();
+     check(label+" brain drifts slowly while visible (not frozen)",p1!==p2);
+     let n383b=(await cdp.eval(`window.__TRACKER_QA__.nodes()`)).find(n=>n.num==="383");
      cr=await cdp.eval(rectOf("#gcanvas"));
-     mobile?await cdp.touchDrag(cr.cx,cr.cy,dx,dy):await cdp.drag(cr.cx,cr.cy,dx,dy);
-     const after=await nodePos(f.id);
-     const moved=axis==="right"?after.x-before.x:after.y-before.y;
-     check(`${label} B6 3D drag ${axis}: front node follows finger`,moved>10,
-       `${f.id} ${axis==="right"?"x":"y"} ${axis==="right"?before.x:before.y} -> ${axis==="right"?after.x:after.y} (delta ${moved})`);
-     await cdp.shot(label+(axis==="right"?"-09b-spin-right.png":"-09c-spin-down.png"));
-   }
+     mobile?await cdp.tap(cr.x+n383b.x,cr.y+n383b.y):await cdp.click(cr.x+n383b.x,cr.y+n383b.y); await sleep(400);
+     s=await state();
+     check(label+" node tap selects 383 and opens its preview (neighbourhood lit)",s.sel==="openai-family-383"&&s.preview===true,JSON.stringify({sel:s.sel,preview:s.preview}));
+     await cdp.eval(`window.__TRACKER_QA__.back()`); await sleep(250); }
    // Updates
    // Student reading level: statement first, courses, Lean peek, View Lean code
    await cdp.eval(`(()=>{const s=JSON.parse(localStorage.getItem("tracker.v2"));s.level="student";localStorage.setItem("tracker.v2",JSON.stringify(s))})()`);
@@ -396,6 +395,8 @@ async function main(){
    await tapSel('[data-tab="labs"]',mobile);
    await cdp.eval(`document.querySelector("[data-testid=details-labs-details]").open=true`); await sleep(150); t=await text();
    check(label+" Labs Details: Sutherland 5/380, history headings, never scrubbed",/Sutherland: 5 of 380/.test(t)&&/HISTORY HEADINGS/.test(t)&&/never scrubbed/.test(t));
+   check(label+" snapshot honesty lives in the audit details: not scrubbed, unknown, never a pass",
+     /not timeline-scrubbed/.test(t)&&/formalized-manuscript count unknown/.test(t)&&/never an independent pass/.test(t));
    // family 385 from the Sutherland chip
    await tapSel('[data-family="openai-family-385"]',mobile);
    await cdp.eval(`document.querySelector("[data-testid=details-family-details]").open=true`); await sleep(150); t=await text(); s=await state();
@@ -422,7 +423,7 @@ async function main(){
    await tapSel('[data-collection]',mobile);
    check(label+" collection: explainer + 3 chips",await cdp.eval(`!!document.querySelector("[data-testid=explainer]")&&document.querySelectorAll("[data-testid=where-it-stands] .stchip").length===3`));
    await cdp.eval(`document.querySelector("[data-testid=details-collection-details]").open=true`); await sleep(150); t=await text();
-   check(label+" Alpöge 41/59/62/60, not Anthropic",/41/.test(t)&&/62/.test(t)&&/60/.test(t)&&/not an Anthropic entry/.test(t)&&/Statement unverified|statement unverified/.test(t));
+   check(label+" Alpöge 41/59/62/60, not Anthropic",/41/.test(t)&&/62/.test(t)&&/60/.test(t)&&/not an Anthropic entry/.test(t)&&/Further theorems are unverified/.test(t));
    check(label+" Alpöge human-proof flag: Advisory Group obfuscation, sourced",/Flagged on the human-proof lane/.test(t)&&/Advisory Group on Mathematics and Artificial Intelligence/.test(t)&&/human-readable reconstruction/.test(t)&&/not a finding that any proof is wrong/.test(t));
    await noBad(label,"alpoge"); await cdp.shot(label+"-14-alpoge.png");
    await tapSel('[data-tab="claims"]',mobile);
@@ -444,7 +445,7 @@ async function main(){
    check(label+" discipline guide: explainer + courses + families",(await state()).view==="discipline"&&/Courses it builds on/.test(t)&&await cdp.eval(`document.querySelectorAll("#app [data-family]").length>=10`));
    // Labs
    await tapSel('[data-tab="labs"]',mobile); t=await text();
-   check(label+" Labs counts, no ranking/percentage",/380 families/.test(t)&&/no ranking/.test(t)&&/253/.test(t)&&!/reliability: \d/.test(t));
+   check(label+" Labs: computed stats on the cards, directory never ranked",/752/.test(t)&&/380/.test(t)&&/253/.test(t)&&!/leaderboard|reliability: \d/.test(t));
    await noBad(label,"labs"); await cdp.shot(label+"-16-labs.png");
    check(label+" no horizontal overflow",await cdp.eval(`document.documentElement.scrollWidth<=innerWidth+1&&document.body.scrollWidth<=innerWidth+1`),
      await cdp.eval(`document.documentElement.scrollWidth+" vs "+innerWidth`));
@@ -470,8 +471,8 @@ async function main(){
    try{
      await cdp.send("Emulation.setSafeAreaInsetsOverride",{insets:{top:34,bottom:0,left:0,right:0}});
      await sleep(350);
-     const m=await cdp.eval(`(()=>{const h=document.querySelector(".maphead h1").getBoundingClientRect();return{top:+h.top.toFixed(1),pad:getComputedStyle(document.querySelector(".maphead")).paddingTop}})()`);
-     saOk=m.top>=33&&parseFloat(m.pad)>=40; saDetail=JSON.stringify(m);
+     const m=await cdp.eval(`(()=>{const h=document.querySelector(".braintop").getBoundingClientRect();return{top:+h.top.toFixed(1)}})()`);
+     saOk=m.top>=40; saDetail=JSON.stringify(m);
      await cdp.shot(label+"-17-safe-area.png");
      await cdp.send("Emulation.setSafeAreaInsetsOverride",{insets:{top:0,bottom:0,left:0,right:0}});
      await sleep(200);
@@ -479,9 +480,9 @@ async function main(){
      const css=await cdp.eval(`fetch("css/app.css").then(r=>r.text())`).catch(()=> "");
      saOk=/env\(safe-area-inset-top/.test(css); saDetail="CDP override unsupported; CSS env() fallback asserted";
    }
-   check(label+" B7 safe-area inset pushes title fully below 34px inset",saOk,saDetail);
-   const tIn=await cdp.eval(`(()=>{const h=document.querySelector(".maphead h1").getBoundingClientRect();return +h.top.toFixed(1)})()`);
-   check(label+" B7 title not clipped at zero inset",tIn>=10,"titleTop="+tIn);
+   check(label+" B7 safe-area inset pushes the search row fully below 34px inset",saOk,saDetail);
+   const tIn=await cdp.eval(`(()=>{const h=document.querySelector(".braintop").getBoundingClientRect();return +h.top.toFixed(1)})()`);
+   check(label+" B7 search row not clipped at zero inset",tIn>=8,"top="+tIn);
   }
   await run("phone",390,844,true);
   await run("desktop",1440,900,false);
@@ -490,12 +491,13 @@ async function main(){
   await cdp.navigate(url); await cdp.eval(`localStorage.clear();localStorage.setItem("tracker.v2",JSON.stringify({primerSeen:true,tourSeen:true}))`); await cdp.navigate(url);
   await cdp.waitFor(`window.__TRACKER_QA__ && window.__TRACKER_QA__.state().detail`,"phoneXL data"); await sleep(300);
   { const s=await state();
-    check("phoneXL load counts + 17 hub labels",s.nodes===382&&s.visible===382&&s.labels===17,JSON.stringify({labels:s.labels,visible:s.visible}));
-    const m=await cdp.eval(`(()=>{const h=document.querySelector(".maphead h1").getBoundingClientRect(),cv=document.querySelector("#gcanvas").getBoundingClientRect(),d=document.querySelector('[data-testid=snapshot-details]');return{top:+h.top.toFixed(1),canvasH:Math.round(cv.height),open:d?d.open:null}})()`);
-    check("phoneXL title clear, sheet collapsed, canvas >= 500",m.top>=10&&m.open===false&&m.canvasH>=500,JSON.stringify(m));
+    check("phoneXL load counts + majors labelled",s.nodes===382&&s.visible===382&&s.labels>=4,JSON.stringify({labels:s.labels,visible:s.visible}));
+    const m=await cdp.eval(`(()=>{const h=document.querySelector(".braintop").getBoundingClientRect(),cv=document.querySelector("#gcanvas").getBoundingClientRect();return{top:+h.top.toFixed(1),canvasH:Math.round(cv.height),chips:document.querySelectorAll("[data-gdisc]").length}})()`);
+    check("phoneXL search row clear, 17 field chips, canvas >= 600",m.top>=8&&m.chips===17&&m.canvasH>=600,JSON.stringify(m));
     await cdp.shot("phoneXL-01-map.png");
-    await tapSel('[data-testid=toggle-3d]',true); await sleep(250);
-    await cdp.shot("phoneXL-02-3d.png");
+    await tapSel('#zin',true); await tapSel('#zin',true); await sleep(250);
+    check("phoneXL zoom buttons zoom the brain",(await state()).zoom>1.4,"zoom="+(await state()).zoom);
+    await cdp.shot("phoneXL-02-zoom.png");
   }
   check("no page errors",!cdp.errors.length,cdp.errors.join(" | "));
  } finally { chrome.kill(); server.kill(); }

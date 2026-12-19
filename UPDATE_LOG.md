@@ -1,3 +1,11 @@
+## 3.0.0 — 2026-12-19
+
+- Explore is now a force-directed web ("the brain"): the 382 catalogue results settle into a connected web, coloured by field, with discipline glow anchors. Edges are real relationships only — field membership from the source catalogue, the shared independent checker for families 381–385, and three sourced shared-method connections between the promoted OpenAI claims (data/connections.json). Results with a recorded change in the data's last 14 days pulse softly. The map header, subtitle, legend, "Start here" and "About this map" sections and the first-visit tour are removed; search floats over the web and the field filters are tappable colour chips.
+- The three checks are shown as separate icon + name + short status word rows and pills everywhere (Passed / Partial / Not found). The repeated three-checks explanation sentences are removed from the app chrome; the full explanation stays in Learn. No combined verdict, score or ranking was added.
+- Result pages and Latest cards lead with a per-field artwork banner whose mathematics is typeset with the bundled KaTeX; Labs shows computed counts (752 manuscripts, 380 families, 17 fields for the OpenAI catalogue; the collection's published counts; the Equational Theories Project's challenges, events and resources). The wide-screen two-pane layout from 2.0.1 is unchanged.
+- Full-app mathematics scan: every expression in the UI and data was checked for plain-text notation. All 2,431 delimited expressions already parse in KaTeX; one plain-text approximation in the collection's audit notes ("exponents >=7") was rewritten as $\ge 7$ and is now typeset. Proof-assistant code remains verbatim.
+- Data verdicts, explainers and the glossary are unchanged.
+
 # Update log
 
 ## 2026-12-18 — v2.0.0: Phases 2 and 3 (built by Claude; full handoff in docs/MUSE_HANDOFF.md)

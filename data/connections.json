@@ -1,4 +1,32 @@
 {
-  "connections": [],
-  "note": "Same-release lines are derived from release_id (spec §4.7); no hand-stored connection is sourced yet."
+ "connections": [
+  {
+   "id": "schanuel-abc-shared-checker-method",
+   "from_claim_id": "openai-schanuel-2026",
+   "to_claim_id": "openai-abc-2026",
+   "kind": "shared_method",
+   "source_id": "sutherland-schanuel-page",
+   "valid_from": "2026-12-12",
+   "note": "Both claims were independently replayed by Andrew Sutherland with the same checker method (leanchecker / lean4lean whole-closure and per-challenge checks); his per-claim pages are the source. A shared checker and method, not a shared result."
+  },
+  {
+   "id": "abc-erh-shared-checker-method",
+   "from_claim_id": "openai-abc-2026",
+   "to_claim_id": "openai-extended-riemann-2026",
+   "kind": "shared_method",
+   "source_id": "sutherland-abc-page",
+   "valid_from": "2026-12-12",
+   "note": "Both claims were independently replayed by Andrew Sutherland with the same checker method (leanchecker / lean4lean whole-closure and per-challenge checks); his per-claim pages are the source. A shared checker and method, not a shared result."
+  },
+  {
+   "id": "schanuel-erh-shared-checker-method",
+   "from_claim_id": "openai-schanuel-2026",
+   "to_claim_id": "openai-extended-riemann-2026",
+   "kind": "shared_method",
+   "source_id": "sutherland-erh-page",
+   "valid_from": "2026-12-12",
+   "note": "Both claims were independently replayed by Andrew Sutherland with the same checker method (leanchecker / lean4lean whole-closure and per-challenge checks); his per-claim pages are the source. A shared checker and method, not a shared result."
+  }
+ ],
+ "note": "Same-release lines are derived from release_id (spec §4.7); the three hand-stored connections above are shared-checker/shared-method links between promoted claims, each with its checker-page source."
 }
