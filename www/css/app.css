@@ -169,6 +169,10 @@ code{font-family:ui-monospace,"Noto Sans Mono",monospace;font-size:11.5px;overfl
 .opt+.opt{border-top:1px solid var(--line2)}
 .opt .radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--mut);flex:none;display:grid;place-items:center}
 .opt[aria-checked=true] .radio{border-color:var(--blue)}.opt[aria-checked=true] .radio::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--blue)}
+.opt[role=switch] .radio{width:38px;height:22px;border-radius:99px;position:relative;flex:none}
+.opt[role=switch] .radio::after{content:"";position:absolute;top:50%;left:2px;transform:translateY(-50%);width:14px;height:14px;border-radius:50%;background:var(--mut)}
+.opt[role=switch][aria-checked=true] .radio{background:var(--blue)}
+.opt[role=switch][aria-checked=true] .radio::after{left:19px;background:#fff;width:14px;height:14px}
 .opt>.ic-svg{color:var(--mut)}
 
 /* Skeleton shown before the data has been parsed */
@@ -326,6 +330,14 @@ body.immersive #nav{display:none}body.immersive #app{bottom:0}
 .artbanner .ghost{position:absolute;left:16px;bottom:8px;pointer-events:none}
 .artbanner .ghost .katex{font-size:31px;color:rgba(255,255,255,.6)}
 .artname{position:absolute;left:17px;bottom:13px;color:#fff;font:var(--title-large);font-weight:700;letter-spacing:-.2px}
+/* Lab logos (v3.1): white renderings of the labs' own marks, recorded in
+   the data. Inverted on theme surfaces in light theme; the Labs banner
+   is a dark gradient in both themes, so its logo is never inverted. */
+.lablogo-banner{position:absolute;left:17px;bottom:15px;height:34px;width:auto}
+.lablogo-sm{height:13px;width:auto;vertical-align:-2px;margin-right:6px}
+.logowrap img{width:27px;height:27px;display:block;filter:invert(1)}
+html[data-theme=light] .lablogo-sm{filter:invert(1)}
+html[data-theme=light] .logowrap img{filter:none}
 /* Compact check pills: icon + name, colour carries the state. */
 .pillrow{display:inline-flex;gap:6px;flex-wrap:wrap}
 .cpill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font:var(--label-medium);font-weight:600;background:var(--chip);color:var(--chip-txt);white-space:nowrap}
@@ -334,6 +346,22 @@ body.immersive #nav{display:none}body.immersive #app{bottom:0}
 .cpill.partial{background:color-mix(in srgb,var(--amber) 18%,transparent);color:var(--amber)}
 .cpill.failed,.cpill.disputed{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
 .cpill.listed{background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue)}
+/* Tracker bars (v3.1): one slim segmented bar per check, always separate.
+   A filled segment is a step the data records for that check — nothing
+   else. No totals, no percentages. */
+.tbars{display:flex;flex-direction:column;gap:5px;margin-top:12px}
+.tbar{display:flex;align-items:center;gap:9px}
+.tbname{font:var(--label-medium);font-weight:600;color:var(--mut);width:76px;flex:none}
+.tbsegs{flex:1;display:flex;gap:3px}
+.tbseg{flex:1;height:5px;border-radius:99px;background:var(--track);overflow:hidden}
+.tbfill{display:block;height:100%;border-radius:99px;background:var(--blue)}
+.tbfill.passed{background:var(--teal)}.tbfill.partial{background:var(--amber)}
+.tbfill.failed,.tbfill.disputed{background:var(--warn)}
+/* Settings: large explainer text (v3.1). Learn and explainer reading only. */
+html[data-textsize=large] .explainer p{font-size:16.5px;line-height:1.75}
+html[data-textsize=large] .statement{font-size:18px}
+html[data-textsize=large] .glshort{font-size:18px;line-height:1.55}
+html[data-textsize=large] .headline{font-size:19px;line-height:1.55}
 /* Where-it-stands rows: icon, name, one status word. */
 .stands{display:flex;flex-direction:column;gap:9px;margin:0 16px 14px;padding:0;background:none;border:0;box-shadow:none}
 .chkrow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;border-radius:20px;background:var(--surface);border:1px solid var(--line);text-align:left;color:var(--txt)}

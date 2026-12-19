@@ -212,6 +212,30 @@
       "output": "android-resources/splash-dark.png",
       "bytes": 164224,
       "sha256": "25a667def591bb85012c2f4b6784442337fd695e4e339de89d23a30936bb7050"
+    },
+    {
+      "payload": "binary-assets/www/assets/zeta-zeros.png.b64",
+      "output": "www/assets/zeta-zeros.png",
+      "bytes": 68891,
+      "sha256": "46d7f415825edb255584c7ea64e32ec582cb09d6a85d67f43ebf9120ce830617"
+    },
+    {
+      "payload": "binary-assets/www/assets/abc-quality.png.b64",
+      "output": "www/assets/abc-quality.png",
+      "bytes": 35390,
+      "sha256": "4e5bd42e747eea3e7a61b36430ebeb3dfd8555b924e7f72de1e3e194b2fdad10"
+    },
+    {
+      "payload": "binary-assets/www/assets/alpoge.jpg.b64",
+      "output": "www/assets/alpoge.jpg",
+      "bytes": 29693,
+      "sha256": "2ee72d8c7a08906abb0ac81ded0adcfe1290de5e11578676891bb30cb7666155"
+    },
+    {
+      "payload": "binary-assets/www/assets/openai-logo.png.b64",
+      "output": "www/assets/openai-logo.png",
+      "bytes": 27566,
+      "sha256": "1759032714d064f4ba613f838479af386e3f5fa36ab9c022fa63eb9de39bcde6"
     }
   ]
 }

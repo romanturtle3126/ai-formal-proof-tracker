@@ -12,7 +12,7 @@ const CHEV=`<span class="chev">${ic("chevron-right")}</span>`, EXT=ic("open-in-n
 const CAP=window.Capacitor, NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
 const plugin=n=>NATIVE?((CAP.Plugins&&CAP.Plugins[n])||(CAP.registerPlugin&&CAP.registerPlugin(n))||null):null;
 const safe=p=>{try{return Promise.resolve(p).catch(()=>{})}catch(e){return Promise.resolve()}};
-function hap(){const h=plugin("Haptics");if(h)safe(h.impact({style:"LIGHT"}))}
+function hap(){const mode=SAVED.haptics||"light";if(mode==="off")return;const h=plugin("Haptics");if(h)safe(h.impact({style:mode==="full"?"MEDIUM":"LIGHT"}))}
 
 /* ---------- Saved state ----------
    localStorage is read synchronously at start; on Android it is mirrored to
@@ -23,11 +23,27 @@ function save(patch){Object.assign(SAVED,patch);const s=JSON.stringify(SAVED);
  try{localStorage.setItem(STORE_KEY,s)}catch(e){}
  const p=plugin("Preferences");if(p)safe(p.set({key:STORE_KEY,value:s}))}
 const byId=(a,id)=>a.find(x=>x.id===id), claim=id=>byId(D.claims,id), actor=id=>byId(D.actors,id), source=id=>byId(D.sources,id);
+/* Lab logos (v3.1, owner-approved): only where the lab's own published
+   mark is recorded in the data with its source — otherwise the lab's
+   name stays plain text. The PNG is the white rendering; light theme
+   inverts it on theme surfaces (never on the dark Labs banner). */
+const labLogo=id=>{const a=actor(id);return a&&a.logo?a.logo:null};
+const logoImg=(labId,cls)=>{const l=labLogo(labId);return l?`<img class="${cls}" src="${l.file}" alt="${esc(l.alt)}" data-testid="lab-logo">`:""};
 const ART={"openai-extended-riemann-2026":{img:"assets/erh-manuscript.png",ms:1,glyph:"\\zeta",alt:"Real manuscript first page with abstract",cap:"Manuscript · Apache-2.0"},
 "openai-abc-2026":{img:"assets/abc-manuscript.png",ms:1,glyph:"a{+}b{=}c",alt:"Real manuscript first page with abstract",cap:"Manuscript · Apache-2.0"},
 "openai-schanuel-2026":{img:"assets/schanuel-manuscript.png",ms:1,glyph:"e^{z}",alt:"Real manuscript first page with abstract",cap:"Manuscript · Apache-2.0"},
 "equational-theories-2025":{img:"assets/etp-graph.png",glyph:"\\diamond",alt:"Computed schematic of an implication graph",cap:"Computed schematic · static · not project data"}};
 const art=c=>ART[c.id]||{img:"assets/zeta-3d.png",glyph:"\\vdash",alt:"Computed mathematical diagram",cap:"Computed 3D · static"};
+/* Computed figures (v3.1): plots the tracker computed itself from the
+   mathematics — zeta values via mpmath, abc quality from the triples'
+   factors — shipped as binary assets like the artwork. Captions say what
+   was computed; they record no check and change no state. */
+const FIGURES={
+ "openai-extended-riemann-2026":{img:"assets/zeta-zeros.png",alt:"Computed plot of the size of the zeta function on the critical line, touching zero at the first nine zeros",
+  cap:"Computed by the tracker · $|\\zeta(1/2+it)|$ for $t$ up to $50$; the gold dots mark the zeros, where the curve touches zero"},
+ "openai-abc-2026":{img:"assets/abc-quality.png",alt:"Computed scatter plot of abc triple quality",
+  cap:"Computed by the tracker · quality $q = \\log c \\,/\\, \\log \\mathrm{rad}(abc)$ for seven well-known triples"}};
+const figureCard=id=>{const f=FIGURES[id];return f?`<div class="card" data-testid="figure-${id}"><img class="photo" style="height:auto" src="${f.img}" alt="${esc(f.alt)}"><div class="small" style="padding:8px 14px">${prose(f.cap)}</div></div>`:""};
 function math(tex){try{return katex.renderToString(tex,{throwOnError:false})}catch(e){return esc(tex)}}
 /* v3 artwork: a per-field gradient with the result's mathematics ghosted
    in, typeset with the bundled KaTeX — never plain-text notation. Pure
@@ -40,6 +56,30 @@ function artBanner(tex,disc,h=140){const H=discHue(disc);
    always separate. */
 function pills3(triples){return `<span class="pillrow">${triples.map(([n,w,st])=>`<span class="cpill ${st}" role="img" aria-label="${n}: ${esc(w)}">${ic(ST_ICON[st]||"schedule","sm")}${n}</span>`).join("")}</span>`}
 const claimPills=(c,st)=>pills3(CHECKS.map(([k,n])=>[n,WORD[st[k]],st[k]]));
+/* ---------- Tracker bars (v3.1) ----------
+   One slim segmented bar per check on the cards — three separate bars,
+   never combined, no percentages, no scores. Each segment is a step the
+   data records for that check; a segment is filled only when the record
+   exists. Formal: released → formal artifact recorded → independent check
+   recorded. Statement: released → statement recorded → a statement record
+   from another event. Peer review: released → review recorded. Steps come
+   from the event log and the result's own recorded fields only. */
+const BAR_STEPS={formal_check:["Released","Formal artifact recorded","Independent check recorded"],
+ statement_match:["Released","Statement recorded","Statement record from a check event"],
+ peer_review:["Released","Review recorded"]};
+function claimSegments(c,until=LATEST){const evs=eventsFor(c.id,until),rel=evs.some(e=>e.kind==="claim_released"),
+ tc=k=>evs.some(e=>(e.track_changes||[]).some(t=>t.track===k));
+ return{formal_check:[rel,!!(c.artifact||c.statement_view?.formal_text)||tc("formal_check"),evs.some(e=>e.kind==="independent_check")],
+  statement_match:[rel,!!c.statement_view,tc("statement_match")],
+  peer_review:[rel,tc("peer_review")]}}
+function collectionSegments(x){const items=x.items||[],rel=!!(x.proofs_released_at||x.statements_announced_at),
+ any=k=>items.some(i=>i[k]&&i[k]!=="unverified");
+ return{formal_check:[rel,any("formal_check"),(D.events||[]).some(e=>e.claim_id===x.id&&e.kind==="independent_check")],
+  statement_match:[rel,items.length>0,any("statement_match")],
+  peer_review:[rel,any("peer_review")]}}
+function checkBars(segs,st){return `<span class="tbars" data-testid="tracker-bars">${CHECKS.map(([k,n])=>{const sg=segs[k]||[],names=BAR_STEPS[k]||[];
+  const got=sg.map((f,i)=>f?names[i]:null).filter(Boolean);
+  return `<span class="tbar"><span class="tbname">${n}</span><span class="tbsegs" role="img" aria-label="${n}: ${got.length?got.join(", "):"no steps recorded"}">${sg.map(f=>`<span class="tbseg">${f?`<span class="tbfill ${st[k]||""}"></span>`:""}</span>`).join("")}</span></span>`}).join("")}</span>`}
 function prose(s){return String(s??"").split(/(\$[^$]+\$)/g).map(p=>p.startsWith("$")&&p.endsWith("$")&&p.length>2?math(p.slice(1,-1)):esc(p)).join("")}
 const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 function fmt(iso,year){if(!iso)return"—";const d=new Date(iso.length===10?iso+"T12:00:00Z":iso);return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}${year?", "+d.getUTCFullYear():""}`}
@@ -70,8 +110,8 @@ function claimCard(c,until=LATEST){const st=stateAt(c,until),a=art(c);
  const banner=artBanner(a.glyph,claimDisc(c),132);
  return `<div class="card"><button data-claim-open="${c.id}" style="display:block;width:100%">${banner}
  <span style="display:block;padding:14px 17px 15px"><span class="title">${prose(c.title)}</span>
- <span class="small" style="display:block;margin:4px 0 11px">${esc(c.lab)} · ${ROLE[c.ai_role.primary]||""} · ${esc(c.proof_assistant)}</span>
- ${claimPills(c,st)}</span></button></div>`}
+ <span class="small" style="display:block;margin:4px 0 11px">${logoImg(c.lab_id,"lablogo-sm")}${esc(c.lab)} · ${ROLE[c.ai_role.primary]||""} · ${esc(c.proof_assistant)}</span>
+ ${claimPills(c,st)}${checkBars(claimSegments(c,until),st)}</span></button></div>`}
 
 /* ---------- Catalogue (graph C) ----------
    Graph C layout only: 2D clustered discipline hubs with counts by
@@ -234,10 +274,10 @@ const GNODES=[];
   n.recent=dates.some(t=>LATEST-t<=RECENT_MS&&t<=LATEST)});
 })();
 
-/* ---------- The brain (v3) ----------
-   A force-directed web, Obsidian-style: physics arranges it and nothing
-   sits on a grid. Discipline anchors take part in the physics and render
-   as soft glow points, never as hub buckets. Edges are real relationships
+/* ---------- The brain (v3, 3D in v3.1) ----------
+   A force-directed web, Obsidian-style: physics arranges it in 3D and
+   nothing sits on a grid. Discipline anchors take part in the physics and
+   render as soft glow points, never as hub buckets. Edges are real relationships
    only: node -> its discipline (source catalogue); the families with
    Sutherland pages share an independent checker; the promoted OpenAI
    claims are joined by the sourced shared-method connections in
@@ -247,9 +287,10 @@ let BWORLD={x0:0,y0:0,x1:1500,y1:1500};
 (function buildBrain(){
  const hubSeed={};(CAT.graph?.nodes||[]).forEach(n=>{if(n.kind==="discipline_hub")hubSeed[n.label]=n.seed});
  GNODES.forEach(n=>{BIDX[n.id]=BALL.length;
-  BALL.push({n,x:n.seed?.x??600,y:n.seed?.y??600,vx:0,vy:0,anchor:false,d:n.d,ph:hash01(n.id)*6.28})});
+  BALL.push({n,x:n.seed?.x??600,y:n.seed?.y??600,z:750+(hash01("az"+n.d)-0.5)*860+(hash01("z"+n.id)-0.5)*320,
+   vx:0,vy:0,vz:0,anchor:false,d:n.d,ph:hash01(n.id)*6.28})});
  DISCIPLINES.forEach(d=>{const sd=hubSeed[d]||{x:600,y:600};BIDX["disc:"+d]=BALL.length;
-  BALL.push({n:null,d,x:sd.x,y:sd.y,vx:0,vy:0,anchor:true,seedX:sd.x,seedY:sd.y,ph:0})});
+  BALL.push({n:null,d,x:sd.x,y:sd.y,z:750+(hash01("az"+d)-0.5)*860,vx:0,vy:0,vz:0,anchor:true,seedX:sd.x,seedY:sd.y,seedZ:0,ph:0})});
  const adj=(a,b)=>{(BADJ.get(a)||BADJ.set(a,new Set()).get(a)).add(b);(BADJ.get(b)||BADJ.set(b,new Set()).get(b)).add(a)};
  const addEdge=(a,b,kind,rest)=>{if(a==null||b==null||a===b)return;BEDGES.push({a,b,kind,rest});adj(a,b)};
  GNODES.forEach((n,i)=>addEdge(i,BIDX["disc:"+n.d],"disc",150));
@@ -262,28 +303,33 @@ let BWORLD={x0:0,y0:0,x1:1500,y1:1500};
  const sx=1260/Math.max(1,x1-x0),sy=1180/Math.max(1,y1-y0);
  BALL.forEach(p=>{p.x=120+(p.x-x0)*sx;p.y=160+(p.y-y0)*sy;
   if(p.anchor){p.x+=(hash01("j1"+p.d)-0.5)*150;p.y+=(hash01("j2"+p.d)-0.5)*150}
-  p.x+=(750-p.x)*0.16;p.y+=(750-p.y)*0.16;if(p.anchor){p.seedX=p.x;p.seedY=p.y}});
- /* Relax: springs on the real edges, bucketed repulsion, anchors held. */
+  p.x+=(750-p.x)*0.16;p.y+=(750-p.y)*0.16;p.z+=(750-p.z)*0.16;if(p.anchor){p.seedX=p.x;p.seedY=p.y;p.seedZ=p.z}});
+ /* Relax in 3D (v3.1): springs on the real edges, bucketed repulsion,
+    anchors held. Same forces as the v3 2D relaxation, one axis more. */
  const cell=120;
  for(let it=0;it<240;it++){
-  for(const e of BEDGES){const A=BALL[e.a],B=BALL[e.b];let dx=B.x-A.x,dy=B.y-A.y;const d=Math.hypot(dx,dy)||1,f=(d-e.rest)/d*0.038;
-   dx*=f;dy*=f;if(!A.anchor){A.x+=dx;A.y+=dy}if(!B.anchor){B.x-=dx;B.y-=dy}}
+  for(const e of BEDGES){const A=BALL[e.a],B=BALL[e.b];let dx=B.x-A.x,dy=B.y-A.y,dz=B.z-A.z;const d=Math.hypot(dx,dy,dz)||1,f=(d-e.rest)/d*0.038;
+   dx*=f;dy*=f;dz*=f;if(!A.anchor){A.x+=dx;A.y+=dy;A.z+=dz}if(!B.anchor){B.x-=dx;B.y-=dy;B.z-=dz}}
   const grid=new Map();
-  BALL.forEach((p,i)=>{const k=((p.x/cell)|0)+":"+((p.y/cell)|0);if(!grid.has(k))grid.set(k,[]);grid.get(k).push(i)});
-  BALL.forEach((p,i)=>{if(p.anchor)return;const cx=(p.x/cell)|0,cy=(p.y/cell)|0;let fx=0,fy=0;
-   for(let gx=cx-1;gx<=cx+1;gx++)for(let gy=cy-1;gy<=cy+1;gy++){const arr=grid.get(gx+":"+gy);if(!arr)continue;
-    for(const j of arr){if(j===i)continue;const q=BALL[j];let dx=p.x-q.x,dy=p.y-q.y,d2=dx*dx+dy*dy;
-     if(d2<4){dx=hash01((p.n?.id||p.d)+j)-0.5;dy=0.6;d2=1}
-     if(d2>cell*cell*2.4)continue;const f=Math.min(2300/d2,0.8)/Math.sqrt(d2);fx+=dx*f;fy+=dy*f}}
-   p.vx=(p.vx+fx)*0.55;p.vy=(p.vy+fy)*0.55;
-   p.x+=Math.max(-7,Math.min(7,p.vx))+(750-p.x)*0.004;p.y+=Math.max(-7,Math.min(7,p.vy))+(750-p.y)*0.004});
+  BALL.forEach((p,i)=>{const k=((p.x/cell)|0)+":"+((p.y/cell)|0)+":"+((p.z/cell)|0);if(!grid.has(k))grid.set(k,[]);grid.get(k).push(i)});
+  BALL.forEach((p,i)=>{if(p.anchor)return;const cx=(p.x/cell)|0,cy=(p.y/cell)|0,cz=(p.z/cell)|0;let fx=0,fy=0,fz=0;
+   for(let gx=cx-1;gx<=cx+1;gx++)for(let gy=cy-1;gy<=cy+1;gy++)for(let gz=cz-1;gz<=cz+1;gz++){const arr=grid.get(gx+":"+gy+":"+gz);if(!arr)continue;
+    for(const j of arr){if(j===i)continue;const q=BALL[j];let dx=p.x-q.x,dy=p.y-q.y,dz=p.z-q.z,d2=dx*dx+dy*dy+dz*dz;
+     if(d2<4){dx=hash01((p.n?.id||p.d)+j)-0.5;dy=0.6;dz=hash01("q"+(p.n?.id||p.d)+j)-0.5;d2=1}
+     if(d2>cell*cell*2.4)continue;const f=Math.min(2300/d2,0.8)/Math.sqrt(d2);fx+=dx*f;fy+=dy*f;fz+=dz*f}}
+   p.vx=(p.vx+fx)*0.55;p.vy=(p.vy+fy)*0.55;p.vz=(p.vz+fz)*0.55;
+   p.x+=Math.max(-7,Math.min(7,p.vx))+(750-p.x)*0.004;p.y+=Math.max(-7,Math.min(7,p.vy))+(750-p.y)*0.004;p.z+=Math.max(-7,Math.min(7,p.vz))+(750-p.z)*0.004});
  }
- BALL.forEach(p=>{p.bx=p.x;p.by=p.y});
+ BALL.forEach(p=>{p.bx=p.x;p.by=p.y;p.bz=p.z});
  GNODES.forEach((n,i)=>{n.deg=(BADJ.get(i)||new Set()).size});
  const cs=BALL.filter(p=>!p.anchor);
- BWORLD={x0:Math.min(...cs.map(p=>p.bx)),y0:Math.min(...cs.map(p=>p.by)),x1:Math.max(...cs.map(p=>p.bx)),y1:Math.max(...cs.map(p=>p.by))};
+ BWORLD={x0:Math.min(...cs.map(p=>p.bx)),y0:Math.min(...cs.map(p=>p.by)),x1:Math.max(...cs.map(p=>p.bx)),y1:Math.max(...cs.map(p=>p.by)),
+  z0:Math.min(...cs.map(p=>p.bz)),z1:Math.max(...cs.map(p=>p.bz))};
+ const cen={x:0,y:0,z:0};cs.forEach(p=>{cen.x+=p.bx;cen.y+=p.by;cen.z+=p.bz});
+ cen.x/=cs.length;cen.y/=cs.length;cen.z/=cs.length;BWORLD.c=cen;
+ BWORLD.r=Math.max(...cs.map(p=>Math.hypot(p.bx-cen.x,p.by-cen.y,p.bz-cen.z)));
 })();
-const G={filter:"all",disc:null,query:"",scale:1,fit:1,ox:0,oy:0,fitted:false,sel:null,neigh:null,drawn:0,labels:0};
+const G={filter:"all",disc:null,query:"",scale:1,fit:1,ox:0,oy:0,ry:0.6,rx:-0.25,fcx:0,fcy:0,fitted:false,sel:null,neigh:null,drawn:0,labels:0};
 const gVisible=n=>(G.filter==="all"||(G.filter==="lean")===n.lean)&&(!G.disc||n.d===G.disc);
 let _qCache=["",null];
 const gQueryIds=()=>{if(_qCache[0]!==G.query)_qCache=[G.query,G.query.trim()?new Set(runSearch(G.query).items.map(e=>e.id)):null];return _qCache[1]};
@@ -294,7 +340,7 @@ const detOpen=k=>(SAVED.details||{})[k]?" open":"";
 function mapScreen(){
  return `<div id="mapwrap" data-testid="graph">
  <div id="gcanvaswrap"><canvas id="gcanvas" data-testid="graph-canvas" role="img"
-   aria-label="A web of ${GNODES.length} results linked by field, shared checkers and sourced connections. The Results tab has the same catalogue as a list."></canvas>
+   aria-label="A rotatable 3D web of ${GNODES.length} results linked by field, shared checkers and sourced connections. Drag to orbit it. The Results tab has the same catalogue as a list."></canvas>
   <div class="braintop">
    <label class="searchwrap searchpill">${ic("search")}<input id="gq" data-testid="graph-search" type="search" placeholder="Search results, fields, labs" aria-label="Search families, manuscripts, challenges and claims" value="${esc(G.query)}" autocomplete="off"></label>
    ${settingsBtn()}</div>
@@ -327,17 +373,41 @@ function glyphDrawing(ctx,n,x,y,r,P){if(r<5.5)return;ctx.save();ctx.strokeStyle=
 const BPAL={edge:"rgba(148,163,196,.12)",lab:"#C9CEDA",labMajor:"#FFFFFF",halo:"rgba(9,12,23,.92)",
  ring:"#C9B078",prom:"#E8E9EC",sel:"#FFFFFF",anchorLab:"#AEB8D0",glyph:"rgba(13,16,26,.85)"};
 function initMap(){const cv=$("#gcanvas");if(!cv)return;G.sel=null;G.neigh=null;const ctx=cv.getContext("2d");
- let W=0,H=0,raf=0;
- const fit=()=>{const bw=BWORLD.x1-BWORLD.x0,bh=BWORLD.y1-BWORLD.y0;
-  G.fit=Math.min(W/(bw+90),H/(bh+90));G.scale=G.fit;
-  G.ox=W/2-(BWORLD.x0+bw/2)*G.scale;G.oy=H/2-(BWORLD.y0+bh/2)*G.scale;G.fitted=true};
+ let W=0,H=0,raf=0,lastTouch=0,lastDraw=-1;
+ const pts=new Map();
+ const CAM=2000,HOME_RY=0.6,HOME_RX=-0.25;
+ /* Perspective projection, the construction the v1 3D view used: centre
+    on the centroid, rotate about Y then X, then divide by depth. fit()
+    centres the projected bounds at the home rotation, so the whole web
+    starts in frame; G.ox/G.oy are pan offsets from the canvas centre. */
+ /* Motion is on unless the system asks for reduced motion or the user
+    turned Reduce motion on in Settings: drift, auto-rotation and the
+    recent-change pulse all stop. */
+ const motionOK=()=>!REDUCED.matches&&!SAVED.reduceMotion;
+ const raw=(p,ry,rx,t)=>{const dr=motionOK()?1:0,C=BWORLD.c;
+  const dx=dr*3.4*Math.sin(t*0.00021+p.ph),dy=dr*3.4*Math.cos(t*0.00017+p.ph*1.3),dz=dr*3.4*Math.sin(t*0.00019+p.ph*0.7);
+  let x=p.bx+dx-C.x,y=p.by+dy-C.y,z=p.bz+dz-C.z,a;
+  a=x*Math.cos(ry)+z*Math.sin(ry);z=-x*Math.sin(ry)+z*Math.cos(ry);x=a;
+  a=y*Math.cos(rx)-z*Math.sin(rx);z=y*Math.sin(rx)+z*Math.cos(rx);y=a;
+  const s=CAM/(CAM+z);return{ux:x*s,uy:y*s,s,z}};
+ const fit=()=>{let mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;
+  BALL.forEach(p=>{const q=raw(p,HOME_RY,HOME_RX,0);
+   if(q.ux<mnx)mnx=q.ux;if(q.ux>mxx)mxx=q.ux;if(q.uy<mny)mny=q.uy;if(q.uy>mxy)mxy=q.uy});
+  G.fcx=(mnx+mxx)/2;G.fcy=(mny+mxy)/2;
+  G.fit=Math.min(W/(mxx-mnx+110),H/(mxy-mny+110));G.scale=G.fit;G.ox=0;G.oy=0;G.fitted=true};
  const size=()=>{const r=cv.parentElement.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);
   W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
   if(!G.fitted)fit()};
- const proj=(p,t)=>{const dr=REDUCED.matches?0:1;
-  const dx=dr*3.4*Math.sin(t*0.00021+p.ph),dy=dr*3.4*Math.cos(t*0.00017+p.ph*1.3);
-  return{x:(p.bx+dx)*G.scale+G.ox,y:(p.by+dy)*G.scale+G.oy}};
- function draw(t=0){if(!W)size();ctx.clearRect(0,0,W,H);
+ const proj=(p,t)=>{const q=raw(p,G.ry,G.rx,t);
+  return{x:W/2+G.ox+(q.ux-G.fcx)*G.scale,y:H/2+G.oy+(q.uy-G.fcy)*G.scale,s:q.s,z:q.z}};
+ function draw(t=0){if(!W)size();
+  /* Gentle auto-rotation on an untouched screen: it waits out 5s of
+     quiet, stops for any selection, filter, disc or search, and never
+     runs under reduced motion. */
+  if(t>0){if(lastDraw<0)lastDraw=t;else{const dt=Math.min(64,t-lastDraw);lastDraw=t;
+   if(motionOK()&&SAVED.rotate!=="off"&&performance.now()-lastTouch>5000&&!pts.size&&G.sel==null&&!G.query&&!G.disc&&G.filter==="all")
+    G.ry+=dt*(SAVED.rotate==="fast"?0.000045:0.000015)}}
+  ctx.clearRect(0,0,W,H);
   const qids=gQueryIds(),zf=G.scale/G.fit;
   const vis=BALL.map((p,i)=>({p,i})).filter(({p})=>p.anchor||gVisible(p.n));
   const visSet=new Set(vis.map(v=>v.i));
@@ -347,27 +417,29 @@ function initMap(){const cv=$("#gcanvas");if(!cv)return;G.sel=null;G.neigh=null;
   for(const e of BEDGES){if(!visSet.has(e.a)||!visSet.has(e.b))continue;const a=P[e.a],b=P[e.b];if(!a||!b)continue;
    let al=e.kind==="disc"?0.10:0.30;
    if(G.sel!=null||qids)al=(dimmed(e.a)&&dimmed(e.b))?0.03:((e.a===G.sel||e.b===G.sel)?0.55:0.08);
+   al*=0.35+0.65*Math.min(1,Math.min(a.s,b.s));
    ctx.strokeStyle=`rgba(148,163,196,${al})`;ctx.lineWidth=e.kind==="disc"?0.6:1;
    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
   vis.filter(v=>v.p.anchor).forEach(({p,i})=>{const pt=P[i];const on=G.disc===p.d;
-   const g=ctx.createRadialGradient(pt.x,pt.y,0,pt.x,pt.y,26);
+   const gr=26*Math.min(1.3,pt.s),df=0.45+0.55*Math.min(1.05,pt.s);
+   const g=ctx.createRadialGradient(pt.x,pt.y,0,pt.x,pt.y,gr);
    g.addColorStop(0,DISC_COL[p.d]);g.addColorStop(1,"rgba(0,0,0,0)");
-   ctx.globalAlpha=on?0.5:0.26;ctx.fillStyle=g;ctx.beginPath();ctx.arc(pt.x,pt.y,26,0,7);ctx.fill();
-   ctx.globalAlpha=on?0.95:0.7;ctx.fillStyle=DISC_COL[p.d];ctx.beginPath();ctx.arc(pt.x,pt.y,3.4,0,7);ctx.fill();ctx.globalAlpha=1;
-   p._p=pt;p._r=16});
+   ctx.globalAlpha=(on?0.5:0.26)*df;ctx.fillStyle=g;ctx.beginPath();ctx.arc(pt.x,pt.y,gr,0,7);ctx.fill();
+   ctx.globalAlpha=(on?0.95:0.7)*df;ctx.fillStyle=DISC_COL[p.d];ctx.beginPath();ctx.arc(pt.x,pt.y,Math.max(2,3.4*pt.s),0,7);ctx.fill();ctx.globalAlpha=1;
+   p._p=pt;p._r=16*pt.s;p._s=pt.s});
   const grow=Math.pow(Math.min(3.2,Math.max(1,zf)),0.55);
-  vis.filter(v=>!v.p.anchor).forEach(({p,i})=>{const n=p.n,pt=P[i];
-   let r=(n.major?7.6:2.6+Math.min(4.6,n.deg*0.32))*(zf>1?grow:1);
-   if(n.major)r=Math.min(r,12.5);
-   if(n.recent&&!REDUCED.matches)r*=1+0.15*Math.sin(t*0.0022+p.ph);
-   ctx.globalAlpha=dimmed(i)?0.15:(n.lean?1:0.85);
+  vis.filter(v=>!v.p.anchor).sort((a,b)=>P[b.i].z-P[a.i].z).forEach(({p,i})=>{const n=p.n,pt=P[i];
+   let r=(n.major?7.6:2.6+Math.min(4.6,n.deg*0.32))*(zf>1?grow:1)*Math.min(1.5,Math.max(0.55,pt.s));
+   if(n.major)r=Math.min(r,14);
+   if(n.recent&&motionOK())r*=1+0.15*Math.sin(t*0.0022+p.ph);
+   ctx.globalAlpha=Math.min(1,(dimmed(i)?0.15:(n.lean?1:0.85))*(0.55+0.45*Math.min(1.1,pt.s)));
    ctx.beginPath();ctx.arc(pt.x,pt.y,r,0,7);
    if(n.lean){ctx.fillStyle=DISC_COL[n.d];ctx.fill()}else{ctx.strokeStyle=DISC_COL[n.d];ctx.lineWidth=1.2;ctx.stroke()}
    if(n.checked||n.promoted||n.kind!=="family"){ctx.strokeStyle=n.promoted?BPAL.prom:BPAL.ring;ctx.lineWidth=n.promoted?1.8:1.3;
     ctx.beginPath();ctx.arc(pt.x,pt.y,r+2.6,0,7);ctx.stroke()}
    if(n.major)glyphDrawing(ctx,n,pt.x,pt.y,r,BPAL);
    if(G.sel===i){ctx.globalAlpha=1;ctx.strokeStyle=BPAL.sel;ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(pt.x,pt.y,r+6,0,7);ctx.stroke()}
-   p._p=pt;p._r=r;n._p=pt;n._r=r});
+   p._p=pt;p._r=r;p._s=pt.s;n._p=pt;n._r=r});
   ctx.globalAlpha=1;ctx.textAlign="center";
   const taken=[];
   const tryLabel=(text,x,y,font,color)=>{ctx.font=font;const w=ctx.measureText(text).width;
@@ -378,6 +450,7 @@ function initMap(){const cv=$("#gcanvas");if(!cv)return;G.sel=null;G.neigh=null;
    ctx.fillStyle=color;ctx.fillText(text,x,y);G.labels++;return true};
   vis.filter(v=>!v.p.anchor&&v.p.n.major).forEach(({p})=>{if(p._p)taken.push({x:p._p.x-(p._r||4)-2,y:p._p.y-(p._r||4)-2,w:2*(p._r||4)+4,h:2*(p._r||4)+4})});
   vis.filter(v=>v.p.anchor).forEach(({p})=>{if(!(zf>1.05||G.disc===p.d))return;
+   if((p._s??1)<0.72)return;
    tryLabel(DISC_SHORT[p.d]||p.d,p._p.x,p._p.y+30,"600 10px Roboto,sans-serif",BPAL.anchorLab)});
   const order=vis.filter(v=>!v.p.anchor).sort((a,b)=>(b.p.n.major-a.p.n.major)||(b.p.n.checked-a.p.n.checked));
   const trySide=(text,x,y,font,color,dir)=>{ctx.font=font;const w=ctx.measureText(text).width;
@@ -387,10 +460,11 @@ function initMap(){const cv=$("#gcanvas");if(!cv)return;G.sel=null;G.neigh=null;
    taken.push(box);ctx.save();ctx.textAlign=dir>0?"left":"right";ctx.strokeStyle=BPAL.halo;ctx.lineWidth=4;
    ctx.strokeText(text,x,y);ctx.fillStyle=color;ctx.fillText(text,x,y);ctx.restore();G.labels++;return true};
   order.forEach(({p,i})=>{const n=p.n;if(dimmed(i))return;
-   if(!n.major&&zf<1.5&&!qids)return;
+   if(!n.major&&!qids&&SAVED.labels!=="all"&&(zf<1.5||(p._s??1)<0.8))return;
    if(qids&&!qids.has(n.id))return;
    const t=(n.kind==="family"?n.num+" · ":"")+(n.title.length>(zf<1.2?24:38)?n.title.slice(0,(zf<1.2?24:38)-1)+"…":n.title);
-   const font=(n.major?"600 ":"")+(zf<1.2&&n.major?"9.5px":"10.5px")+" Roboto,sans-serif",col=n.major?BPAL.labMajor:BPAL.lab;
+   const far=(p._s??1)<0.75;
+   const font=(n.major?"600 ":"")+(far?"9px":(zf<1.2&&n.major?"9.5px":"10.5px"))+" Roboto,sans-serif",col=n.major&&!far?BPAL.labMajor:BPAL.lab;
    if(tryLabel(t,p._p.x,p._p.y-(p._r||4)-6,font,col))return;
    if(!n.major)return;
    if(tryLabel(t,p._p.x,p._p.y+(p._r||4)+15,font,col))return;
@@ -399,8 +473,8 @@ function initMap(){const cv=$("#gcanvas");if(!cv)return;G.sel=null;G.neigh=null;
   window.__TRACKER_GRAPH_DRAW__=()=>draw(performance.now())}
  size();draw(0);
  const loop=t=>{if(!cv.isConnected)return;if(document.hidden){raf=0;return}draw(t);raf=requestAnimationFrame(loop)};
- if(!REDUCED.matches)raf=requestAnimationFrame(loop);
- document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!raf&&!REDUCED.matches&&cv.isConnected)raf=requestAnimationFrame(loop)});
+ if(motionOK())raf=requestAnimationFrame(loop);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!raf&&motionOK()&&cv.isConnected)raf=requestAnimationFrame(loop)});
  const results=$("#gresults");
  const showResults=()=>{const h=searchResultsHTML(G.query);results.innerHTML=h;results.hidden=!h};
  showResults();
@@ -409,25 +483,29 @@ function initMap(){const cv=$("#gcanvas");if(!cv)return;G.sel=null;G.neigh=null;
  document.querySelectorAll("[data-gdisc]").forEach(b=>b.onclick=()=>{const d=b.dataset.gdisc;G.disc=G.disc===d?null:d;
   document.querySelectorAll("[data-gdisc]").forEach(x=>{const on=x.dataset.gdisc===G.disc;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});draw(performance.now())});
  $("#gq").addEventListener("input",e=>{G.query=e.target.value;showResults();draw(performance.now())});
- const zoomAt=(f,cx=W/2,cy=H/2)=>{const ns=Math.min(G.fit*9,Math.max(G.fit*0.6,G.scale*f));
-  G.ox=cx-(cx-G.ox)*ns/G.scale;G.oy=cy-(cy-G.oy)*ns/G.scale;G.scale=ns;draw(performance.now())};
+ const zoomAt=f=>{G.scale=Math.min(G.fit*9,Math.max(G.fit*0.6,G.scale*f));
+  lastTouch=performance.now();draw(performance.now())};
  $("#zin").onclick=()=>zoomAt(1.35);$("#zout").onclick=()=>zoomAt(1/1.35);
- $("#zreset").onclick=()=>{fit();draw(performance.now())};
- cv.addEventListener("wheel",e=>{e.preventDefault();const r=cv.getBoundingClientRect();
-  zoomAt(e.deltaY<0?1.14:1/1.14,e.clientX-r.left,e.clientY-r.top)},{passive:false});
- /* Pan, pinch zoom, tap. One pointer drags, two pinch. A tap selects a
-    node and lights its neighbourhood; a tap on a discipline glow point
-    filters the web to that field. */
- const pts=new Map();let moved=0,pinch=0,mid=null;
+ $("#zreset").onclick=()=>{G.ry=HOME_RY;G.rx=HOME_RX;fit();lastTouch=performance.now();draw(performance.now())};
+ cv.addEventListener("wheel",e=>{e.preventDefault();
+  zoomAt(e.deltaY<0?1.14:1/1.14)},{passive:false});
+ /* Orbit, pinch zoom, tap. One pointer drags to orbit — the v1 3D spin
+    with its corrected direction (B6): ry -= dx so the front of the brain
+    follows the finger, rx += dy. Two pointers pinch to zoom and drag to
+    pan. A tap selects a node and lights its neighbourhood; a tap on a
+    discipline glow point filters the web to that field. */
+ let moved=0,pinch=0,mid=null;
  cv.addEventListener("pointerdown",e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===1)moved=0;
+  lastTouch=performance.now();
   try{cv.setPointerCapture(e.pointerId)}catch(_){}});
  cv.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;
   const old=pts.get(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);
+  lastTouch=performance.now();
   if(pts.size===1){const dx=e.clientX-old[0],dy=e.clientY-old[1];moved+=Math.abs(dx)+Math.abs(dy);
-   if(moved>3){G.ox+=dx;G.oy+=dy;draw(performance.now())}}
+   if(moved>3){G.ry-=dx*0.008;G.rx=Math.max(-1.2,Math.min(1.2,G.rx+dy*0.006));draw(performance.now())}}
   else if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),
-    m=[(a[0]+b[0])/2,(a[1]+b[1])/2],r=cv.getBoundingClientRect();moved=99;
-   if(pinch){if(mid){G.ox+=m[0]-mid[0];G.oy+=m[1]-mid[1]}zoomAt(d/pinch,m[0]-r.left,m[1]-r.top)}
+    m=[(a[0]+b[0])/2,(a[1]+b[1])/2];moved=99;
+   if(pinch){if(mid){G.ox+=m[0]-mid[0];G.oy+=m[1]-mid[1]}zoomAt(d/pinch)}
    pinch=d;mid=m}});
  const end=e=>{pts.delete(e.pointerId);if(pts.size<2){pinch=0;mid=null}};
  cv.addEventListener("pointerup",e=>{const wasTap=moved<7&&pts.size===1;end(e);if(!wasTap)return;
@@ -641,7 +719,7 @@ function latestCard(i){const open=i.kind==="claim"?`data-claim-open="${i.id}"`:`
  return `<div class="card"><button ${open} data-testid="latest-card" style="display:block;width:100%">${artBanner(i.tex,i.disc,118)}
   <span style="display:block;padding:13px 17px 15px"><span class="title" style="display:block;line-height:1.35">${prose(i.title)}</span>
   <span class="small" style="display:flex;align-items:center;gap:6px;margin:5px 0 11px"><span class="fdot" style="background:${DISC_COL[i.disc]||"#888"}"></span>${esc(DISC_SHORT[i.disc]||i.disc)}<span style="flex:1"></span><span style="white-space:nowrap">${fmt(i.at)}</span></span>${i.followed||i.secondary?`<span style="display:flex;gap:6px;margin:-4px 0 11px">${i.followed?`<span class="chip">${ic("star-fill","inl")}Following</span>`:""}${i.secondary?`<span class="chip">Source: secondary reporting</span>`:""}</span>`:""}
-  ${pills3(CHECKS.map(([k,n])=>[n,WORD[i.st[k]],i.st[k]]))}</span></button></div>`}
+  ${pills3(CHECKS.map(([k,n])=>[n,WORD[i.st[k]],i.st[k]]))}${i.kind==="claim"?checkBars(claimSegments(claim(i.id),new Date(i.at)),i.st):checkBars(collectionSegments(byId(D.collections,i.id)),i.st)}</span></button></div>`}
 function updates(){const all=latestItems();
  const items=latestFilter==="all"?all:all.filter(i=>i.touched.has(latestFilter));
  const fol=items.filter(i=>i.followed),rest=items.filter(i=>!i.followed);
@@ -693,7 +771,7 @@ function labs(){const coll=(D.collections||[])[0],etp=claim("equational-theories
    `<button class="gchip ${labFilter===k?"on":""}" data-lab-filter="${k}" data-testid="lab-filter-${k}" aria-pressed="${labFilter===k}">${n}</button>`).join("")}</div>
  <div data-labsec="labs" ${labFilter==="checkers"?"hidden":""}>
  <div class="card"><button data-go="lab" style="display:block;width:100%">
-  <span class="artbanner" style="display:block;height:104px;background:linear-gradient(120deg,#101828,#1F3A5F 58%,#0E4D5C)"><span class="artname">OpenAI</span></span>
+  <span class="artbanner" style="display:block;height:104px;background:linear-gradient(120deg,#101828,#1F3A5F 58%,#0E4D5C)"><img class="lablogo-banner" src="assets/openai-logo.png" alt="OpenAI logo" data-testid="lab-logo"><span class="artname" style="left:66px">OpenAI</span></span>
   <span style="display:block;padding:14px 17px 16px">${statGrid([[N_MSS(),"manuscripts"],[FAMS.length,"families"],[DISCIPLINES.length,"fields"]])}</span></button></div>
  ${coll?collectionCard(coll):""}
  <div class="card"><button data-claim-open="${etp.id}" style="display:block;width:100%">${artBanner("\\diamond","Mathematical logic",104)}
@@ -709,8 +787,9 @@ function labs(){const coll=(D.collections||[])[0],etp=claim("equational-theories
 </div>`}
 
 function lab(){return `<div class="scroll"><div class="head"><button class="back" data-back="1">${ic("arrow-back")}Labs</button>
- <div style="display:flex;gap:14px;align-items:center"><span class="mono">OAI</span><div><h1>OpenAI</h1>
- <div class="sub">${FAMS.length} families · ${N_MSS()} manuscripts · <span class="chip">Lean</span> · ${SNAPSHOT_LINE}</div></div></div></div>
+ <div style="display:flex;gap:14px;align-items:center"><span class="mono logowrap"><img src="assets/openai-logo.png" alt="OpenAI logo" data-testid="lab-logo"></span><div><h1>OpenAI</h1>
+ <div class="sub">${FAMS.length} families · ${N_MSS()} manuscripts · <span class="chip">Lean</span> · ${SNAPSHOT_LINE}</div>
+ <div class="small" style="margin-top:4px">${esc(labLogo("openai").credit)}</div></div></div></div>
  ${catalogueCountsCard()}
  <div class="card pad"><b>Coverage, plainly</b>
   <p class="small" style="margin-top:6px">${LEAN_FAMS} families have a Lean doc listed and ${WAIT_FAMS} do not; 38 of the 253 Lean docs were read before a rate-limit hard stop, so the exact formalized-manuscript count is unknown and a Lean doc listed is never an independent pass. Sutherland has pages for ${SUTH_FAMS.length} families (${SUTH_CH} challenges); ${MAPPED_CH} of ${N_CHS()} known Comparator configs are exact-mapped and ${N_CHS()-MAPPED_CH} stay unmapped. Peer review: 0 primary records found in the sources checked Dec 17, 2026 for families 381–385, not assessed per family elsewhere. Human proof: no reconstruction found in the scope checked; one expert reading in progress on family 381.</p>
@@ -743,7 +822,7 @@ function collectionCard(x){const a=CAT.alpoge_collection||{},k=a.counts||{},st=c
  <span class="hero" style="display:block;height:120px"><img src="assets/collection.png" alt="Computed schematic of 41 statements"></span>
  <span style="display:block;padding:15px 17px"><span class="title">${esc(x.title)}</span>
  <span class="small" style="display:block;margin:5px 0 11px">${k.published_statements||41} published statements · ${k.target_theorems_reported||59} target theorems · ${k.further_listed||62} further listed</span>
- ${pills3(CHECKS.map(([kk,n])=>[n,WORD[st[kk]],st[kk]]))}</span></button></div>`}
+ ${pills3(CHECKS.map(([kk,n])=>[n,WORD[st[kk]],st[kk]]))}${checkBars(collectionSegments(x),st)}</span></button></div>`}
 
 function collectionScreen(id){const x=byId(D.collections,id),a=CAT.alpoge_collection||{},k=a.counts||{};
  const items=a.published_statements||[],further=a.further_theorems||[],ex=explainerFor("collection",id);
@@ -783,6 +862,7 @@ function collectionScreen(id){const x=byId(D.collections,id),a=CAT.alpoge_collec
  <h1>${esc(x.title)}</h1>${ex?`<p class="headline" data-gloss-scope>${prose(ex.headline)}</p>`:""}
  <div class="sub">One collection · Lean · proofs released ${fmt(x.proofs_released_at,true)} · not an Anthropic entry</div></div>
  ${standsCollection(x)}
+ ${x.photo?`<div class="card" data-testid="collection-photo"><img class="photo" src="${esc(x.photo.file)}" alt="${esc(x.photo.alt)}"><div class="small" style="padding:8px 14px">${esc(x.photo.credit)} · <a href="${esc(x.photo.source)}" target="_blank" rel="noopener">Wikimedia Commons${EXT}</a></div></div>`:""}
  ${student()?stmt+why:why+stmt}
  <div class="card"><div class="hero"><img src="assets/collection.png" alt="Computed schematic of 41 statements"><span class="badge">Computed schematic · static</span></div></div>
  <div class="eyebrow">RELATED</div><div class="card">
@@ -824,9 +904,10 @@ function claimScreen(id){const c=claim(id),st=stateAt(c),evs=eventsFor(id),sv=c.
  return `<div class="scroll" data-testid="claim-page">
  <div class="head"><div class="appbar"><button class="back" data-back="1">${ic("arrow-back")}Back</button><span style="flex:1"></span>${followBtn("claim:"+id)}${shareBtn("claim",id)}</div>
  <h1>${prose(c.title)}</h1>${ex?`<p class="headline" data-gloss-scope>${prose(ex.headline)}</p>`:""}
- <div class="sub">${esc(c.lab)} · ${ROLE[c.ai_role.primary]||""}${st.released?` · released ${fmt(st.released.event_at,true)}`:""}</div></div>
+ <div class="sub">${logoImg(c.lab_id,"lablogo-sm")}${esc(c.lab)} · ${ROLE[c.ai_role.primary]||""}${st.released?` · released ${fmt(st.released.event_at,true)}`:""}</div></div>
  ${artBanner(a.glyph,disc,150)}
  ${standsClaim(c,st)}
+ ${figureCard(id)}
  ${student()?statement+why:why+statement}
  <div class="eyebrow">RELATED</div><div class="card">
   <button class="row" data-disc="${slug(disc)}"><span class="lic">${ic("school")}</span><span style="flex:1"><b>${esc(disc)}</b><span class="small" style="display:block">Discipline guide</span></span>${CHEV}</button>
@@ -1111,6 +1192,25 @@ function settingsScreen(){const t=SAVED.theme||"system";
  <div class="card" role="radiogroup" aria-label="Reading level">
   ${[["simple","Simple","Plain language first: why it matters, then the statement"],["student","Student","Statement first, the courses it builds on, Lean code on the main page"]].map(([k,n,d])=>
    `<button class="opt" role="radio" aria-checked="${(SAVED.level||"simple")===k}" data-level-opt="${k}" data-testid="level-${k}">${ic(k==="simple"?"lightbulb":"school")}<span style="flex:1"><b style="font-weight:500">${n}</b><span class="small" style="display:block">${d}</span></span><span class="radio"></span></button>`).join("")}</div>
+ <div class="eyebrow">HAPTICS</div>
+ <div class="card" role="radiogroup" aria-label="Haptics strength">
+  ${[["off","Off"],["light","Light"],["full","Full"]].map(([k,n])=>
+   `<button class="opt" role="radio" aria-checked="${(SAVED.haptics||"light")===k}" data-haptics-opt="${k}" data-testid="haptics-${k}">${ic("touch-app")}<span style="flex:1">${n}</span><span class="radio"></span></button>`).join("")}</div>
+ <div class="eyebrow">BRAIN AUTO-ROTATE</div>
+ <div class="card" role="radiogroup" aria-label="Brain auto-rotate">
+  ${[["off","Off"],["slow","Slow"],["fast","Fast"]].map(([k,n])=>
+   `<button class="opt" role="radio" aria-checked="${(SAVED.rotate||"slow")===k}" data-rotate-opt="${k}" data-testid="rotate-${k}">${ic("hub")}<span style="flex:1">${n}</span><span class="radio"></span></button>`).join("")}</div>
+ <div class="eyebrow">MOTION</div>
+ <div class="card">
+  <button class="opt" role="switch" aria-checked="${!!SAVED.reduceMotion}" data-motion-opt="1" data-testid="reduce-motion">${ic("visibility")}<span style="flex:1"><b style="font-weight:500">Reduce motion</b><span class="small" style="display:block">Stops the brain's drift, auto-rotation and pulses</span></span><span class="radio"></span></button></div>
+ <div class="eyebrow">NODE LABELS</div>
+ <div class="card" role="radiogroup" aria-label="Node labels">
+  ${[["majors","Majors only"],["all","All"]].map(([k,n])=>
+   `<button class="opt" role="radio" aria-checked="${(SAVED.labels||"majors")===k}" data-labels-opt="${k}" data-testid="labels-${k}">${ic("format-list-bulleted")}<span style="flex:1">${n}</span><span class="radio"></span></button>`).join("")}</div>
+ <div class="eyebrow">EXPLAINER TEXT SIZE</div>
+ <div class="card" role="radiogroup" aria-label="Explainer text size">
+  ${[["standard","Standard"],["large","Large"]].map(([k,n])=>
+   `<button class="opt" role="radio" aria-checked="${(SAVED.textSize||"standard")===k}" data-textsize-opt="${k}" data-testid="textsize-${k}">${ic("menu-book")}<span style="flex:1">${n}</span><span class="radio"></span></button>`).join("")}</div>
  <div class="eyebrow">THIS APP</div>
  <div class="card">
   <div class="row"><div style="flex:1"><b>Version</b><div class="small">${esc(APP_VERSION)}</div></div></div>
@@ -1119,6 +1219,7 @@ function settingsScreen(){const t=SAVED.theme||"system";
   <button class="row" data-reset-saved="1" data-testid="reset-saved"><div style="flex:1"><b>Reset saved view</b><div class="small">Forget the last tab, filters, theme, reading level, follows and open sections, and show the intro cards again</div></div></button></div></div>`}
 
 /* ---------- Theme ---------- */
+function applyPrefs(){document.documentElement.dataset.textsize=SAVED.textSize||"standard"}
 const MQ_LIGHT=matchMedia("(prefers-color-scheme: light)");
 function applyTheme(){const t=SAVED.theme||"system",eff=t==="system"?(MQ_LIGHT.matches?"light":"dark"):t;
  document.documentElement.dataset.theme=eff;const bg=eff==="light"?"#F7F8FC":"#12141B";
@@ -1221,7 +1322,7 @@ function render(scrollTop=true){
  if(scrollTop){const s=mainScrollEl();if(s)s.scrollTop=0}}
 
 document.addEventListener("click",e=>{
- const t=e.target.closest("[data-tab],[data-claim-open],[data-stage],[data-human],[data-go],[data-checker],[data-collection],[data-layer],[data-family],[data-list-filter],[data-list-more],[data-back],[data-close-preview],[data-theme-opt],[data-reset-saved],[data-gloss],[data-close-sheet],[data-disc],[data-primer-next],[data-primer-done],[data-primer-card],[data-level-opt],[data-follow],[data-share],[data-latest-filter],[data-lab-filter]");if(!t)return;
+ const t=e.target.closest("[data-tab],[data-claim-open],[data-stage],[data-human],[data-go],[data-checker],[data-collection],[data-layer],[data-family],[data-list-filter],[data-list-more],[data-back],[data-close-preview],[data-theme-opt],[data-haptics-opt],[data-rotate-opt],[data-labels-opt],[data-textsize-opt],[data-motion-opt],[data-reset-saved],[data-gloss],[data-close-sheet],[data-disc],[data-primer-next],[data-primer-done],[data-primer-card],[data-level-opt],[data-follow],[data-share],[data-latest-filter],[data-lab-filter]");if(!t)return;
  if(t.dataset.latestFilter){latestFilter=t.dataset.latestFilter;render(false);return}
  if(t.dataset.labFilter){labFilter=t.dataset.labFilter;
   document.querySelectorAll("[data-labsec]").forEach(sec=>{sec.hidden=(labFilter==="labs"&&sec.dataset.labsec==="checkers")||(labFilter==="checkers"&&sec.dataset.labsec==="labs")});
@@ -1233,6 +1334,11 @@ document.addEventListener("click",e=>{
  if(t.dataset.primerNext){primerNext();return}
  if(t.dataset.primerDone){primerDone();return}
  if(t.dataset.levelOpt){save({level:t.dataset.levelOpt});document.querySelectorAll("[data-level-opt]").forEach(x=>x.setAttribute("aria-checked",x===t));hap();return}
+ if(t.dataset.hapticsOpt){save({haptics:t.dataset.hapticsOpt});document.querySelectorAll("[data-haptics-opt]").forEach(x=>x.setAttribute("aria-checked",x===t));hap();return}
+ if(t.dataset.rotateOpt){save({rotate:t.dataset.rotateOpt});document.querySelectorAll("[data-rotate-opt]").forEach(x=>x.setAttribute("aria-checked",x===t));hap();return}
+ if(t.dataset.labelsOpt){save({labels:t.dataset.labelsOpt});document.querySelectorAll("[data-labels-opt]").forEach(x=>x.setAttribute("aria-checked",x===t));hap();return}
+ if(t.dataset.textsizeOpt){save({textSize:t.dataset.textsizeOpt});document.querySelectorAll("[data-textsize-opt]").forEach(x=>x.setAttribute("aria-checked",x===t));applyPrefs();hap();return}
+ if(t.dataset.motionOpt){save({reduceMotion:!SAVED.reduceMotion});t.setAttribute("aria-checked",String(!!SAVED.reduceMotion));hap();return}
  if(t.dataset.closeSheetAfter)closeSheet();
  if(t.dataset.listMore){listLimit+=80;const el=$("#catlist");if(el)el.innerHTML=catalogueListHTML();return}
  if(t.dataset.listFilter){listFilter=t.dataset.listFilter;listLimit=80;save({listFilter});
@@ -1244,7 +1350,7 @@ document.addEventListener("click",e=>{
   document.querySelectorAll("[data-theme-opt]").forEach(x=>x.setAttribute("aria-checked",x===t));hap();return}
  if(t.dataset.resetSaved){SAVED={};try{localStorage.removeItem(STORE_KEY)}catch(_){}
   const p=plugin("Preferences");if(p)safe(p.remove({key:STORE_KEY}));
-  G.filter="all";listFilter="all";applyTheme();render(false);return}
+  G.filter="all";listFilter="all";applyTheme();applyPrefs();render(false);return}
  if(t.dataset.layer){layers[t.dataset.layer]=!layers[t.dataset.layer];render(false);return}
  let v=null;
  if(t.dataset.tab){v={name:t.dataset.tab};hap()}
@@ -1291,13 +1397,14 @@ window.__TRACKER_DETAIL_READY__=()=>{const X=window.TRACKER_DETAIL;if(!X||DETAIL
 /* Unobtrusive QA hooks: state and node screen positions, no data mutation
    beyond the same navigation a tap would do. */
 window.__TRACKER_QA__={
- state:()=>({view:view.name,id:view.id||null,tab,depth,hash:location.hash,mode:"2d",filter:G.filter,disc:G.disc,query:G.query,
+ state:()=>({view:view.name,id:view.id||null,tab,depth,hash:location.hash,mode:"3d",filter:G.filter,disc:G.disc,query:G.query,
   nodes:GNODES.length,families:FAMS.length,manuscripts:N_MSS(),disciplines:DISCIPLINES.length,detail:DETAIL,
   leanFamilies:LEAN_FAMS,waitingFamilies:WAIT_FAMS,visible:G.drawn,labels:G.labels,preview:previewOpen(),sheet:sheetOpen(),
   level:SAVED.level||"simple",tour:0,follow:[...(SAVED.follow||[])],followChanges:[...FOLLOW_CHANGES],glossTerms:document.querySelectorAll("#app .gterm").length,
+  prefs:{haptics:SAVED.haptics||"light",rotate:SAVED.rotate||"slow",reduceMotion:!!SAVED.reduceMotion,labels:SAVED.labels||"majors",textSize:SAVED.textSize||"standard"},
   theme:document.documentElement.dataset.theme,
   scale:+G.scale.toFixed(4),fit:+G.fit.toFixed(4),zoom:+(G.scale/G.fit).toFixed(3),
-  ox:Math.round(G.ox),oy:Math.round(G.oy),ry:0,rx:0,z3:1,sel:G.sel!=null&&BALL[G.sel]?BALL[G.sel].n?.id||null:null,cols:0,
+  ox:Math.round(G.ox),oy:Math.round(G.oy),ry:+G.ry.toFixed(3),rx:+G.rx.toFixed(3),z3:+(G.scale/G.fit).toFixed(3),sel:G.sel!=null&&BALL[G.sel]?BALL[G.sel].n?.id||null:null,cols:0,
   snapshot:SNAPSHOT_LINE,commit:CAT_COMMIT}),
  nodes:()=>GNODES.map(n=>({id:n.id,kind:n.kind,num:n.num,d:n.d,lean:n.lean,leanDoc:n.leanDoc,waiting:n.waiting,formalEvidence:n.formalEvidence,checked:n.checked,
   promoted:n.promoted||null,major:!!n.major,recent:!!n.recent,visible:gVisible(n),
@@ -1317,7 +1424,7 @@ window.__TRACKER_QA__={
 (function start(){
  G.filter=["all","lean","waiting"].includes(SAVED.gfilter)?SAVED.gfilter:"all";
  listFilter=["all","lean","waiting"].includes(SAVED.listFilter)?SAVED.listFilter:"all";
- applyTheme();checkFollowChanges();
+ applyTheme();applyPrefs();checkFollowChanges();
  let wideWas=WIDE_PANE.matches;
  addEventListener("resize",()=>{if(WIDE_PANE.matches!==wideWas){wideWas=WIDE_PANE.matches;render(false)}});
  const fromHash=viewOfHash(location.hash);
