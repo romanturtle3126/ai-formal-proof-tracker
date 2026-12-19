@@ -1126,7 +1126,7 @@ function viewOfHash(h){let p;try{p=String(h||"").replace(/^#\/?/,"").split("/").
 const tabFor=v=>TAB_NAMES.includes(v.name)?v.name:v.name==="lab"||v.name==="checker"?"labs":v.name==="settings"?tab:
  ["glossary","primer","discipline"].includes(v.name)?"learn":"claims";
 let depth=0;
-function rememberScroll(){const sc=$("#app .scroll");if(sc&&history.state)try{history.replaceState({...history.state,scroll:sc.scrollTop},"")}catch(e){}}
+function rememberScroll(){const sc=mainScrollEl();if(sc&&history.state)try{history.replaceState({...history.state,scroll:sc.scrollTop},"")}catch(e){}}
 function navigate(v,{replace=false,dir}={}){
  const toTab=TAB_NAMES.includes(v.name);
  if(toTab&&!replace&&v.name===view.name){const sc=$("#app .scroll");if(sc)sc.scrollTo({top:0,behavior:"smooth"});return}
@@ -1153,22 +1153,41 @@ addEventListener("popstate",e=>{const st=e.state;
    animation otherwise, nothing at all under reduced motion. */
 const REDUCED=matchMedia("(prefers-reduced-motion: reduce)");
 function show(dir,scroll){
- const paint=()=>{render(scroll==null);if(scroll!=null){const sc=$("#app .scroll");if(sc)sc.scrollTop=scroll}};
+ const paint=()=>{render(scroll==null);if(scroll!=null){const sc=mainScrollEl();if(sc)sc.scrollTop=scroll}};
  if(REDUCED.matches||!dir){paint();return}
  if(document.startViewTransition){const root=document.documentElement;root.dataset.vt=dir;
   try{const t=document.startViewTransition(paint);t.finished.finally(()=>{if(root.dataset.vt===dir)delete root.dataset.vt}).catch(()=>{})}
   catch(e){delete root.dataset.vt;paint()}return}
  paint();const a=$("#app");a.classList.remove("anim-fwd","anim-back","anim-tab");void a.offsetWidth;a.classList.add("anim-"+dir)}
 
+/* Wide screens (brief §9): a result opened from Results or Latest keeps
+   that list in a left pane and shows in the right pane, instead of
+   replacing the whole screen. Routes, history and depth are unchanged —
+   render() only wraps the two screens side by side. The pane is the
+   Latest list when the current tab is Latest, otherwise Results (so a
+   result opened from Explore, Labs or search also lands two-pane). */
+const DETAIL_VIEWS=new Set(["claim","collection","family","stage","human"]);
+const WIDE_PANE=matchMedia("(min-width: 1024px)");
+const mainScrollEl=()=>$("#app .pane-detail .scroll")||$("#app .scroll");
+let paneScroll={name:null,top:0};
+const paneNameFor=()=>tab==="updates"?"updates":"claims";
+
 function render(scrollTop=true){
  $("#nav").innerHTML=TABS.map(([k,n,i])=>`<button data-tab="${k}" class="${tab===k?"on":""}" aria-current="${tab===k?"page":"false"}"><span class="ic">${ic(i)}</span><span>${n}</span></button>`).join("");
  const v=view;
- $("#app").innerHTML=v.name==="map"?mapScreen():v.name==="updates"?updates():v.name==="claims"?claims():
+ const prevList=$("#app .pane-list .scroll");
+ if(prevList)paneScroll={name:$("#app .pane-list").dataset.pane,top:prevList.scrollTop};
+ let html=v.name==="map"?mapScreen():v.name==="updates"?updates():v.name==="claims"?claims():
   v.name==="labs"?labs():v.name==="lab"?lab():v.name==="learn"?learnScreen():v.name==="glossary"?glossaryScreen():
   v.name==="primer"?primerScreen():v.name==="discipline"?disciplineScreen(v.id):v.name==="checker"?checker(v.id):v.name==="settings"?settingsScreen():
   v.name==="family"?familyScreen(v.id):v.name==="collection"?collectionScreen(v.id):v.name==="claim"?claimScreen(v.id):v.name==="stage"?stageScreen(v.id,v.stage):humanScreen(v.id);
+ let pane=null;
+ if(WIDE_PANE.matches&&DETAIL_VIEWS.has(v.name)){pane=paneNameFor();
+  html=`<div class="twopane"><div class="pane pane-list" data-pane="${pane}">${pane==="claims"?claims():updates()}</div><div class="pane pane-detail">${html}</div></div>`}
+ $("#app").innerHTML=html;
+ if(pane){const ls=$("#app .pane-list .scroll");if(ls&&paneScroll.name===pane)ls.scrollTop=paneScroll.top}
  if(v.name==="map")initMap();
- if(v.name==="claims")initClaims();
+ if(v.name==="claims"||pane==="claims")initClaims();
  if(v.name==="glossary")initGlossary();
  if(v.name==="primer")initPrimer();
  document.body.classList.toggle("immersive",v.name==="primer");
@@ -1176,7 +1195,7 @@ function render(scrollTop=true){
  if(tourOpen()&&v.name!=="map")endTour();
  if(v.name==="map"&&!SAVED.tourSeen)setTimeout(startTour,450);
  const hi=$("#humaninfo");if(hi)hi.onclick=()=>{humanInfo=!humanInfo;render(false)};
- if(scrollTop){const s=$("#app .scroll");if(s)s.scrollTop=0}}
+ if(scrollTop){const s=mainScrollEl();if(s)s.scrollTop=0}}
 
 document.addEventListener("click",e=>{
  const t=e.target.closest("[data-tab],[data-claim-open],[data-stage],[data-human],[data-go],[data-checker],[data-collection],[data-layer],[data-family],[data-list-filter],[data-list-more],[data-back],[data-close-preview],[data-theme-opt],[data-reset-saved],[data-gloss],[data-close-sheet],[data-disc],[data-primer-next],[data-primer-done],[data-primer-card],[data-level-opt],[data-follow],[data-share],[data-tour-next],[data-tour-skip]");if(!t)return;
@@ -1240,7 +1259,7 @@ document.addEventListener("keydown",e=>{
    screens that show them, keeping the reading position. */
 window.__TRACKER_DETAIL_READY__=()=>{const X=window.TRACKER_DETAIL;if(!X||DETAIL)return;
  MSS=X.manuscripts||[];CHS=X.challenges_pool_all_known||[];DETAIL=true;indexDetail();SEARCH_INDEX=null;_qCache=["",null];
- if(view.name==="family"){const sc=$("#app .scroll"),top=sc?sc.scrollTop:0;render(false);const s2=$("#app .scroll");if(s2)s2.scrollTop=top}
+ if(view.name==="family"){const sc=mainScrollEl(),top=sc?sc.scrollTop:0;render(false);const s2=mainScrollEl();if(s2)s2.scrollTop=top}
  else if(view.name==="map"&&G.query&&$("#gq"))$("#gq").dispatchEvent(new Event("input"));
  else if(view.name==="claims"&&listQuery&&$("#catlist"))$("#catlist").innerHTML=catalogueListHTML()};
 
@@ -1274,6 +1293,8 @@ window.__TRACKER_QA__={
  listFilter=["all","lean","waiting"].includes(SAVED.listFilter)?SAVED.listFilter:"all";
  applyTheme();checkFollowChanges();
  addEventListener("resize",()=>{if(tourOpen())drawTour()});
+ let wideWas=WIDE_PANE.matches;
+ addEventListener("resize",()=>{if(WIDE_PANE.matches!==wideWas){wideWas=WIDE_PANE.matches;render(false)}});
  const fromHash=viewOfHash(location.hash);
  view=fromHash||(!SAVED.primerSeen?{name:"primer"}:{name:TAB_NAMES.includes(SAVED.tab)?SAVED.tab:"map"});
  tab=tabFor(view);if(view.name==="settings")tab="map";depth=0;
