@@ -308,8 +308,8 @@ async function main(){
    // promoted claim cross-link and back
    await cdp.eval(`document.querySelector("[data-testid=details-family-details]").open=false`); await sleep(100);
    await tapSel('[data-testid=promoted-inside]',mobile); s=await state();
-   check(label+" claim page: headline, 3 chips, generated summary, explainer labelled draft, glossary terms underlined",
-     await cdp.eval(`!!document.querySelector(".headline")&&document.querySelectorAll("[data-testid=where-it-stands] .stchip").length===3&&/Explainer · draft/.test(document.querySelector("[data-testid=explainer]").innerText)`)&&s.glossTerms>=2,"glossTerms="+s.glossTerms);
+   check(label+" claim page: headline, 3 chips, generated summary, explainer labelled (reviewed, no draft tag), glossary terms underlined",
+     await cdp.eval(`!!document.querySelector(".headline")&&document.querySelectorAll("[data-testid=where-it-stands] .stchip").length===3&&/Explainer/.test(document.querySelector("[data-testid=explainer]").innerText)&&!/Explainer · draft/.test(document.querySelector("[data-testid=explainer]").innerText)`)&&s.glossTerms>=2,"glossTerms="+s.glossTerms);
    check(label+" generated summary never says none exists",!/none exists|no review exists/i.test(await cdp.eval(`document.querySelector("[data-testid=stands-summary]").innerText`)));
    // glossary sheet: a check chip opens it, Back closes it and stays on the page
    await tapSel('[data-testid=stchip-peer_review]',mobile); await sleep(200); s=await state();
@@ -426,7 +426,7 @@ async function main(){
    check(label+" Alpöge human-proof flag: Advisory Group obfuscation, sourced",/Flagged on the human-proof lane/.test(t)&&/Advisory Group on Mathematics and Artificial Intelligence/.test(t)&&/human-readable reconstruction/.test(t)&&/not a finding that any proof is wrong/.test(t));
    await noBad(label,"alpoge"); await cdp.shot(label+"-14-alpoge.png");
    await tapSel('[data-tab="claims"]',mobile);
-   await tapSel('[data-claim-open="equational-theories-2025"]',mobile); t=await text();
+   await tapSel('[data-claim-open="equational-theories-2025"]',mobile); t=await cdp.eval(`(document.querySelector(".pane-detail")||document.body).innerText`); // wide layout: the Results list stays visible beside the detail, so read the detail pane
    check(label+" ETP classical automation, formal partial",/Classical automation/.test(t)&&/Partial/.test(t)&&!/AI-discovered/.test(t));
    await cdp.shot(label+"-15-etp.png");
    // Learn: glossary search + discipline guide
