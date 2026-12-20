@@ -392,7 +392,12 @@ async function main(){
    await tapSel('[data-tab="updates"]',mobile); t=await text();
    check(label+" Latest: followed first + changed-since-last-visit card",/FOLLOWING/.test(t)&&/Changed since your last visit/.test(t)&&
      await cdp.eval(`document.querySelector("[data-testid=latest-card]").getAttribute("data-claim-open")==="openai-abc-2026"`));
-   check(label+" Latest: dated plain cards, newest first, no slider",await cdp.eval(`document.querySelectorAll("[data-testid=latest-card]").length>=12`)&&/DEC/i.test(t)&&await cdp.eval(`!document.querySelector("input[type=range]")`));
+   check(label+" Latest: dated plain cards, newest first, no slider",await cdp.eval(`document.querySelectorAll("[data-testid=latest-card]").length===5`)&&/DEC/i.test(t)&&await cdp.eval(`!document.querySelector("input[type=range]")`));
+   check(label+" Latest: one card per problem, abc card is the Dec 15 update",
+     await cdp.eval(`(()=>{const cs=[...document.querySelectorAll("[data-testid=latest-card]")];
+      const keys=cs.map(c=>c.getAttribute("data-claim-open")||("collection:"+c.getAttribute("data-collection")));
+      const abc=cs.find(c=>c.getAttribute("data-claim-open")==="openai-abc-2026");
+      return new Set(keys).size===keys.length&&!!abc&&/Dec 15/.test(abc.textContent)})()`));
    check(label+" Latest: secondary reporting marked as such",/secondary reporting/.test(t));
    check(label+" Latest cards: three separate tracker bars each, no percentages",
      await cdp.eval(`(()=>{const cs=[...document.querySelectorAll("[data-testid=latest-card]")];if(!cs.length)return false;

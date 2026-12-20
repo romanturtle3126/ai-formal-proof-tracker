@@ -697,29 +697,36 @@ function historyHeadings(){return `<div class="eyebrow">OPENAI HISTORY HEADINGS 
    <p class="small" style="margin-top:8px;white-space:pre-wrap">${esc(stripMD(h.text_verbatim_history||""))}</p>
    ${(h.family_numbers_mentioned||[]).map(n=>{const f=FAMS.find(x=>x.family_number===n);return f?`<p style="margin-top:6px"><button class="chip" data-family="${f.id}">Family ${n}${ic("chevron-right","inl")}</button></p>`:""}).join("")}
   </details>`).join("")}</div>`}
-/* Latest: plain dated cards, newest first, one sentence each, a link to the
-   result. Promoted-claim events and the collection's own dated release
-   facts only; the catalogue is a snapshot and has no event feed. Followed
-   results come first. */
-function latestItems(){const items=D.events.map(e=>{const c=claim(e.claim_id),st=stateAt(c,new Date(e.event_at));
+/* Latest: one card per problem, dated by its most recent update — a new
+   update replaces the problem's older cards instead of adding another.
+   The card's pills and tracker bars show the problem's current recorded
+   state; the full event history stays on each result's own page.
+   Promoted-claim events and the collection's own dated facts only; the
+   catalogue is a snapshot and has no event feed. Followed results come
+   first. A filter chip shows the problems whose most recent event
+   concerns that check. */
+function latestItems(){const byKey=new Map(),consider=i=>{const k=i.kind+":"+i.id,p=byKey.get(k);
+   if(!p||new Date(i.at)>new Date(p.at))byKey.set(k,i)};
+ for(const e of D.events){const c=claim(e.claim_id);
   const touched=new Set((e.track_changes||[]).map(t=>t.track));
   if(e.kind==="independent_check"||e.kind==="self_reported_check")touched.add("formal_check");
   if(e.kind==="statement_review")touched.add("statement_match");
   if(e.kind==="claim_released")touched.add("formal_check");
-  return{at:e.event_at,kind:"claim",id:e.claim_id,title:c.title,tex:(ART[c.id]||{}).glyph||"\\vdash",disc:claimDisc(c),st,touched}});
+  consider({at:e.event_at,kind:"claim",id:e.claim_id,title:c.title,tex:(ART[c.id]||{}).glyph||"\\vdash",disc:claimDisc(c),touched})}
  for(const x of D.collections||[]){
-  const st=collectionStates(x),tex="41";
-  if(x.statements_announced_at)items.push({at:x.statements_announced_at,kind:"collection",id:x.id,title:x.title,tex,disc:"Number theory",st,touched:new Set(["formal_check"])});
-  if(x.proofs_released_at)items.push({at:x.proofs_released_at,kind:"collection",id:x.id,title:x.title,tex,disc:"Number theory",st,touched:new Set(["formal_check"])});
-  const fl=x.human_proof_flag;if(fl)items.push({at:fl.statement_date,kind:"collection",id:x.id,title:x.title,tex,disc:"Number theory",st,touched:new Set(),secondary:true})}
+  const tex="41";
+  if(x.statements_announced_at)consider({at:x.statements_announced_at,kind:"collection",id:x.id,title:x.title,tex,disc:"Number theory",touched:new Set(["formal_check"])});
+  if(x.proofs_released_at)consider({at:x.proofs_released_at,kind:"collection",id:x.id,title:x.title,tex,disc:"Number theory",touched:new Set(["formal_check"])});
+  const fl=x.human_proof_flag;if(fl)consider({at:fl.statement_date,kind:"collection",id:x.id,title:x.title,tex,disc:"Number theory",touched:new Set(),secondary:true})}
  const fol=new Set(SAVED.follow||[]),key=i=>i.kind+":"+i.id;
- return items.sort((a,b)=>(fol.has(key(b))-fol.has(key(a)))||new Date(b.at)-new Date(a.at)).map(i=>({...i,followed:fol.has(key(i))}))}
+ return [...byKey.values()].map(i=>({...i,st:i.kind==="claim"?stateAt(claim(i.id)):collectionStates(byId(D.collections,i.id))}))
+  .sort((a,b)=>(fol.has(key(b))-fol.has(key(a)))||new Date(b.at)-new Date(a.at)).map(i=>({...i,followed:fol.has(key(i))}))}
 let latestFilter="all";
 function latestCard(i){const open=i.kind==="claim"?`data-claim-open="${i.id}"`:`data-collection="${i.id}"`;
  return `<div class="card"><button ${open} data-testid="latest-card" style="display:block;width:100%">${artBanner(i.tex,i.disc,118)}
   <span style="display:block;padding:13px 17px 15px"><span class="title" style="display:block;line-height:1.35">${prose(i.title)}</span>
   <span class="small" style="display:flex;align-items:center;gap:6px;margin:5px 0 11px"><span class="fdot" style="background:${DISC_COL[i.disc]||"#888"}"></span>${esc(DISC_SHORT[i.disc]||i.disc)}<span style="flex:1"></span><span style="white-space:nowrap">${fmt(i.at)}</span></span>${i.followed||i.secondary?`<span style="display:flex;gap:6px;margin:-4px 0 11px">${i.followed?`<span class="chip">${ic("star-fill","inl")}Following</span>`:""}${i.secondary?`<span class="chip">Source: secondary reporting</span>`:""}</span>`:""}
-  ${pills3(CHECKS.map(([k,n])=>[n,WORD[i.st[k]],i.st[k]]))}${i.kind==="claim"?checkBars(claimSegments(claim(i.id),new Date(i.at)),i.st):checkBars(collectionSegments(byId(D.collections,i.id)),i.st)}</span></button></div>`}
+  ${pills3(CHECKS.map(([k,n])=>[n,WORD[i.st[k]],i.st[k]]))}${i.kind==="claim"?checkBars(claimSegments(claim(i.id)),i.st):checkBars(collectionSegments(byId(D.collections,i.id)),i.st)}</span></button></div>`}
 function updates(){const all=latestItems();
  const items=latestFilter==="all"?all:all.filter(i=>i.touched.has(latestFilter));
  const fol=items.filter(i=>i.followed),rest=items.filter(i=>!i.followed);
