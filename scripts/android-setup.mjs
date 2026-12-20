@@ -116,6 +116,26 @@ public class MainActivity extends BridgeActivity {
     }
 
     public class TrackerUpdate {
+        // Repaint both system bars (and any exposed window area) with the
+        // app's current theme surface, with icon contrast to match.
+        // Framework classes only, fully qualified: nothing new to import.
+        @JavascriptInterface
+        public void setBars(String hex, boolean lightBars) {
+            runOnUiThread(() -> {
+                try {
+                    int c = android.graphics.Color.parseColor(hex);
+                    android.view.Window w = getWindow();
+                    w.setStatusBarColor(c);
+                    w.setNavigationBarColor(c);
+                    w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(c));
+                    int vis = w.getDecorView().getSystemUiVisibility();
+                    int flags = android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                            | android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                    w.getDecorView().setSystemUiVisibility(lightBars ? (vis | flags) : (vis & ~flags));
+                } catch (Exception ignored) {}
+            });
+        }
+
         @JavascriptInterface
         public void installFromUrl(String url) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
@@ -165,6 +185,29 @@ if (!mf.includes("REQUEST_INSTALL_PACKAGES")) {
     `$1\n    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />`);
   writeFileSync(manifestPath, mf);
   console.log("AndroidManifest: REQUEST_INSTALL_PACKAGES added");
+}
+// 5b. System bars (v3.2.1): the Capacitor template sets no status-bar,
+//     navigation-bar or window-background colours, so Android paints
+//     the top and bottom system bands with its own default grey
+//     (Android 15's enforced contrast scrim) instead of the app's
+//     surface colour. Paint them in the generated styles: the app's
+//     dark surface by default, contrast enforcement off, and let the
+//     web layer repaint both bars on theme changes through the
+//     TrackerUpdate.setBars bridge (see MainActivity above).
+const stylesPath = join(root, "android", "app", "src", "main", "res", "values", "styles.xml");
+let st = readFileSync(stylesPath, "utf8");
+if (!st.includes("tracker: system bar colours")) {
+  const barItems = `
+        <!-- tracker: system bar colours -->
+        <item name="android:statusBarColor">#12141B</item>
+        <item name="android:navigationBarColor">#12141B</item>
+        <item name="android:enforceStatusBarContrast">false</item>
+        <item name="android:enforceNavigationBarContrast">false</item>`;
+  st = st.replace(/(<style name="AppTheme\.NoActionBar"[^>]*>)/, `$1${barItems}
+        <item name="android:windowBackground">#12141B</item>`);
+  st = st.replace(/(<style name="AppTheme\.NoActionBarLaunch"[^>]*>)/, `$1${barItems}`);
+  writeFileSync(stylesPath, st);
+  console.log("styles.xml: system bars painted with the app surface colour, contrast scrim off");
 }
 const filePathsPath = join(root, "android", "app", "src", "main", "res", "xml", "file_paths.xml");
 if (existsSync(filePathsPath)) {
