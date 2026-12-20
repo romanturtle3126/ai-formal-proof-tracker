@@ -513,6 +513,21 @@ async function main(){
    await tapSel('[data-testid=reduce-motion]',mobile); await sleep(150);
    s=await state();
    check(label+" Settings prefs restore to defaults",s.prefs.haptics==="light"&&s.prefs.rotate==="slow"&&s.prefs.labels==="majors"&&s.prefs.textSize==="standard"&&s.prefs.reduceMotion===false,JSON.stringify(s.prefs));
+   // v3.2 updater: version compare, the Settings card, a manual check, the Latest banner
+   check(label+" Updater version compare",await cdp.eval(`__TRACKER_QA__.update.cmp("3.2.0","3.1.1")===1&&__TRACKER_QA__.update.cmp("3.1.1","3.2.0")===-1&&__TRACKER_QA__.update.cmp("v3.2.0","3.2.0")===0&&__TRACKER_QA__.update.cmp("3.2.0","3.10.0")===-1`),"");
+   check(label+" Settings shows the App updates card",await cdp.eval(`!!document.querySelector('[data-testid=update-box]')&&!!document.querySelector('[data-testid=update-check]')`),"");
+   // stub the releases endpoint (404 = no release published yet) so the
+   // manual check is deterministic and makes no real network request
+   await cdp.eval(`window.__realFetch=window.fetch;window.fetch=(u,...a)=>String(u).includes("api.github.com")?Promise.resolve({status:404,ok:false,json:async()=>({})}):window.__realFetch(u,...a)`);
+   await tapSel('[data-testid=update-check]',mobile); await sleep(600);
+   const ustat=await cdp.eval(`(document.querySelector('[data-testid=update-status]')||{}).textContent||""`);
+   check(label+" Manual update check reports a status",ustat.includes("Up to date"),ustat);
+   await cdp.eval(`window.fetch=window.__realFetch`);
+   await cdp.eval(`__TRACKER_QA__.update.setAvailable("v9.9.9","")`);
+   await cdp.eval(`__TRACKER_QA__.go("updates")`); await sleep(400);
+   check(label+" Update banner appears on Latest when a release is newer",await cdp.eval(`!!document.querySelector('[data-testid=update-banner]')`),"");
+   await tapSel('[data-update-dismiss]',mobile); await sleep(200);
+   check(label+" Update banner dismisses",await cdp.eval(`!document.querySelector('[data-testid=update-banner]')`),"");
    await tapSel('[data-tab="map"]',mobile); await sleep(200);
    // reload
    await cdp.send("Page.reload"); await cdp.waitFor(`window.__TRACKER_QA__ && document.querySelector("#gcanvas")`,"reload graph"); await sleep(400);

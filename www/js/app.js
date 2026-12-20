@@ -14,6 +14,70 @@ const plugin=n=>NATIVE?((CAP.Plugins&&CAP.Plugins[n])||(CAP.registerPlugin&&CAP.
 const safe=p=>{try{return Promise.resolve(p).catch(()=>{})}catch(e){return Promise.resolve()}};
 function hap(){const mode=SAVED.haptics||"light";if(mode==="off")return;const h=plugin("Haptics");if(h)safe(h.impact({style:mode==="full"?"MEDIUM":"LIGHT"}))}
 
+/* ---------- App updates (v3.2) ----------
+   The only network this app ever uses: a check against this project's
+   GitHub Releases. Publishing is CI-side (android.yml publishes the
+   signed APK as a release asset), so the asset URL needs no sign-in.
+   The check itself runs in the web layer on web and Android alike; the
+   download + install hand-off on Android goes through the TrackerUpdate
+   bridge that scripts/android-setup.mjs injects into MainActivity.
+   States stay quiet one-liners; nothing downloads without a tap. */
+const RELEASES_API="https://api.github.com/repos/romanturtle3126/ai-formal-proof-tracker/releases/latest";
+const RELEASES_PAGE="https://github.com/romanturtle3126/ai-formal-proof-tracker/releases/latest";
+const UPDATE_ASSET="ai-formal-proof-tracker.apk";
+function cmpVer(a,b){const pa=String(a||"").replace(/^v/,"").split(".").map(n=>parseInt(n,10)||0),pb=String(b||"").replace(/^v/,"").split(".").map(n=>parseInt(n,10)||0);
+ for(let i=0;i<3;i++){if(pa[i]!==pb[i])return pa[i]<pb[i]?-1:1}return 0}
+let UPD={state:"idle",latest:"",url:"",msg:""};
+const updateBridge=()=>window.TrackerUpdate||null;
+async function checkUpdate(manual){
+ const now=Date.now();
+ if(!manual&&SAVED.updateCheckedAt&&now-SAVED.updateCheckedAt<864e5&&SAVED.updateLatest!==undefined){
+  UPD={state:SAVED.updateLatest&&cmpVer(SAVED.updateLatest,APP_VERSION)>0?"available":"current",latest:SAVED.updateLatest||"",url:SAVED.updateUrl||"",msg:""};paintUpdate();return UPD}
+ UPD={...UPD,state:"checking",msg:""};paintUpdate();
+ try{
+  const r=await fetch(RELEASES_API,{headers:{Accept:"application/vnd.github+json"}});
+  if(r.status===404){UPD={state:"current",latest:"",url:"",msg:""};save({updateCheckedAt:now,updateLatest:"",updateUrl:""});paintUpdate();return UPD}
+  if(!r.ok)throw new Error("http "+r.status);
+  const j=await r.json(),tag=String(j.tag_name||"");
+  const asset=(j.assets||[]).find(a=>a.name===UPDATE_ASSET);
+  const url=asset?String(asset.browser_download_url||""):"";
+  save({updateCheckedAt:now,updateLatest:tag,updateUrl:url});
+  UPD={state:tag&&cmpVer(tag,APP_VERSION)>0?"available":"current",latest:tag,url,msg:""};
+ }catch(e){UPD={state:"error",latest:"",url:"",msg:""}}
+ paintUpdate();return UPD}
+function startUpdateInstall(){
+ const br=updateBridge();if(!br||!UPD.url)return;
+ UPD={...UPD,state:"downloading",msg:""};paintUpdate();
+ try{br.installFromUrl(UPD.url)}catch(e){UPD={...UPD,state:"error",msg:""};paintUpdate()}}
+window.__TRACKER_UPDATE_EVENT__=s=>{
+ if(s==="need-permission")UPD={...UPD,state:"available",msg:"Allow installs from this app on the system screen that just opened, then tap Update now again."};
+ else if(s==="started")UPD={...UPD,state:"downloading",msg:"Downloaded. Android's install prompt should be showing."};
+ else UPD={...UPD,state:"error",msg:""};
+ paintUpdate()};
+function updateStatusLine(){
+ const v=UPD.latest.replace(/^v/,"");
+ switch(UPD.state){
+  case "checking":return "Checking…";
+  case "current":return UPD.latest?`Up to date · latest release is ${v}`:"Up to date · no release published yet";
+  case "available":return `Version ${v} is available`;
+  case "downloading":return "Downloading the update…";
+  case "error":return "Couldn't check just now";
+  default:return "Not checked yet"}}
+function updateBoxHTML(){
+ const install=UPD.state==="available"&&NATIVE&&updateBridge()&&UPD.url?`<button class="row" data-update-install="1" data-testid="update-install"><div style="flex:1"><b>Update now</b><div class="small">Downloads inside the app; Android shows the install prompt</div></div></button>`:"";
+ const weblink=UPD.state==="available"&&!NATIVE?`<a class="row" href="${RELEASES_PAGE}" target="_blank" rel="noopener"><div style="flex:1"><b>See the release</b><div class="small">On GitHub</div></div></a>`:"";
+ return `<div class="row"><div style="flex:1"><b>Updates</b><div class="small" data-testid="update-status">${esc(updateStatusLine())}</div>${UPD.msg?`<div class="small">${esc(UPD.msg)}</div>`:""}</div></div>
+ <button class="row" data-update-check="1" data-testid="update-check"><div style="flex:1"><b>Check for updates</b><div class="small">Asks GitHub for the latest release · this app is version ${esc(APP_VERSION)}</div></div></button>${install}${weblink}`}
+function updateBannerHTML(){
+ if(UPD.state!=="available"||!UPD.latest||SAVED.updateDismissed===UPD.latest)return "";
+ return `<div class="card pad" data-update-banner data-testid="update-banner"><b>Version ${esc(UPD.latest.replace(/^v/,""))} is available</b>
+ <div style="margin-top:8px;display:flex;gap:8px">${NATIVE&&updateBridge()&&UPD.url?`<button class="gchip on" data-update-install="1">Update now</button>`:`<a class="gchip" href="${RELEASES_PAGE}" target="_blank" rel="noopener">See the release</a>`}<button class="gchip" data-update-dismiss="1">Not now</button></div></div>`}
+function paintUpdate(){
+ const box=$("[data-update-box]");if(box)box.innerHTML=updateBoxHTML();
+ const b=$("[data-update-banner]");
+ if(b)b.outerHTML=updateBannerHTML();
+ else if(UPD.state==="available"&&typeof view!=="undefined"&&view.name==="updates")render(false)}
+
 /* ---------- Saved state ----------
    localStorage is read synchronously at start; on Android it is mirrored to
    @capacitor/preferences, which survives WebView storage clean-ups. */
@@ -735,6 +799,7 @@ function updates(){const all=latestItems();
   ${[["all","All"],["formal_check","Formal"],["statement_match","Statement"],["peer_review","Peer review"]].map(([k,n])=>
    `<button class="gchip ${latestFilter===k?"on":""}" data-latest-filter="${k}" data-testid="latest-filter-${k}" aria-pressed="${latestFilter===k}">${n}</button>`).join("")}</div>
  ${followChangesHTML()}
+ ${updateBannerHTML()}
  ${fol.length?`<div class="eyebrow">FOLLOWING</div>${fol.map(latestCard).join("")}<div class="eyebrow">EVERYTHING ELSE</div>`:""}
  ${rest.map(latestCard).join("")||`<p class="small" style="padding:6px 24px 24px">No items.</p>`}
  </div>`}
@@ -1218,11 +1283,13 @@ function settingsScreen(){const t=SAVED.theme||"system";
  <div class="card" role="radiogroup" aria-label="Explainer text size">
   ${[["standard","Standard"],["large","Large"]].map(([k,n])=>
    `<button class="opt" role="radio" aria-checked="${(SAVED.textSize||"standard")===k}" data-textsize-opt="${k}" data-testid="textsize-${k}">${ic("menu-book")}<span style="flex:1">${n}</span><span class="radio"></span></button>`).join("")}</div>
+ <div class="eyebrow">APP UPDATES</div>
+ <div class="card" data-update-box data-testid="update-box">${updateBoxHTML()}</div>
  <div class="eyebrow">THIS APP</div>
  <div class="card">
   <div class="row"><div style="flex:1"><b>Version</b><div class="small">${esc(APP_VERSION)}</div></div></div>
   <div class="row"><div style="flex:1"><b>Data</b><div class="small">Offline snapshot ${fmt(D.meta.data_date,true)} · primary pages rechecked ${fmt(D.meta.last_successful_check,true)}</div></div></div>
-  <div class="row"><div style="flex:1"><b>Works offline</b><div class="small">No network, accounts or analytics. Maths is set with bundled KaTeX; icons are Material Symbols (Apache-2.0).</div></div></div>
+  <div class="row"><div style="flex:1"><b>Works offline</b><div class="small">Content works with no network. The only network use is the update check above, against this project's GitHub releases. No accounts or analytics. Maths is set with bundled KaTeX; icons are Material Symbols (Apache-2.0).</div></div></div>
   <button class="row" data-reset-saved="1" data-testid="reset-saved"><div style="flex:1"><b>Reset saved view</b><div class="small">Forget the last tab, filters, theme, reading level, follows and open sections, and show the intro cards again</div></div></button></div></div>`}
 
 /* ---------- Theme ---------- */
@@ -1329,7 +1396,10 @@ function render(scrollTop=true){
  if(scrollTop){const s=mainScrollEl();if(s)s.scrollTop=0}}
 
 document.addEventListener("click",e=>{
- const t=e.target.closest("[data-tab],[data-claim-open],[data-stage],[data-human],[data-go],[data-checker],[data-collection],[data-layer],[data-family],[data-list-filter],[data-list-more],[data-back],[data-close-preview],[data-theme-opt],[data-haptics-opt],[data-rotate-opt],[data-labels-opt],[data-textsize-opt],[data-motion-opt],[data-reset-saved],[data-gloss],[data-close-sheet],[data-disc],[data-primer-next],[data-primer-done],[data-primer-card],[data-level-opt],[data-follow],[data-share],[data-latest-filter],[data-lab-filter]");if(!t)return;
+ const t=e.target.closest("[data-tab],[data-claim-open],[data-stage],[data-human],[data-go],[data-checker],[data-collection],[data-layer],[data-family],[data-list-filter],[data-list-more],[data-back],[data-close-preview],[data-theme-opt],[data-haptics-opt],[data-rotate-opt],[data-labels-opt],[data-textsize-opt],[data-motion-opt],[data-reset-saved],[data-gloss],[data-close-sheet],[data-disc],[data-primer-next],[data-primer-done],[data-primer-card],[data-level-opt],[data-follow],[data-share],[data-latest-filter],[data-lab-filter],[data-update-check],[data-update-install],[data-update-dismiss]");if(!t)return;
+ if(t.dataset.updateCheck){checkUpdate(true);return}
+ if(t.dataset.updateInstall){startUpdateInstall();return}
+ if(t.dataset.updateDismiss){save({updateDismissed:UPD.latest||SAVED.updateLatest||""});paintUpdate();return}
  if(t.dataset.latestFilter){latestFilter=t.dataset.latestFilter;render(false);return}
  if(t.dataset.labFilter){labFilter=t.dataset.labFilter;
   document.querySelectorAll("[data-labsec]").forEach(sec=>{sec.hidden=(labFilter==="labs"&&sec.dataset.labsec==="checkers")||(labFilter==="checkers"&&sec.dataset.labsec==="labs")});
@@ -1425,7 +1495,9 @@ window.__TRACKER_QA__={
  back:()=>goBack(true),
  share:(k,id)=>shareCard(k,id).then(()=>window.__TRACKER_LAST_SHARE__),
  /* Simulate an older data release for a followed result (test-only). */
- fakeOldSig:key=>{save({followSig:{...(SAVED.followSig||{}),[key]:"[\"old\"]"}})}};
+ fakeOldSig:key=>{save({followSig:{...(SAVED.followSig||{}),[key]:"[\"old\"]"}})},
+ update:{cmp:(a,b)=>cmpVer(a,b),state:()=>UPD.state,latest:()=>UPD.latest,
+  setAvailable:(tag,url)=>{UPD={state:"available",latest:tag,url:url||"",msg:""};paintUpdate()}}};
 
 /* ---------- Start ---------- */
 (function start(){
@@ -1439,6 +1511,9 @@ window.__TRACKER_QA__={
  tab=tabFor(view);if(view.name==="settings")tab="map";depth=0;
  try{history.replaceState({v:view,tab,depth},"",hashOf(view))}catch(e){}
  render();
+ /* The launch check runs on Android only: the web build makes no
+    network request unless the user taps Check for updates in Settings. */
+ if(NATIVE)checkUpdate(false);
  if(NATIVE){
   const app=plugin("App");if(app)safe(app.addListener("backButton",()=>goBack(true)));
   const sp=plugin("SplashScreen");if(sp)safe(sp.hide({fadeOutDuration:180}));

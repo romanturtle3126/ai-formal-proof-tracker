@@ -15,7 +15,10 @@
  *                                      in the repo: ANDROID_KEYSTORE_PATH,
  *                                      ANDROID_KEYSTORE_PASSWORD,
  *                                      ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
- *   5. npx cap sync android            copies www/ and the plugins
+ *   5. in-app updater bridge           MainActivity JavascriptInterface,
+ *                                      REQUEST_INSTALL_PACKAGES and the
+ *                                      FileProvider cache path (v3.2)
+ *   6. npx cap sync android            copies www/ and the plugins
  *
  * Run after npm install and npm run build:  node scripts/android-setup.mjs
  */
@@ -69,5 +72,112 @@ writeFileSync(gradlePath, g);
 console.log(`android/app/build.gradle: versionCode ${versionCode}, versionName ${pkg.version}, ` +
   `release signing ${process.env.ANDROID_KEYSTORE_PATH ? "ON (from environment)" : "off (no ANDROID_KEYSTORE_PATH)"}`);
 
-// 5. Copy web assets and plugins
+// 5. In-app updater (v3.2): the release APK is published as a GitHub
+//    Release asset by CI, and the app offers it in Settings. The native
+//    half is a small JavascriptInterface injected here, into the
+//    generated project — MainActivity, the manifest permission and the
+//    FileProvider cache path are patched idempotently, never committed.
+const UMARK = "// tracker: in-app updater bridge";
+const mainActivityPath = join(root, "android", "app", "src", "main", "java", "io", "github", "aiformaltracker", "MainActivity.java");
+let ma = readFileSync(mainActivityPath, "utf8");
+if (!ma.includes(UMARK)) {
+  ma = `package io.github.aiformaltracker;
+
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebView;
+import androidx.core.content.FileProvider;
+import com.getcapacitor.BridgeActivity;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+
+public class MainActivity extends BridgeActivity {
+    ${UMARK}
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        WebView wv = getBridge().getWebView();
+        if (wv != null) wv.addJavascriptInterface(new TrackerUpdate(), "TrackerUpdate");
+    }
+
+    private void notifyUpdate(String state) {
+        runOnUiThread(() -> {
+            WebView wv = getBridge().getWebView();
+            if (wv != null) wv.evaluateJavascript(
+                "window.__TRACKER_UPDATE_EVENT__&&window.__TRACKER_UPDATE_EVENT__('" + state + "')", null);
+        });
+    }
+
+    public class TrackerUpdate {
+        @JavascriptInterface
+        public void installFromUrl(String url) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                    && !getPackageManager().canRequestPackageInstalls()) {
+                Intent i = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:" + getPackageName()));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+                notifyUpdate("need-permission");
+                return;
+            }
+            new Thread(() -> {
+                try {
+                    File out = new File(getCacheDir(), "update.apk");
+                    HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+                    c.setInstanceFollowRedirects(true);
+                    c.connect();
+                    if (c.getResponseCode() != 200) throw new Exception("HTTP " + c.getResponseCode());
+                    try (InputStream in = c.getInputStream();
+                         FileOutputStream fos = new FileOutputStream(out)) {
+                        byte[] buf = new byte[65536];
+                        int n;
+                        while ((n = in.read(buf)) > 0) fos.write(buf, 0, n);
+                    }
+                    Uri uri = FileProvider.getUriForFile(MainActivity.this,
+                            getPackageName() + ".fileprovider", out);
+                    Intent i = new Intent(Intent.ACTION_VIEW);
+                    i.setDataAndType(uri, "application/vnd.android.package-archive");
+                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                    notifyUpdate("started");
+                    startActivity(i);
+                } catch (Exception e) {
+                    notifyUpdate("failed");
+                }
+            }).start();
+        }
+    }
+}
+`;
+  writeFileSync(mainActivityPath, ma);
+  console.log("MainActivity: TrackerUpdate bridge injected");
+}
+const manifestPath = join(root, "android", "app", "src", "main", "AndroidManifest.xml");
+let mf = readFileSync(manifestPath, "utf8");
+if (!mf.includes("REQUEST_INSTALL_PACKAGES")) {
+  mf = mf.replace(/(<uses-permission[^>]*INTERNET[^>]*>)/,
+    `$1\n    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />`);
+  writeFileSync(manifestPath, mf);
+  console.log("AndroidManifest: REQUEST_INSTALL_PACKAGES added");
+}
+const filePathsPath = join(root, "android", "app", "src", "main", "res", "xml", "file_paths.xml");
+if (existsSync(filePathsPath)) {
+  let fp = readFileSync(filePathsPath, "utf8");
+  if (!fp.includes("cache-path")) {
+    fp = fp.replace("</paths>", '    <cache-path name="update_cache" path="." />\n</paths>');
+    writeFileSync(filePathsPath, fp);
+    console.log("file_paths.xml: cache-path added for the downloaded update APK");
+  }
+} else {
+  console.error("Missing res/xml/file_paths.xml in the generated project: the updater's FileProvider has no paths file.");
+  process.exit(1);
+}
+
+// 6. Copy web assets and plugins
 run("npx cap sync android");
