@@ -1085,6 +1085,15 @@ if (isMain) {
     process.exit(2);
   }
   const { errors, warnings } = validateData(data);
+  // The in-app updater (v3.2) compares releases against TRACKER_CONFIG.version,
+  // and Android takes its version from package.json: the two must never drift.
+  try {
+    const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+    const pkgV = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version;
+    const cfgSrc = readFileSync(join(root, "www", "js", "config.js"), "utf8");
+    const cfgV = (cfgSrc.match(/version:\s*"([^"]+)"/) || [])[1];
+    if (cfgV !== pkgV) errors.push(`version drift: www/js/config.js has "${cfgV}", package.json has "${pkgV}" — keep them in step`);
+  } catch (e) { errors.push(`version drift check could not run: ${e.message}`); }
   if (wantLinks) warnings.push(...await checkLinks(data));
   for (const w of warnings) console.log(`warning: ${w}`);
   for (const e of errors) console.error(`error:   ${e}`);

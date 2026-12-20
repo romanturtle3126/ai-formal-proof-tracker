@@ -1,3 +1,7 @@
+## 3.2.0 — 2026-12-20
+
+- The app can now update itself. Every signed release build is also published as a GitHub Release, and Settings gains an App updates card: "Check for updates" asks GitHub for the latest release, and when one is newer the app offers it — on Latest as a small dismissible banner and in Settings. Tapping "Update now" downloads the new version inside the app and hands off to Android's standard install prompt. Nothing downloads or installs without that tap, checks are throttled to once a day unless asked, and the check is the app's only network use (the Settings page now says so). This version is the last one that needs a manual install; the updater exists only from 3.2.0 onward. The Android project gains one permission for this (REQUEST_INSTALL_PACKAGES, so Android can show the install prompt for the downloaded file) and a small native bridge injected by the project setup script; no other permissions, and no data or verdict changes.
+
 ## 3.1.1 — 2026-12-20
 
 - Latest now shows one card per problem instead of one card per event. Each card is dated by the problem's most recent update, and a new update replaces the problem's older cards. The card's pills and tracker bars show the problem's current recorded state. The Following section dedupes the same way, and the filter chips show the problems whose most recent event concerns that check. The full event history is unchanged on each result's own page; nothing else changes.

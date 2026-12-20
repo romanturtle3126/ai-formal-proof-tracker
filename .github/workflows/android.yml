@@ -2,6 +2,8 @@ name: Build Android app
 on:
   push: { branches: [main] }
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -52,3 +54,17 @@ jobs:
           path: |
             android/app/build/outputs/bundle/release/*.aab
             android/app/build/outputs/apk/release/*.apk
+      - name: Publish GitHub Release (signed APK, feeds the in-app updater)
+        if: steps.keystore.outputs.path != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          cp android/app/build/outputs/apk/release/app-release.apk ai-formal-proof-tracker.apk
+          awk -v v="$VERSION" 'BEGIN{p=0} /^## /{if(p)exit; if(index($0,"## " v " ")==1)p=1; next} p' UPDATE_LOG.md > release-notes.md
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            gh release upload "v$VERSION" ai-formal-proof-tracker.apk --clobber
+            gh release edit "v$VERSION" --notes-file release-notes.md
+          else
+            gh release create "v$VERSION" ai-formal-proof-tracker.apk --title "v$VERSION" --notes-file release-notes.md
+          fi
