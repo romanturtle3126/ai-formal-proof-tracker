@@ -1,3 +1,7 @@
+## 3.1.1 — 2026-12-20
+
+- Latest now shows one card per problem instead of one card per event. Each card is dated by the problem's most recent update, and a new update replaces the problem's older cards. The card's pills and tracker bars show the problem's current recorded state. The Following section dedupes the same way, and the filter chips show the problems whose most recent event concerns that check. The full event history is unchanged on each result's own page; nothing else changes.
+
 ## 3.1.0 — 2026-12-19
 
 - The Explore brain is 3D. The same force-directed web — same nodes, edges, field colours, sizes and data as 3.0.0 — is now laid out and rendered in three dimensions, using the perspective construction the v1 3D view used (rotate about Y then X, divide by depth), drawn on the existing canvas with depth-sorted nodes, depth-faded edges and labels that shrink and dim with distance. No library was added.
