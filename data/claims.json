@@ -83,7 +83,7 @@
         {
           "id": "erh-peer-review",
           "track": "peer_review",
-          "requirement": "A journal or equivalent expert peer-review record. None found in the sources checked through 2026-12-16.",
+          "requirement": "A journal or equivalent expert peer-review record. None found in the sources checked through 2026-12-20.",
           "basis": "Track definition; absence in sources checked, not proof none exists.",
           "source_id": "rubinstein-erh-page",
           "recorded_at": "2026-12-16",
@@ -108,7 +108,12 @@
         "approved_at": "2026-12-16",
         "inclusion_note": "Audited claim; included in local v0 with the audited claims (spec §3.1.1, §10.1)."
       },
-      "node_glyph": "$\\zeta$"
+      "node_glyph": "$\\zeta$",
+      "search_aliases": [
+        "zeta",
+        "Dedekind",
+        "Dedekind zeta"
+      ]
     },
     {
       "id": "openai-abc-2026",
@@ -198,7 +203,7 @@
         {
           "id": "abc-peer-review",
           "track": "peer_review",
-          "requirement": "A journal or equivalent expert peer-review record. None found in the sources checked through 2026-12-16.",
+          "requirement": "A journal or equivalent expert peer-review record. None found in the sources checked through 2026-12-20.",
           "basis": "Track definition; absence in sources checked, not proof none exists.",
           "source_id": "sutherland-abc-page",
           "recorded_at": "2026-12-16",
@@ -345,7 +350,7 @@
         {
           "id": "schanuel-peer-review",
           "track": "peer_review",
-          "requirement": "A journal or equivalent expert peer-review record. None found in the sources checked through 2026-12-16.",
+          "requirement": "A journal or equivalent expert peer-review record. None found in the sources checked through 2026-12-20.",
           "basis": "Track definition; absence in sources checked, not proof none exists.",
           "source_id": "sutherland-schanuel-page",
           "recorded_at": "2026-12-16",
@@ -534,7 +539,7 @@
         {
           "id": "beal-peer-review",
           "track": "peer_review",
-          "requirement": "A journal or equivalent expert peer-review record for the written Beal proof. None found in the sources checked through 2026-12-17; the written proof is unreviewed and is a different proof from the Lean one.",
+          "requirement": "A journal or equivalent expert peer-review record for the written Beal proof. None found in the sources checked through 2026-12-20; the written proof is unreviewed and is a different proof from the Lean one.",
           "basis": "Track definition; absence in sources checked, not proof none exists.",
           "source_id": "sutherland-beal-page",
           "recorded_at": "2026-12-17",
@@ -625,7 +630,7 @@
         {
           "id": "fermat-peer-review",
           "track": "peer_review",
-          "requirement": "A journal or equivalent expert peer-review record. None found in the sources checked through 2026-12-17 — and the written Beal proof this deduction rests on is itself unreviewed.",
+          "requirement": "A journal or equivalent expert peer-review record. None found in the sources checked through 2026-12-20 — and the written Beal proof this deduction rests on is itself unreviewed.",
           "basis": "Track definition; absence in sources checked, not proof none exists.",
           "source_id": "sutherland-beal-page",
           "recorded_at": "2026-12-17",
@@ -646,7 +651,11 @@
         "approved_at": "2026-12-20",
         "inclusion_note": "Node decision by Aaron, 2026-12-20 (Option B): Fermat gets its own card and graph node, badged quarantined, joined to the Beal claim only by a dashed deduced-from link. It is never shown as proven."
       },
-      "node_glyph": "$x^n{+}y^n{=}z^n$"
+      "node_glyph": "$x^n{+}y^n{=}z^n$",
+      "search_aliases": [
+        "FLT",
+        "Fermat's Last Theorem"
+      ]
     },
     {
       "id": "openai-bsd-2026",
@@ -757,7 +766,10 @@
       },
       "node_glyph": "$L(E,1)$",
       "search_aliases": [
-        "BSD"
+        "BSD",
+        "386",
+        "elliptic curve",
+        "elliptic curves"
       ]
     }
   ]
