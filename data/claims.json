@@ -470,6 +470,182 @@
       "node_glyph": "$\\diamond$"
     },
     {
+      "id": "openai-beal-2026",
+      "title": "Beal's conjecture",
+      "claim_summary": "OpenAI claims: Beal's conjecture — if $x^i + y^j = z^k$ in positive integers with $i, j, k \\geq 3$, then $x$, $y$ and $z$ have a common prime divisor (family 385, as described on Sutherland's page). The family has four manuscripts; equal exponents give Fermat's Last Theorem.",
+      "lab": "OpenAI",
+      "lab_id": "openai",
+      "authors": [],
+      "ai_role": {
+        "primary": "ai_discovered_proof",
+        "secondary": [],
+        "source_id": "openai-math-repository",
+        "note": "Repository-level primary text, re-read 2026-12-16: the repository 'contains mathematical manuscripts and supporting proof artifacts produced by an unnamed internal OpenAI model'; 'the vast majority of results were obtained with the same procedure using an unreleased internal OpenAI model' posed about 4,000 problems. Per-manuscript procedure for this claim is not individually stated, and the README names exceptions (a zero-free region for the Riemann zeta function and Hodge Conjecture for CM abelian varieties); classification rests on the repository-level statement and should be confirmed per manuscript."
+      },
+      "proof_assistant": "Lean",
+      "result_class": "research",
+      "release_id": "openai-2026-12-14-manuscripts",
+      "targets_landmark_id": null,
+      "fields": [
+        "number-theory"
+      ],
+      "secondary_fields": [],
+      "position": {
+        "x": 430,
+        "y": 175,
+        "placed_by": "hand",
+        "note": "Number theory; Diophantine equations, near the $abc$ claim."
+      },
+      "artifact": {
+        "repository": "https://github.com/openai/math",
+        "public": true,
+        "access_note": null,
+        "family": "385",
+        "commit": "d8a83e95f2784780115951f4e26343f0de305676"
+      },
+      "challenges": [
+        {
+          "id": "beal",
+          "name": "Beal",
+          "named_result": "Beal's conjecture"
+        }
+      ],
+      "resources": [
+        {
+          "kind": "repository",
+          "label": "openai/math",
+          "url": "https://github.com/openai/math"
+        },
+        {
+          "kind": "repository",
+          "label": "Scope document docs/385.md (pinned)",
+          "url": "https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/docs/385.md"
+        },
+        {
+          "kind": "checker_page",
+          "label": "Andrew Sutherland — Beal verification status",
+          "url": "https://math.mit.edu/~drew/beal/"
+        }
+      ],
+      "settlement_requirements": [
+        {
+          "id": "beal-peer-review",
+          "track": "peer_review",
+          "requirement": "A journal or equivalent expert peer-review record for the written Beal proof. None found in the sources checked through 2026-12-17; the written proof is unreviewed and is a different proof from the Lean one.",
+          "basis": "Track definition; absence in sources checked, not proof none exists.",
+          "source_id": "sutherland-beal-page",
+          "recorded_at": "2026-12-17",
+          "satisfied_by_event_id": null
+        }
+      ],
+      "statement_view": {
+        "ordinary_statement": "If $x^i + y^j = z^k$ in positive integers with $i, j, k \\geq 3$, then $x$, $y$ and $z$ have a common prime divisor.",
+        "ordinary_kind": "paraphrase of the challenge file docstring",
+        "note": "No formal text is displayed: the tracker has not captured the pinned challenge file text for this claim. The challenge statement is recorded as matching the Formal Conjectures source text (see the check event)."
+      },
+      "card_note": "The written (paper) Beal proof is unreviewed, and it is a different proof from the Lean one. The checks recorded here cover the Lean proof only.",
+      "entered": {
+        "approved_by": "aaron",
+        "approved_at": "2026-12-20",
+        "inclusion_note": "Node decision by Aaron, 2026-12-20 (Option B): Beal stands as its own claim beside catalogue family 385, and Fermat sits beside it as a separate quarantined claim. The family record itself still carries no verdict and no promoted claim."
+      },
+      "node_glyph": "$x^i{+}y^j{=}z^k$"
+    },
+    {
+      "id": "openai-fermat-2026",
+      "title": "Fermat's Last Theorem",
+      "claim_summary": "OpenAI claims: Fermat's Last Theorem, deduced in one short Lean module from the claimed Beal proof (family 385, as described on Sutherland's page). The module shares all of that proof's mathematical content and adds nothing independent; the statement is Mathlib's own FermatLastTheorem.",
+      "lab": "OpenAI",
+      "lab_id": "openai",
+      "authors": [],
+      "ai_role": {
+        "primary": "ai_generated_formalization",
+        "secondary": [],
+        "source_id": "openai-math-repository",
+        "note": "The module formalizes the short deduction of Fermat from Beal inside the same release; it is not a formalization of the known human proof of Fermat's Last Theorem, and it is not an independent proof. Repository-level procedure as recorded for the other OpenAI claims; per-manuscript procedure is not individually stated."
+      },
+      "proof_assistant": "Lean",
+      "result_class": "research",
+      "release_id": "openai-2026-12-14-manuscripts",
+      "targets_landmark_id": null,
+      "fields": [
+        "number-theory"
+      ],
+      "secondary_fields": [],
+      "position": {
+        "x": 478,
+        "y": 222,
+        "placed_by": "hand",
+        "note": "Number theory; beside the Beal claim it is deduced from."
+      },
+      "artifact": {
+        "repository": "https://github.com/openai/math",
+        "public": true,
+        "access_note": null,
+        "family": "385",
+        "commit": "d8a83e95f2784780115951f4e26343f0de305676"
+      },
+      "challenges": [
+        {
+          "id": "fermat-last-theorem",
+          "name": "FermatLastTheorem",
+          "named_result": "Fermat's Last Theorem"
+        }
+      ],
+      "resources": [
+        {
+          "kind": "checker_page",
+          "label": "Andrew Sutherland — Beal verification status",
+          "url": "https://math.mit.edu/~drew/beal/"
+        },
+        {
+          "kind": "repository",
+          "label": "openai/math",
+          "url": "https://github.com/openai/math"
+        },
+        {
+          "kind": "repository",
+          "label": "Scope document docs/385.md (pinned)",
+          "url": "https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/docs/385.md"
+        }
+      ],
+      "settlement_requirements": [
+        {
+          "id": "fermat-formal",
+          "track": "formal_check",
+          "requirement": "An independent formal proof of Fermat's Last Theorem that does not rest on the claimed Beal proof — or a settled standing for the Beal claim itself. The existing module only deduces Fermat from that claim, so its passing checks do not settle Fermat.",
+          "basis": "Quarantine audit, 2026-12-17; Aaron's node decision, 2026-12-20.",
+          "source_id": "sutherland-beal-page",
+          "recorded_at": "2026-12-17",
+          "satisfied_by_event_id": null
+        },
+        {
+          "id": "fermat-peer-review",
+          "track": "peer_review",
+          "requirement": "A journal or equivalent expert peer-review record. None found in the sources checked through 2026-12-17 — and the written Beal proof this deduction rests on is itself unreviewed.",
+          "basis": "Track definition; absence in sources checked, not proof none exists.",
+          "source_id": "sutherland-beal-page",
+          "recorded_at": "2026-12-17",
+          "satisfied_by_event_id": null
+        }
+      ],
+      "statement_view": {
+        "ordinary_statement": "There are no positive integers $x$, $y$, $z$ and no integer $n \\geq 3$ with $x^n + y^n = z^n$.",
+        "ordinary_kind": "Mathlib's FermatLastTheorem, as recorded on Sutherland's page",
+        "note": "No formal text is displayed: the tracker has not captured the pinned challenge file text for this claim."
+      },
+      "quarantine_badge": {
+        "label": "Quarantined — deduced from a claim",
+        "note": "Not an independent proof. This result stands or falls with the claimed Beal proof beside it — whose written version is unreviewed and differs from the Lean proof."
+      },
+      "entered": {
+        "approved_by": "aaron",
+        "approved_at": "2026-12-20",
+        "inclusion_note": "Node decision by Aaron, 2026-12-20 (Option B): Fermat gets its own card and graph node, badged quarantined, joined to the Beal claim only by a dashed deduced-from link. It is never shown as proven."
+      },
+      "node_glyph": "$x^n{+}y^n{=}z^n$"
+    },
+    {
       "id": "openai-bsd-2026",
       "title": "Birch and Swinnerton-Dyer rank conjecture",
       "claim_summary": "OpenAI claims: weak BSD over $\\mathbb{Q}$ (family 386, scope document 386) — for every elliptic curve $E$ over $\\mathbb{Q}$, the $L$-series of $E$ has a meromorphic continuation whose order of vanishing at $s = 1$ equals the rank of $E(\\mathbb{Q})$. The claim as checked is the rank part only; the leading coefficient (the full BSD formula) is not part of it.",

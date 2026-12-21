@@ -20,7 +20,7 @@
       "event_at": "2026-12-15T07:46:08Z",
       "event_precision": "second",
       "commit": "d8a83e95f2784780115951f4e26343f0de305676",
-      "note": "Merge commit recorded in the Dec 15 check state; repository current commit re-read 2026-12-16 matches. No v0 claim is a member: its manuscripts are quarantined candidates. The $abc$ rerun was at this commit, but $abc$ was released Dec 12."
+      "note": "Merge commit recorded in the Dec 15 check state; repository current commit re-read 2026-12-16 matches. Beal and Fermat became claims of this release under Aaron's node decision of 2026-12-20 (Option B); the other manuscripts remain quarantined candidates. The $abc$ rerun was at this commit, but $abc$ was released Dec 12."
     },
     {
       "id": "openai-2026-12-19-manuscripts",

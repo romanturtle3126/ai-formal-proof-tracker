@@ -48,6 +48,9 @@ h1{font:var(--headline-medium);letter-spacing:0}h2{font:var(--title-large)}
 .head{padding:20px 24px 14px;padding-top:calc(20px + env(safe-area-inset-top,0px))}
 .sub{color:var(--mut);font:var(--body-medium);margin-top:6px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:24px;margin:0 16px 14px;overflow:hidden}
+.card.qcard{border:1.6px dashed var(--warn)}
+.qbadge{display:flex;align-items:center;gap:7px;color:var(--warn);font:var(--label-medium);font-weight:700;letter-spacing:.8px;margin:0 0 8px}
+.qnote{display:block;font:var(--body-medium);color:var(--txt);background:var(--wait-bg);border:1px solid var(--wait-line);border-radius:14px;padding:10px 12px;margin-top:12px;text-align:left}
 .pad{padding:18px}.small{font:var(--body-medium);color:var(--mut)}.title{font:var(--title-medium)}
 .chip{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;background:var(--chip);font:var(--label-medium);font-weight:600;color:var(--chip-txt);vertical-align:middle}
 .row{display:flex;align-items:center;gap:14px;padding:15px 18px;width:100%;min-height:56px}.row+.row{border-top:1px solid var(--line2)}

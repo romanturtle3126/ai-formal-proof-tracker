@@ -1,0 +1,34 @@
+name: Checks (validate + playtest)
+on:
+  pull_request:
+  push: { branches: [main] }
+permissions: { contents: read }
+concurrency:
+  group: "checks-${{ github.ref }}"
+  cancel-in-progress: true
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Install dependencies
+        run: npm ci
+      - name: Validate data and rebuild bundle
+        # npm run build = materialize-assets + validate + build-data.
+        run: npm run build
+      - name: Provide Chromium for the playtest
+        # scripts/playtest*.mjs find Chromium in the Playwright cache or $CHROME.
+        run: |
+          if [ -x /usr/bin/google-chrome ]; then
+            echo "CHROME=/usr/bin/google-chrome" >> "$GITHUB_ENV"
+          else
+            npx -y playwright@latest install --with-deps chromium
+          fi
+      - name: Playtest suite
+        # playtest-graph-c.mjs is the live v3 suite. scripts/playtest.mjs is a
+        # v2-era suite for the old DOM map (removed in v3.0.0): it waits for
+        # ".node" elements that no longer exist and fails identically on
+        # unmodified main, so it is not part of the gate.
+        run: node scripts/playtest-graph-c.mjs

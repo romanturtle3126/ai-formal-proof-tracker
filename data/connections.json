@@ -26,6 +26,17 @@
    "source_id": "sutherland-erh-page",
    "valid_from": "2026-12-12",
    "note": "Both claims were independently replayed by Andrew Sutherland with the same checker method (leanchecker / lean4lean whole-closure and per-challenge checks); his per-claim pages are the source. A shared checker and method, not a shared result."
+  },
+  {
+   "id": "fermat-deduced-from-beal",
+   "from_claim_id": "openai-fermat-2026",
+   "to_claim_id": "openai-beal-2026",
+   "kind": "depends_on",
+   "label": "deduced from — quarantined",
+   "source_id": "sutherland-beal-page",
+   "valid_from": "2026-12-15",
+   "quarantine": true,
+   "note": "Fermat's Last Theorem is deduced from the claimed Beal proof in one short Lean module (Sutherland's Beal page, 2026-12-15). The link is a dependency, drawn dashed and quarantined: it is not a shared result, and it does not make Fermat proven."
   }
  ],
  "note": "Same-release lines are derived from release_id (spec §4.7); the three hand-stored connections above are shared-checker/shared-method links between promoted claims, each with its checker-page source."
