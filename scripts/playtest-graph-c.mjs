@@ -281,6 +281,8 @@ async function main(){
    await typeIn("#gq","Schanuel",mobile); t=await text();
    check(label+" search Schanuel -> family 382 + promoted claim",/382/.test(t)&&/Schanuel/.test(t)&&
      (await cdp.eval(`window.__TRACKER_QA__.search("Schanuel").items`)).includes("openai-family-382"));
+   check(label+" search BSD -> promoted BSD claim found",
+     (await cdp.eval(`window.__TRACKER_QA__.search("BSD").items`)).includes("openai-bsd-2026"));
    await cdp.shot(label+"-03-search.png");
    await clearIn("#gq",mobile);
    await typeIn("#gq","AffineBernstein",mobile); t=await text();
@@ -419,6 +421,8 @@ async function main(){
    await tapSel('[data-family="openai-family-385"]',mobile);
    await cdp.eval(`document.querySelector("[data-testid=details-family-details]").open=true`); await sleep(150); t=await text(); s=await state();
    check(label+" family 385: Beal/Fermat claims stand beside it, family itself has no verdict",s.id==="openai-family-385"&&/Beal and Fermat stand beside this family/.test(t)&&/still has no verdict/.test(t)&&await cdp.eval(`!!document.querySelector("[data-testid=family385-beal]")&&!!document.querySelector("[data-testid=family385-fermat]")`));
+   await cdp.eval(`location.hash="#/family/openai-family-002"`); await sleep(250); s=await state(); t=await text();
+   check(label+" family 002: not-the-BSD-claim card links to the promoted BSD claim",s.id==="openai-family-002"&&/Not the December 2026 BSD claim/.test(t)&&await cdp.eval(`!!document.querySelector("[data-testid=family002-bsd]")`));
    await cdp.shot(label+"-11-family385.png");
    // Claims list + exact list filters + B2 scroll preserved
    await tapSel('[data-tab="claims"]',mobile); t=await text();
