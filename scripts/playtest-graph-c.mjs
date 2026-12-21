@@ -243,8 +243,8 @@ async function main(){
    let s=await state(), t=await text();
    check(label+" load counts 384/380/752/17, 253/127 (382 catalogue + quarantined Fermat node + BSD node)",s.nodes===384&&s.families===380&&s.manuscripts===752&&s.disciplines===17&&s.leanFamilies===253&&s.waitingFamilies===127&&s.visible===384,JSON.stringify(s)+` load=${loadMs}ms`);
    const hubs=await cdp.eval(`window.__TRACKER_QA__.hubs()`);
-   check(label+" brain: 17 discipline anchors, counts sum to 383, majors labelled at default",
-     hubs.length===17&&hubs.reduce((a,h)=>a+h.count,0)===383&&hubs.every(h=>h.x!=null)&&s.labels>=4,
+   check(label+" brain: 17 discipline anchors, counts sum to 384, majors labelled at default",
+     hubs.length===17&&hubs.reduce((a,h)=>a+h.count,0)===384&&hubs.every(h=>h.x!=null)&&s.labels>=4,
      hubs.map(h=>h.count).join(",")+" labels="+s.labels);
    const align=await cdp.eval(`[...document.querySelectorAll("#nav button")].map(d=>{const a=d.querySelector(".ic").getBoundingClientRect(),b=d.lastElementChild.getBoundingClientRect(),c=d.getBoundingClientRect();return{tab:d.innerText,pill:(a.left+a.right)/2,label:(b.left+b.right)/2,cell:(c.left+c.right)/2}})`);
    check(label+" nav: 5 tabs Explore/Latest/Results/Learn/Labs",align.map(a=>a.tab.trim()).join(",")==="Explore,Latest,Results,Learn,Labs",align.map(a=>a.tab.trim()).join(","));
@@ -290,10 +290,10 @@ async function main(){
    check(label+" search cleared, results hidden",await cdp.eval(`document.querySelector("#gresults").hidden&&document.querySelector("#gq").value===""`));
    // discipline chip filters the brain; tapping it again clears
    await tapSel('[data-testid=disc-chip-number-theory]',mobile); s=await state();
-   check(label+" field chip filters brain to Number theory (37)",s.disc==="Number theory"&&s.visible===37,`disc=${s.disc} visible=${s.visible}`);
+   check(label+" field chip filters brain to Number theory (38)",s.disc==="Number theory"&&s.visible===38,`disc=${s.disc} visible=${s.visible}`);
    await cdp.shot(label+"-04-field-filter.png");
    await tapSel('[data-testid=disc-chip-number-theory]',mobile); s=await state();
-   check(label+" field chip again clears the filter",s.disc===null&&s.visible===383,`visible=${s.visible}`);
+   check(label+" field chip again clears the filter",s.disc===null&&s.visible===384,`visible=${s.visible}`);
    cr=await cdp.eval(rectOf("#gcanvas"));
    let n383=(await cdp.eval(`window.__TRACKER_QA__.nodes()`)).find(n=>n.num==="383");
    cr=await cdp.eval(rectOf("#gcanvas"));
@@ -555,7 +555,7 @@ async function main(){
    // reload
    await cdp.send("Page.reload"); await cdp.waitFor(`window.__TRACKER_QA__ && document.querySelector("#gcanvas")`,"reload graph"); await sleep(400);
    s=await state();
-   check(label+" reload: graph C default 383, 3D, all",s.view==="map"&&s.visible===383&&s.mode==="3d"&&s.filter==="all",JSON.stringify(s));
+   check(label+" reload: graph C default 384, 3D, all",s.view==="map"&&s.visible===384&&s.mode==="3d"&&s.filter==="all",JSON.stringify(s));
    check(label+" primer not shown again after first launch",!(await cdp.eval(`!!document.querySelector("[data-testid=primer]")`)));
    // B7 safe area: simulate a 34px top inset; the title must move fully below it
    let saOk=false,saDetail="";
@@ -582,7 +582,7 @@ async function main(){
   await cdp.navigate(url); await cdp.eval(`localStorage.clear();localStorage.setItem("tracker.v2",JSON.stringify({primerSeen:true,tourSeen:true}))`); await cdp.navigate(url);
   await cdp.waitFor(`window.__TRACKER_QA__ && window.__TRACKER_QA__.state().detail`,"phoneXL data"); await sleep(300);
   { const s=await state();
-    check("phoneXL load counts + majors labelled",s.nodes===383&&s.visible===383&&s.labels>=4,JSON.stringify({labels:s.labels,visible:s.visible}));
+    check("phoneXL load counts + majors labelled",s.nodes===384&&s.visible===384&&s.labels>=4,JSON.stringify({labels:s.labels,visible:s.visible}));
     const m=await cdp.eval(`(()=>{const h=document.querySelector(".braintop").getBoundingClientRect(),cv=document.querySelector("#gcanvas").getBoundingClientRect();return{top:+h.top.toFixed(1),canvasH:Math.round(cv.height),chips:document.querySelectorAll("[data-gdisc]").length}})()`);
     check("phoneXL search row clear, 17 field chips, canvas >= 600",m.top>=8&&m.chips===17&&m.canvasH>=600,JSON.stringify(m));
     await cdp.shot("phoneXL-01-map.png");
