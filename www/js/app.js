@@ -1299,6 +1299,7 @@ function applyTheme(){const t=SAVED.theme||"system",eff=t==="system"?(MQ_LIGHT.m
  document.documentElement.dataset.theme=eff;const bg=eff==="light"?"#F7F8FC":"#12141B";
  const m=$('meta[name=theme-color]');if(m)m.content=bg;
  const sb=plugin("StatusBar");if(sb){safe(sb.setStyle({style:eff==="light"?"LIGHT":"DARK"}));safe(sb.setBackgroundColor({color:bg}))}
+ const tu=updateBridge();if(tu&&tu.setBars)try{tu.setBars(bg,eff==="light")}catch(e){}
  if(window.__TRACKER_GRAPH_DRAW__&&$("#gcanvas"))window.__TRACKER_GRAPH_DRAW__()}
 MQ_LIGHT.addEventListener("change",()=>{if((SAVED.theme||"system")==="system")applyTheme()});
 
