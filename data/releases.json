@@ -21,6 +21,17 @@
       "event_precision": "second",
       "commit": "d8a83e95f2784780115951f4e26343f0de305676",
       "note": "Merge commit recorded in the Dec 15 check state; repository current commit re-read 2026-12-16 matches. Beal and Fermat became claims of this release under Aaron's node decision of 2026-12-20 (Option B); the other manuscripts remain quarantined candidates. The $abc$ rerun was at this commit, but $abc$ was released Dec 12."
+    },
+    {
+      "id": "openai-2026-12-19-manuscripts",
+      "title": "December 19 mathematics manuscripts and Lean formalizations",
+      "lab": "OpenAI",
+      "lab_id": "openai",
+      "source_id": "openai-math-repository",
+      "event_at": "2026-12-20T01:19:00Z",
+      "event_precision": "minute",
+      "commit": "25d68c071b4859f800ddbe07a3d51f37830104d2",
+      "note": "Merge of PR #10 in openai/math, committed 2026-12-20 01:19 UTC; the manuscripts are dated December 19, 2026. Only the BSD rank claim is a member here; the release's other manuscripts are not encoded as claims."
     }
   ]
 }

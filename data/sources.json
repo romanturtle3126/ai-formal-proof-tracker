@@ -184,6 +184,21 @@
         "page_dated": "2026-12-15T15:21:00Z",
         "hash": null
       }
+    },
+    {
+      "id": "sutherland-bsd-page",
+      "kind": "checker_page",
+      "actor_id": "sutherland-andrew",
+      "url": "https://math.mit.edu/~drew/openai-bsd/",
+      "registered_for": [
+        "openai-bsd-2026"
+      ],
+      "check_method": "page timestamp and content re-read",
+      "last_seen": {
+        "at": "2026-12-20T18:32:00-05:00",
+        "page_dated": "2026-12-20T22:42:00Z",
+        "hash": null
+      }
     }
   ]
 }

@@ -180,8 +180,8 @@
       "payload": "binary-assets/data/catalogue.json.gz.b64",
       "output": "data/catalogue.json",
       "encoding": "gzip-base64",
-      "bytes": 4323988,
-      "sha256": "f065194f160c8095df021688892e65707e049f418cc6da881e587e663a58c317"
+      "bytes": 4617611,
+      "sha256": "d93e7a4ba360734238f02de05f61e332f24c0a895ce025e4e7c04eea800f3854"
     },
     {
       "payload": "binary-assets/android-resources/icon-only.png.b64",
@@ -236,6 +236,12 @@
       "output": "www/assets/openai-logo.png",
       "bytes": 27566,
       "sha256": "1759032714d064f4ba613f838479af386e3f5fa36ab9c022fa63eb9de39bcde6"
+    },
+    {
+      "payload": "binary-assets/www/assets/bsd-manuscript.png.b64",
+      "output": "www/assets/bsd-manuscript.png",
+      "bytes": 73288,
+      "sha256": "2090dce5323dcda7777f575634d9fd7243f412be89e005a18e07092654a0a87d"
     }
   ]
 }

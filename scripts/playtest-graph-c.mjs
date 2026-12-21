@@ -241,7 +241,7 @@ async function main(){
    const shell=await cdp.eval(`fetch("index.html").then(r=>r.text()).then(h=>({skeleton:/class="skel/.test(h),syncData:/<script[^>]+src="data(-detail)?\\.js"/.test(h),boot:/js\\/boot\\.js/.test(h)}))`);
    check(label+" fast start: skeleton shell, no blocking data script",shell.skeleton&&!shell.syncData&&shell.boot,JSON.stringify(shell));
    let s=await state(), t=await text();
-   check(label+" load counts 383/380/752/17, 253/127 (382 catalogue + quarantined Fermat node)",s.nodes===383&&s.families===380&&s.manuscripts===752&&s.disciplines===17&&s.leanFamilies===253&&s.waitingFamilies===127&&s.visible===383,JSON.stringify(s)+` load=${loadMs}ms`);
+   check(label+" load counts 384/380/752/17, 253/127 (382 catalogue + quarantined Fermat node + BSD node)",s.nodes===384&&s.families===380&&s.manuscripts===752&&s.disciplines===17&&s.leanFamilies===253&&s.waitingFamilies===127&&s.visible===384,JSON.stringify(s)+` load=${loadMs}ms`);
    const hubs=await cdp.eval(`window.__TRACKER_QA__.hubs()`);
    check(label+" brain: 17 discipline anchors, counts sum to 383, majors labelled at default",
      hubs.length===17&&hubs.reduce((a,h)=>a+h.count,0)===383&&hubs.every(h=>h.x!=null)&&s.labels>=4,
@@ -257,9 +257,10 @@ async function main(){
    const sheet=await cdp.eval(`(()=>{const cv=document.querySelector("#gcanvas").getBoundingClientRect();return{canvasH:Math.round(cv.height)}})()`);
    check(label+" brain takes the whole Explore screen",(!mobile||sheet.canvasH>=600),JSON.stringify(sheet));
    const nonfam=await cdp.eval(`window.__TRACKER_QA__.nodes().filter(n=>n.kind!=="family")`);
-   check(label+" Alpöge/ETP leanDoc null + formal evidence; Fermat node quarantined beside the catalogue",
-     nonfam.length===3&&nonfam.filter(n=>n.id!=="openai-fermat-2026").every(n=>n.leanDoc===null&&n.formalEvidence&&!n.waiting)&&
-     nonfam.some(n=>n.id==="openai-fermat-2026"&&n.kind==="claim"&&n.formalEvidence==="quarantined_deduction"&&n.waiting&&n.leanDoc===null&&n.major),JSON.stringify(nonfam));
+   check(label+" Alpöge/ETP leanDoc null + formal evidence; Fermat node quarantined beside the catalogue; BSD node flags",
+     nonfam.length===4&&nonfam.filter(n=>n.id!=="openai-fermat-2026"&&n.id!=="openai-bsd-2026").every(n=>n.leanDoc===null&&n.formalEvidence&&!n.waiting)&&
+     nonfam.some(n=>n.id==="openai-fermat-2026"&&n.kind==="claim"&&n.formalEvidence==="quarantined_deduction"&&n.waiting&&n.leanDoc===null&&n.major)&&
+     (nonfam.find(n=>n.id==="openai-bsd-2026")||{}).leanDoc===true,JSON.stringify(nonfam));
    const drawMs=await cdp.eval(`(()=>{const a=performance.now();for(let i=0;i<30;i++)window.__TRACKER_GRAPH_DRAW__();return +((performance.now()-a)/30).toFixed(2)})()`);
    console.log(`      ${label} Chromium-only perf: navigate+settle ${loadMs}ms, mean canvas draw ${drawMs}ms (headless, --disable-gpu)`);
    await cdp.shot(label+"-01-map.png");
@@ -272,7 +273,7 @@ async function main(){
    await cdp.shot(label+"-02-zoom.png");
    await tapSel("#zreset",mobile);
    // exact filters
-   for(const [f,n] of [["lean",255],["waiting",128],["all",383]]){
+   for(const [f,n] of [["lean",256],["waiting",128],["all",384]]){
      await tapSel(`[data-testid=filter-${f}]`,mobile); s=await state();
      const sum=(await cdp.eval(`window.__TRACKER_QA__.hubs()`)).reduce((a,h)=>a+h.count,0);
      check(`${label} filter ${f} exact ${n}`,s.visible===n&&sum===n,`visible=${s.visible} hubsum=${sum}`);}
@@ -366,8 +367,8 @@ async function main(){
    await tapSel('[data-tab="map"]',mobile); await sleep(150);
    // Brain behaviour: slow drift, real edges, recent pulses, selection
    { const brain=await cdp.eval(`window.__TRACKER_QA__.brain()`);
-     check(label+" brain structure: 400 bodies, 397 real edges (incl. the dashed quarantine edge), 17 anchors, recent nodes present",
-       brain.ball===400&&brain.edges===397&&brain.anchors===17&&brain.recent>=3,JSON.stringify(brain));
+     check(label+" brain structure: 401 bodies, 398 real edges (incl. the dashed quarantine edge), 17 anchors, recent nodes present",
+       brain.ball===401&&brain.edges===398&&brain.anchors===17&&brain.recent>=3,JSON.stringify(brain));
      const pos=()=>cdp.eval(`window.__TRACKER_QA__.nodes().filter(n=>n.x!=null).map(n=>n.x+","+n.y).join("|")`);
      const p1=await pos(); await sleep(1600); const p2=await pos();
      check(label+" brain drifts slowly while visible (not frozen)",p1!==p2);
@@ -394,7 +395,7 @@ async function main(){
    await tapSel('[data-tab="updates"]',mobile); t=await text();
    check(label+" Latest: followed first + changed-since-last-visit card",/FOLLOWING/.test(t)&&/Changed since your last visit/.test(t)&&
      await cdp.eval(`document.querySelector("[data-testid=latest-card]").getAttribute("data-claim-open")==="openai-abc-2026"`));
-   check(label+" Latest: dated plain cards, newest first, no slider",await cdp.eval(`document.querySelectorAll("[data-testid=latest-card]").length===7`)&&/DEC/i.test(t)&&await cdp.eval(`!document.querySelector("input[type=range]")`));
+   check(label+" Latest: dated plain cards, newest first, no slider",await cdp.eval(`document.querySelectorAll("[data-testid=latest-card]").length===8`)&&/DEC/i.test(t)&&await cdp.eval(`!document.querySelector("input[type=range]")`));
    check(label+" Latest Option B: Fermat card badged quarantined + dashed, Beal card carries the written-proof note",
      await cdp.eval(`(()=>{const f=document.querySelector("[data-testid=latest-card][data-claim-open=openai-fermat-2026]"),b=document.querySelector("[data-testid=latest-card][data-claim-open=openai-beal-2026]");
       return !!f&&!!b&&f.closest(".card").classList.contains("qcard")&&/Quarantined — deduced from a claim/.test(f.textContent)&&/Not an independent proof/.test(f.textContent)&&/unreviewed/.test(b.textContent)&&/different proof/.test(b.textContent)})()`));
@@ -421,9 +422,9 @@ async function main(){
    await cdp.shot(label+"-11-family385.png");
    // Claims list + exact list filters + B2 scroll preserved
    await tapSel('[data-tab="claims"]',mobile); t=await text();
-   check(label+" Claims counts, never double-counted",/6 promoted claims/.test(t)&&/380 catalogue families/.test(t)&&/never double-counted/.test(t));
-   check(label+" Results cards: tracker bars on all 6 claim cards + the collection card",
-     await cdp.eval(`document.querySelectorAll(".claimsgrid [data-testid=tracker-bars]").length===6&&!!document.querySelector("[data-collection] [data-testid=tracker-bars]")`));
+   check(label+" Claims counts, never double-counted",/7 promoted claims/.test(t)&&/380 catalogue families/.test(t)&&/never double-counted/.test(t));
+   check(label+" Results cards: tracker bars on all 7 claim cards + the collection card",
+     await cdp.eval(`document.querySelectorAll(".claimsgrid [data-testid=tracker-bars]").length===7&&!!document.querySelector("[data-collection] [data-testid=tracker-bars]")`));
    check(label+" Results Option B bars: Fermat formal in quarantine colour, statement a genuine pass; Beal formal passed",
      await cdp.eval(`(()=>{const bar=(id,n)=>{const card=document.querySelector("[data-claim-open="+id+"]").closest(".card");const b=[...card.querySelectorAll(".tbar")].find(x=>x.querySelector(".tbname").textContent===n);return b?[...b.querySelectorAll(".tbfill")].map(f=>f.className):[]};
       const ff=bar("openai-fermat-2026","Formal"),fs=bar("openai-fermat-2026","Statement"),bf=bar("openai-beal-2026","Formal");
@@ -440,6 +441,7 @@ async function main(){
      await cdp.eval(`!!document.querySelector("[data-testid=card-note]")`));
    await cdp.shot(label+"-12c-beal.png");
    await tapSel('[data-tab="claims"]',mobile); await sleep(150);
+
    check(label+" ERH bars from the record: formal 3/3, statement 3/3, peer release only",
      await cdp.eval(`(()=>{const card=document.querySelector("[data-claim-open=openai-extended-riemann-2026]").closest(".card");
       const bars=[...card.querySelectorAll(".tbar")].map(b=>({n:b.querySelector(".tbname").textContent,f:b.querySelectorAll(".tbfill").length,t:b.querySelectorAll(".tbseg").length}));

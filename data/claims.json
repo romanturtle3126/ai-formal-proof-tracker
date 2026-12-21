@@ -644,6 +644,115 @@
         "inclusion_note": "Node decision by Aaron, 2026-12-20 (Option B): Fermat gets its own card and graph node, badged quarantined, joined to the Beal claim only by a dashed deduced-from link. It is never shown as proven."
       },
       "node_glyph": "$x^n{+}y^n{=}z^n$"
+    },
+    {
+      "id": "openai-bsd-2026",
+      "title": "Birch and Swinnerton-Dyer rank conjecture",
+      "claim_summary": "OpenAI claims: weak BSD over $\\mathbb{Q}$ (family 386, scope document 386) — for every elliptic curve $E$ over $\\mathbb{Q}$, the $L$-series of $E$ has a meromorphic continuation whose order of vanishing at $s = 1$ equals the rank of $E(\\mathbb{Q})$. The claim as checked is the rank part only; the leading coefficient (the full BSD formula) is not part of it.",
+      "lab": "OpenAI",
+      "lab_id": "openai",
+      "authors": [],
+      "ai_role": {
+        "primary": "ai_discovered_proof",
+        "secondary": [],
+        "source_id": "openai-math-repository",
+        "note": "Repository-level primary text, re-read 2026-12-16 for the December 12 release: the repository 'contains mathematical manuscripts and supporting proof artifacts produced by an unnamed internal OpenAI model'. Per-manuscript procedure for this claim is not individually stated; classification rests on the repository-level statement."
+      },
+      "proof_assistant": "Lean",
+      "result_class": "research",
+      "release_id": "openai-2026-12-19-manuscripts",
+      "targets_landmark_id": null,
+      "fields": [
+        "number-theory"
+      ],
+      "secondary_fields": [
+        "algebraic-geometry"
+      ],
+      "position": {
+        "x": 250,
+        "y": 335,
+        "placed_by": "hand",
+        "note": "Number theory, toward algebraic geometry (elliptic curves); beside family 383."
+      },
+      "artifact": {
+        "repository": "https://github.com/openai/math",
+        "public": true,
+        "access_note": null,
+        "family": "386",
+        "commit": "25d68c071b4859f800ddbe07a3d51f37830104d2"
+      },
+      "challenges": [
+        {
+          "id": "weak-bsd",
+          "name": "WeakBSD",
+          "named_result": "Weak BSD (rank part of Birch and Swinnerton-Dyer) over $\\mathbb{Q}$"
+        }
+      ],
+      "resources": [
+        {
+          "kind": "repository",
+          "label": "openai/math",
+          "url": "https://github.com/openai/math"
+        },
+        {
+          "kind": "repository",
+          "label": "Scope document docs/386.md (pinned)",
+          "url": "https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/docs/386.md"
+        },
+        {
+          "kind": "checker_page",
+          "label": "Andrew Sutherland — BSD verification status",
+          "url": "https://math.mit.edu/~drew/openai-bsd/"
+        }
+      ],
+      "settlement_requirements": [
+        {
+          "id": "bsd-formal",
+          "track": "formal_check",
+          "requirement": "Independent kernel-level check of the WeakBSD challenge export against an independently built challenge.",
+          "basis": "Track definition.",
+          "source_id": "sutherland-bsd-page",
+          "recorded_at": "2026-12-20",
+          "satisfied_by_event_id": "openai-bsd-2026-2026-12-20-sutherland"
+        },
+        {
+          "id": "bsd-statement",
+          "track": "statement_match",
+          "requirement": "Expert statement-fidelity review beyond the Formal Conjectures source-text match: whether Mathlib's definitions (the L-series, meromorphic continuation, order of vanishing, Mordell–Weil rank) say what the paper claims.",
+          "basis": "Recorded checker caveat and track definition (spec §4.8).",
+          "source_id": "sutherland-bsd-page",
+          "recorded_at": "2026-12-20",
+          "satisfied_by_event_id": null
+        },
+        {
+          "id": "bsd-peer-review",
+          "track": "peer_review",
+          "requirement": "A journal or equivalent expert peer-review record. None found in the sources checked through 2026-12-20.",
+          "basis": "Track definition; absence in sources checked, not proof none exists.",
+          "source_id": "sutherland-bsd-page",
+          "recorded_at": "2026-12-20",
+          "satisfied_by_event_id": null
+        }
+      ],
+      "statement_view": {
+        "ordinary_statement": "For every elliptic curve $E$ over the rational numbers, the $L$-function of $E$ continues meromorphically to $s = 1$, and its order of vanishing there equals the rank of the group of rational points on $E$.",
+        "ordinary_kind": "paraphrase of the challenge file definitions",
+        "formal_text": "def WeakBSD : Prop :=\n  ∃ L : ℂ → ℂ, HasMeromorphicContinuation E L ∧ meromorphicOrderAt L 1 = Module.finrank ℤ E.Point\n\ntheorem weakBSD : NumberField.WeakBSD E",
+        "declaration": "WeierstrassCurve.Affine.Rat.weakBSD",
+        "file": "lean/ComparatorChallenges/BSD.lean",
+        "repository": "https://github.com/openai/math",
+        "commit": "25d68c071b4859f800ddbe07a3d51f37830104d2",
+        "url": "https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/ComparatorChallenges/BSD.lean#L46-L57",
+        "proof_assistant": "Lean v4.34.1",
+        "captured_at": "2026-12-20T18:00:00-05:00",
+        "note": "Challenge file is Formal Conjectures' BSD file ('This file was modified', per its header) with everything else removed so it imports only Mathlib; the strong BSD statement was removed from it. Challenge file uses sorry in place of proofs."
+      },
+      "entered": {
+        "approved_by": "muse",
+        "approved_at": "2026-12-21",
+        "inclusion_note": "Entry decision delegated by Aaron to Muse on 2026-12-21 under the five-part gate (primary artifact released; independently checkable in principle; named problem of real standing; at least one lane with recordable sourced content; scope exactly statable). Audit entry: bsd-rank-audit-entry.md, prepared 2026-12-20 in the proof-confirmation record."
+      },
+      "node_glyph": "$L(E,1)$"
     }
   ]
 }
