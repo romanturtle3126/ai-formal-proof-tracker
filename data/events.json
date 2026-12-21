@@ -244,7 +244,7 @@
       "source_id": "sutherland-abc-page",
       "actor_id": "sutherland-andrew",
       "summary": "Three of four challenges pass; MinimalFourTermException rejected by Comparator on an auxiliary proof-term mismatch.",
-      "detail": "Encoded partial, not failed: three challenges passed every listed check and the fourth failed Comparator because an auxiliary instance had a different proof term in challenge and solution (same statement) — an auxiliary proof-term mismatch, not a false proof (spec §4.5, §9.2 'three of four'). The failure kind is named in the gap and challenge result."
+      "detail": "Encoded partial, not failed: three challenges passed every listed check and the fourth failed Comparator because an auxiliary instance had a different proof term in challenge and solution (same statement) — an auxiliary proof-term mismatch, not a false proof. The failure kind is named in the gap and challenge result."
     },
     {
       "challenge_results": [

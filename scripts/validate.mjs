@@ -652,6 +652,18 @@ export function validateData(data, { now = Date.now() } = {}) {
     }
   }
 
+  // Metadata counts must equal the payload they describe (audit F11, 2026-12-21):
+  // graph content nodes are counted from the graph itself, never hand-maintained.
+  if (meta && data.catalogue?.graph?.nodes) {
+    const content = data.catalogue.graph.nodes.filter((n) => n.kind !== "discipline_hub").length;
+    if (meta.counts?.graph_content_nodes !== content)
+      err(`meta.counts.graph_content_nodes ${meta.counts?.graph_content_nodes} != graph content nodes ${content}`);
+    if (data.catalogue.meta?.counts?.graph_content_nodes !== content)
+      err(`catalogue meta graph_content_nodes ${data.catalogue.meta?.counts?.graph_content_nodes} != graph content nodes ${content}`);
+    if (data.catalogue.meta?.counts?.shipped_claims_unchanged !== arr(data.claims).length)
+      err(`catalogue meta shipped_claims_unchanged ${data.catalogue.meta?.counts?.shipped_claims_unchanged} != claims ${arr(data.claims).length}`);
+  }
+
   // ---- collections: ids -------------------------------------------------
   const byId = {};
   for (const name of COLLECTIONS) {

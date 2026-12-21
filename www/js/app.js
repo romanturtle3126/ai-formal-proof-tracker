@@ -97,10 +97,10 @@ const ART={"openai-extended-riemann-2026":{img:"assets/erh-manuscript.png",ms:1,
 "openai-abc-2026":{img:"assets/abc-manuscript.png",ms:1,glyph:"a{+}b{=}c",alt:"Real manuscript first page with abstract",cap:"Manuscript · Apache-2.0"},
 "openai-schanuel-2026":{img:"assets/schanuel-manuscript.png",ms:1,glyph:"e^{z}",alt:"Real manuscript first page with abstract",cap:"Manuscript · Apache-2.0"},
 "equational-theories-2025":{img:"assets/etp-graph.png",glyph:"\\diamond",alt:"Computed schematic of an implication graph",cap:"Computed schematic · static · not project data"},
-"openai-beal-2026":{img:"assets/zeta-3d.png",glyph:"x^{i}{+}y^{j}{=}z^{k}",alt:"Computed mathematical diagram",cap:"Computed 3D · static"},
-"openai-fermat-2026":{img:"assets/zeta-3d.png",glyph:"x^{n}{+}y^{n}{=}z^{n}",alt:"Computed mathematical diagram",cap:"Computed 3D · static"},
+"openai-beal-2026":{glyph:"x^{i}{+}y^{j}{=}z^{k}",alt:"",cap:""},
+"openai-fermat-2026":{glyph:"x^{n}{+}y^{n}{=}z^{n}",alt:"",cap:""},
 "openai-bsd-2026":{img:"assets/bsd-manuscript.png",ms:1,glyph:"L(E,1)",alt:"Real manuscript first page with abstract",cap:"Manuscript · Apache-2.0"}};
-const art=c=>ART[c.id]||{img:"assets/zeta-3d.png",glyph:"\\vdash",alt:"Computed mathematical diagram",cap:"Computed 3D · static"};
+const art=c=>ART[c.id]||{glyph:"\\vdash",alt:"",cap:""};
 /* Computed figures (v3.1): plots the tracker computed itself from the
    mathematics — zeta values via mpmath, abc quality from the triples'
    factors — shipped as binary assets like the artwork. Captions say what
@@ -298,13 +298,13 @@ function runSearch(q){q=q.trim().toLowerCase();if(!q)return{items:[],pool:[]};
  const terms=q.split(/\s+/);
  const items=searchIndex().filter(e=>terms.every(t=>e.hay.includes(t)))
   .sort((a,b)=>(a.kind==="family")-(b.kind==="family")||(a.f&&b.f?prominence(a.f,b.f):0));
- const pool=CHS.filter(c=>!c.family_id_mapped&&terms.every(t=>(c.name+" "+(c.yaml_declarations||[]).map(d=>d.declaration).join(" ")).toLowerCase().includes(t)));
+ const pool=CHS.filter(c=>!c.family_id_mapped&&terms.every(t=>new RegExp("(^|[^a-z0-9])"+t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"([^a-z0-9]|$)").test((c.name+" "+(c.yaml_declarations||[]).map(d=>d.declaration).join(" ")).toLowerCase())));
  return{items,pool}}
 function searchResultsHTML(q){const{items,pool}=runSearch(q);
  if(!q.trim())return "";
  const rows=items.slice(0,14).map(e=>e.kind==="family"?familyRow(e.f):
   e.kind==="claim"?`<button class="row" data-claim-open="${e.id}"><span class="famnum">${ic("star","sm")}</span><span style="flex:1"><b>${prose(e.c.title)}</b>
-   <span class="small" style="display:block">Promoted claim${FAMILY_OF_CLAIM[e.id]?` · inside OpenAI family ${FAMILY_OF_CLAIM[e.id]}, not an extra family`:e.c.quarantine_badge?" · quarantined — deduced from a claim":e.id==="equational-theories-2025"?" · classical automation, formal partial":" · beside its catalogue family, not an extra family"}</span></span>${CHEV}</button>`
+   <span class="small" style="display:block">Promoted claim${FAMILY_OF_CLAIM[e.id]?` · inside OpenAI family ${FAMILY_OF_CLAIM[e.id]}, not an extra family`:e.c.quarantine_badge?" · quarantined — deduced from a claim":e.id==="equational-theories-2025"?" · classical automation, formal partial":" · standalone claim — not inside a catalogue family in the snapshot"}</span></span>${CHEV}</button>`
   :`<button class="row" data-collection="${e.id}"><span class="famnum">41</span><span style="flex:1"><b>${esc(e.x.title)}</b>
    <span class="small" style="display:block">One collection · not an Anthropic entry</span></span>${CHEV}</button>`).join("");
  return `<div class="searchhead">${items.length?`${plural(items.length,"result")}${items.length>14?" · first 14 shown":""}`:"No family, claim or collection matches."}</div>${rows}
@@ -765,7 +765,7 @@ function familyScreen(id){const f=FAM_BY_ID[id];if(!f)return `<div class="scroll
    <span class="famnum">${ic("star","sm")}</span><span style="flex:1"><b>${prose(claim(prom).title)}</b>
    <span class="small" style="display:block">Promoted claim inside this family — its own audited page, with the three checks recorded event by event. It is not an extra family and is never double-counted.</span></span>${CHEV}</button></div>`:""}
  ${f.family_number==="385"?`<div class="card pad"><b>Beal and Fermat stand beside this family</b>
-   <p class="small" style="margin-top:6px">Under Aaron's node decision (Option B, 2026-12-20), Beal and Fermat's Last Theorem are their own claims beside this family — they are not extra families and are never double-counted, and this family still has no verdict: the checker records in Details cover the named Beal and FermatLastTheorem challenges at the named commit.</p>
+   <p class="small" style="margin-top:6px">Beal and Fermat's Last Theorem are tracked as their own claims beside this family — they are not extra families and are never double-counted, and this family still has no verdict: the checker records in Details cover the named Beal and FermatLastTheorem challenges at the named commit.</p>
    <div style="margin-top:10px"><button class="chip" data-claim-open="openai-beal-2026" data-testid="family385-beal">Beal's conjecture — its own claim${ic("chevron-right","inl")}</button></div>
    <div style="margin-top:8px"><button class="chip" data-claim-open="openai-fermat-2026" data-testid="family385-fermat">Fermat's Last Theorem — quarantined, deduced from Beal${ic("chevron-right","inl")}</button></div></div>`:""}
  ${f.family_number==="002"?`<div class="card pad" data-testid="family002-bsd-card"><b>Not the December 2026 BSD claim</b>
@@ -826,7 +826,7 @@ function latestCard(i){const open=i.kind==="claim"?`data-claim-open="${i.id}"`:`
  const lc=i.kind==="claim"?claim(i.id):null;
  return `<div class="card${lc&&lc.quarantine_badge?" qcard":""}"><button ${open} data-testid="latest-card" style="display:block;width:100%">${artBanner(i.tex,i.disc,118)}
   <span style="display:block;padding:13px 17px 15px">${lc?qBadge(lc):""}<span class="title" style="display:block;line-height:1.35">${prose(i.title)}</span>
-  <span class="small" style="display:flex;align-items:center;gap:6px;margin:5px 0 11px"><span class="fdot" style="background:${DISC_COL[i.disc]||"#888"}"></span>${esc(DISC_SHORT[i.disc]||i.disc)}<span style="flex:1"></span><span style="white-space:nowrap">${fmt(i.at)}</span></span>${i.followed||i.secondary?`<span style="display:flex;gap:6px;margin:-4px 0 11px">${i.followed?`<span class="chip">${ic("star-fill","inl")}Following</span>`:""}${i.secondary?`<span class="chip">Source: secondary reporting</span>`:""}</span>`:""}
+  <span class="small" style="display:flex;align-items:center;gap:6px;margin:5px 0 11px"><span class="fdot" style="background:${DISC_COL[i.disc]||"#888"}"></span>${esc(DISC_SHORT[i.disc]||i.disc)}<span style="flex:1"></span><span style="white-space:nowrap">${fmt(i.at,new Date(i.at).getUTCFullYear()!==new Date(D.meta.data_date+"T12:00:00Z").getUTCFullYear())}</span></span>${i.followed||i.secondary?`<span style="display:flex;gap:6px;margin:-4px 0 11px">${i.followed?`<span class="chip">${ic("star-fill","inl")}Following</span>`:""}${i.secondary?`<span class="chip">Source: secondary reporting</span>`:""}</span>`:""}
   ${pills3(CHECKS.map(([k,n])=>[n,WORD[i.st[k]],i.st[k]]))}${i.kind==="claim"?checkBars(claimSegments(claim(i.id)),i.st):checkBars(collectionSegments(byId(D.collections,i.id)),i.st)}${lc?qNotes(lc):""}</span></button></div>`}
 function updates(){const all=latestItems();
  const items=latestFilter==="all"?all:all.filter(i=>i.touched.has(latestFilter));
@@ -913,17 +913,17 @@ function lab(){return `<div class="scroll"><div class="head"><button class="back
   <div class="row"><a href="https://github.com/openai/math" target="_blank" rel="noopener">openai/math — primary repository${EXT}</a></div></div></div>`}
 function checker(id){const a=actor(id),evs=D.events.filter(e=>e.actor_id===id);
  return `<div class="scroll">${id==="sutherland-andrew"?`<div class="card" style="margin-top:16px"><img class="photo" src="assets/sutherland.jpg" alt="Andrew Sutherland at MIT in 2016"><div class="small" style="padding:8px 14px">Ken Richardson · CC BY-SA 4.0 · Wikimedia Commons · cropped, same licence</div></div>`:""}<div class="head"><button class="back" data-back="1">${ic("arrow-back")}Labs</button><h1>${esc(a.name)}</h1>
- <div class="sub">${esc(a.affiliation)} · independent checker, not the lab</div></div>
- <div class="card pad"><b>Method</b><p class="small" style="margin-top:6px">${prose(a.checker_profile?.methods||"")}</p>
+ <div class="sub">${esc(a.affiliation)} · ${a.kind==="lab"?"the lab — its releases are its own reports, never an independent check":a.kind==="collaboration"?"authors of the work — not independent checkers":"independent checker, not the lab"}</div></div>
+ ${a.checker_profile?`<div class="card pad"><b>Method</b><p class="small" style="margin-top:6px">${prose(a.checker_profile?.methods||"")}</p>
  ${(a.checker_profile?.scope_limits||[]).map(s=>`<p class="small" style="margin-top:10px">${WARN} ${prose(s)}</p>`).join("")}
- ${(a.checker_profile?.pages||[]).map(u=>`<p style="margin-top:10px"><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}${EXT}</a></p>`).join("")}</div>
+ ${(a.checker_profile?.pages||[]).map(u=>`<p style="margin-top:10px"><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}${EXT}</a></p>`).join("")}</div>`:""}
  ${id==="sutherland-andrew"?`<div class="card pad" data-testid="checker-catalogue"><b>OpenAI catalogue: ${SUTH_FAMS.length} of ${FAMS.length} families · ${SUTH_CH} challenges</b>
   <p class="small" style="margin-top:6px">Families ${SUTH_FAMS.map(f=>f.family_number).join(", ")}, across 8 pages. Records cover named challenges at named commits only; no family verdict is derived, and the rest of the catalogue has no Sutherland page.</p>
   ${sutherlandCaveats()}
   <div class="chips" style="margin-top:10px">${SUTH_FAMS.map(f=>`<button class="chip chk" data-family="${f.id}">Family ${f.family_number}${ic("chevron-right","inl")}</button>`).join("")}</div></div>`:""}
  ${id==="rubinstein-michael"?`<div class="card pad"><b>OpenAI catalogue</b><p class="small" style="margin-top:6px">Duplicates family 384 only, 2 challenges, with the audit's one hand statement read. Statement evidence elsewhere is source-text or lab files, not a hand review.</p>
   <div class="chips" style="margin-top:10px"><button class="chip chk" data-family="openai-family-384">Family 384${ic("chevron-right","inl")}</button></div></div>`:""}
- <div class="eyebrow">RECORDED CHECKS ON PROMOTED CLAIMS</div><div class="card">${evs.map(e=>`<button class="row" data-claim-open="${e.claim_id}">
+ <div class="eyebrow">${a.kind==="person"?"RECORDED CHECKS ON PROMOTED CLAIMS":a.kind==="lab"?"RECORDED RELEASES ON PROMOTED CLAIMS":"RECORDED EVENTS ON PROMOTED CLAIMS"}</div><div class="card">${evs.map(e=>`<button class="row" data-claim-open="${e.claim_id}">
   <span style="flex:1"><b>${prose(claim(e.claim_id).title)}</b><div class="small">${fmt(e.event_at)} · ${prose(e.summary)}</div></span>${CHEV}</button>`).join("")}</div></div>`}
 
 function collectionCard(x){const a=CAT.alpoge_collection||{},k=a.counts||{},st=collectionStates(x);
@@ -986,7 +986,7 @@ function claimScreen(id){const c=claim(id),st=stateAt(c),evs=eventsFor(id),sv=c.
  const famN=FAMILY_OF_CLAIM[c.id],fam=famN?FAMS.find(f=>f.family_number===famN):null;
  const details=`
  <p class="small" style="margin:4px 8px 12px">${esc(c.lab)} · <span class="chip">${esc(c.proof_assistant)}</span> · ${plural(c.challenges.length,"challenge")} · ${daysAt(st)} days at this stage${famN?` · catalogue family ${famN}`:""}</p>
- <div class="card"><div class="hero ${a.ms?"ms":""}"><img src="${a.img}" alt="${esc(a.alt)}"><span class="badge">${esc(a.cap)}</span></div></div>
+ ${a.img?`<div class="card"><div class="hero ${a.ms?"ms":""}"><img src="${a.img}" alt="${esc(a.alt)}"><span class="badge">${esc(a.cap)}</span></div></div>`:`<div class="card">${artBanner(a.glyph,claimDisc(c),150)}</div>`}
  <div class="card pad"><div style="display:flex;justify-content:space-between;margin-bottom:14px"><b>Progress</b><span class="small">Milestones, not a percentage · tap a stage</span></div>
  ${bar(c,st,true,true)}
  <div class="wait"><span class="dot"></span><div><b>Waiting on</b><div class="small">${waitingOn(st)} · peer review none found through ${fmt(D.meta.data_date)}</div></div></div></div>
@@ -1059,7 +1059,7 @@ function humanScreen(id){const c=claim(id),st=stateAt(c);
  <div style="display:flex;align-items:start"><div style="flex:1"><h1>Human-readable proof</h1><div class="sub">From ${esc(c.proof_assistant)} to reasoning people can read · checked ${fmt(D.meta.data_date)}</div></div>
  <button class="info iconbtn" id="humaninfo" aria-label="What counts as a human proof">${ic("info")}</button></div></div>
  ${humanInfo?`<div class="card pad"><b>What counts</b><p class="small" style="margin-top:6px">A primary record of expert mathematicians constructing or explaining a human proof or its reasoning — an outline, exposition, or independent proof. It runs in parallel: it neither replaces the formal check nor counts as peer review. None was found in the sources checked through ${fmt(D.meta.data_date,true)}.</p></div>`:""}
- <div class="card"><div class="hero ${art(c).ms?"ms":""}" style="${art(c).ms?"":"height:110px"}"><img src="${art(c).img}" alt=""></div><div style="padding:20px 4px 10px">
+ <div class="card">${art(c).img?`<div class="hero ${art(c).ms?"ms":""}" style="${art(c).ms?"":"height:110px"}"><img src="${art(c).img}" alt=""></div>`:`${artBanner(art(c).glyph,claimDisc(c),110)}`}<div style="padding:20px 4px 10px">
  ${steps.map(([a,b,done],i)=>`<div style="display:flex;gap:16px;padding:0 20px"><div style="display:flex;flex-direction:column;align-items:center">
   <div style="width:34px;height:34px;border-radius:50%;background:${done?"var(--step-done)":"var(--step-todo)"};display:grid;place-items:center;font-weight:700;color:${done?"var(--step-done-txt)":"var(--step-todo-txt)"}">${done?ic("check","sm"):i}</div>
   ${i<steps.length-1?`<div style="width:3px;height:34px;background:var(--step-line)"></div>`:""}</div>

@@ -283,6 +283,12 @@ async function main(){
      (await cdp.eval(`window.__TRACKER_QA__.search("Schanuel").items`)).includes("openai-family-382"));
    check(label+" search BSD -> promoted BSD claim found",
      (await cdp.eval(`window.__TRACKER_QA__.search("BSD").items`)).includes("openai-bsd-2026"));
+   check(label+" audit fixes: FLT/386/elliptic/zeta searches reach their claims, ETP pool is clean",
+     (await cdp.eval(`window.__TRACKER_QA__.search("FLT").items`)).includes("openai-fermat-2026")&&
+     (await cdp.eval(`window.__TRACKER_QA__.search("386").items`)).includes("openai-bsd-2026")&&
+     (await cdp.eval(`window.__TRACKER_QA__.search("elliptic").items`)).includes("openai-bsd-2026")&&
+     (await cdp.eval(`window.__TRACKER_QA__.search("zeta").items`)).includes("openai-extended-riemann-2026")&&
+     !(await cdp.eval(`window.__TRACKER_QA__.search("ETP").pool`)).includes("SolenoidalSheetPrograms"));
    await cdp.shot(label+"-03-search.png");
    await clearIn("#gq",mobile);
    await typeIn("#gq","AffineBernstein",mobile); t=await text();
@@ -423,6 +429,14 @@ async function main(){
    check(label+" family 385: Beal/Fermat claims stand beside it, family itself has no verdict",s.id==="openai-family-385"&&/Beal and Fermat stand beside this family/.test(t)&&/still has no verdict/.test(t)&&await cdp.eval(`!!document.querySelector("[data-testid=family385-beal]")&&!!document.querySelector("[data-testid=family385-fermat]")`));
    await cdp.eval(`location.hash="#/family/openai-family-002"`); await sleep(250); s=await state(); t=await text();
    check(label+" family 002: not-the-BSD-claim card links to the promoted BSD claim",s.id==="openai-family-002"&&/Not the December 2026 BSD claim/.test(t)&&await cdp.eval(`!!document.querySelector("[data-testid=family002-bsd]")`));
+   await cdp.eval(`location.hash="#/checker/openai"`); await sleep(250); t=await text();
+   check(label+" audit fix: OpenAI page is the lab, not an independent checker",!/independent checker, not the lab/.test(t)&&/RECORDED RELEASES ON PROMOTED CLAIMS/.test(t)&&/the lab/.test(t));
+   await cdp.eval(`location.hash="#/family/openai-family-385"`); await sleep(250); t=await text();
+   check(label+" audit fix: family 385 page has no internal note",!/Aaron/.test(t)&&!/Option B/.test(t)&&/tracked as their own claims beside this family/.test(t));
+   await cdp.eval(`location.hash="#/claim/openai-beal-2026"`); await sleep(250);
+   check(label+" audit fix: Beal page shows no zeta plot",!(await cdp.eval(`[...document.images].some(i=>i.src.includes("zeta-3d"))`)));
+   await cdp.eval(`__TRACKER_QA__.go("updates")`); await sleep(400); t=await text();
+   check(label+" audit fix: Latest shows the year on the 2025 ETP card",/Dec 16, 2025/.test(t));
    await cdp.shot(label+"-11-family385.png");
    // Claims list + exact list filters + B2 scroll preserved
    await tapSel('[data-tab="claims"]',mobile); t=await text();

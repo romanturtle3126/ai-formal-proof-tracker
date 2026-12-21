@@ -1,3 +1,7 @@
+## 3.3.3 — 2026-12-21
+
+- A full audit pass (every screen checked against the tracker's own records) found twelve discrepancies; all twelve are fixed here. The lab's own page no longer calls itself an "independent checker", and its events are labelled releases; author pages are labelled as authors. Search now finds Fermat under "FLT", the BSD claim under "386", "elliptic" and "zeta" reach the claims they name, and pool matches use word boundaries so "ETP" no longer surfaces an unrelated challenge. Family 385's page speaks in reader language, with no internal notes; an internal document reference came out of the abc record. Family-less claims are described as standalone in search. Latest shows the year on cards from a different year. Beal and Fermat no longer display a zeta-function plot as their figure — their pages use their formula banners until a real figure exists. Peer-review settlement lines carry the current checked-through date, and the graph node counts in the metadata are now computed from the graph itself at build time.
+
 ## 3.3.2 — 2026-12-21
 
 - Search and cross-links synced for BSD. Searching "BSD" now finds the promoted Birch and Swinnerton-Dyer rank claim (claims can carry search aliases; ETP answers to "ETP" too). And the catalogue family it was confused with — family 002, the full BSD formula in Selmer coranks zero and one, a different and narrower result — now says so on its own page and links to the rank claim, instead of reading as a stale BSD page with nothing checked. No verdicts change.
