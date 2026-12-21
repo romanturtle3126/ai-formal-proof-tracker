@@ -291,7 +291,7 @@ function searchIndex(){if(SEARCH_INDEX)return SEARCH_INDEX;
   hay:(f.family_number+" "+f.title_verbatim_contents+" "+plainTex(f.title_tex_verbatim_overview)+" "+f.discipline+" "+
    (MS_BY_FAM[f.id]||[]).map(m=>m.title_verbatim_contents+" "+m.abstract_verbatim_contents).join(" ")+" "+
    (CH_BY_FAM[f.id]||[]).map(c=>c.name+" "+(c.yaml_declarations||[]).map(d=>d.declaration).join(" ")).join(" ")).toLowerCase()}));
- D.claims.forEach(c=>SEARCH_INDEX.push({kind:"claim",id:c.id,c,hay:(plainTex(c.title)+" "+c.lab+" promoted claim "+(FAMILY_OF_CLAIM[c.id]?"family "+FAMILY_OF_CLAIM[c.id]:"")).toLowerCase()}));
+ D.claims.forEach(c=>SEARCH_INDEX.push({kind:"claim",id:c.id,c,hay:(plainTex(c.title)+" "+c.lab+" promoted claim "+(FAMILY_OF_CLAIM[c.id]?"family "+FAMILY_OF_CLAIM[c.id]:"")+" "+(c.search_aliases||[]).join(" ")).toLowerCase()}));
  (D.collections||[]).forEach(x=>SEARCH_INDEX.push({kind:"collection",id:x.id,x,hay:(x.title+" collection 41 statements levent").toLowerCase()}));
  return SEARCH_INDEX}
 function runSearch(q){q=q.trim().toLowerCase();if(!q)return{items:[],pool:[]};
@@ -768,6 +768,9 @@ function familyScreen(id){const f=FAM_BY_ID[id];if(!f)return `<div class="scroll
    <p class="small" style="margin-top:6px">Under Aaron's node decision (Option B, 2026-12-20), Beal and Fermat's Last Theorem are their own claims beside this family — they are not extra families and are never double-counted, and this family still has no verdict: the checker records in Details cover the named Beal and FermatLastTheorem challenges at the named commit.</p>
    <div style="margin-top:10px"><button class="chip" data-claim-open="openai-beal-2026" data-testid="family385-beal">Beal's conjecture — its own claim${ic("chevron-right","inl")}</button></div>
    <div style="margin-top:8px"><button class="chip" data-claim-open="openai-fermat-2026" data-testid="family385-fermat">Fermat's Last Theorem — quarantined, deduced from Beal${ic("chevron-right","inl")}</button></div></div>`:""}
+ ${f.family_number==="002"?`<div class="card pad" data-testid="family002-bsd-card"><b>Not the December 2026 BSD claim</b>
+   <p class="small" style="margin-top:6px">This family is a different, narrower result: the full BSD formula for curves whose Selmer corank is zero or one, from the December 12 catalogue. The tracker separately follows OpenAI's December 19, 2026 claim of the BSD rank part for every elliptic curve over the rationals — that claim has an independent check on record, and its own page keeps the three checks apart.</p>
+   <div style="margin-top:10px"><button class="chip" data-claim-open="openai-bsd-2026" data-testid="family002-bsd">Birch and Swinnerton-Dyer rank conjecture — its own claim${ic("chevron-right","inl")}</button></div></div>`:""}
  ${student()?lab+why:why+lab}
  <div class="eyebrow">RELATED</div><div class="card">
   <button class="row" data-disc="${slug(f.discipline)}"><span class="lic">${ic("school")}</span><span style="flex:1"><b>${esc(f.discipline)}</b><span class="small" style="display:block">Discipline guide</span></span>${CHEV}</button>

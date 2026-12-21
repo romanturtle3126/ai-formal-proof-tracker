@@ -467,7 +467,10 @@
         "approved_at": "2026-12-17",
         "inclusion_note": "Editorial decision, 2026-12-17: classical automation is in scope, labelled honestly."
       },
-      "node_glyph": "$\\diamond$"
+      "node_glyph": "$\\diamond$",
+      "search_aliases": [
+        "ETP"
+      ]
     },
     {
       "id": "openai-beal-2026",
@@ -752,7 +755,10 @@
         "approved_at": "2026-12-21",
         "inclusion_note": "Entry decision delegated by Aaron to Muse on 2026-12-21 under the five-part gate (primary artifact released; independently checkable in principle; named problem of real standing; at least one lane with recordable sourced content; scope exactly statable). Audit entry: bsd-rank-audit-entry.md, prepared 2026-12-20 in the proof-confirmation record."
       },
-      "node_glyph": "$L(E,1)$"
+      "node_glyph": "$L(E,1)$",
+      "search_aliases": [
+        "BSD"
+      ]
     }
   ]
 }
