@@ -580,14 +580,14 @@ function validateCatalogue(data, err) {
   }
 
   // Graph C data: sourced edge kinds only, deterministic seeds.
-  eq("graph nodes", nodes.length, 399);
+  eq("graph nodes", nodes.length, 400);
   eq("graph discipline hubs", count(nodes, (n) => n.kind === "discipline_hub"), 17);
   eq("graph catalogue families", count(nodes, (n) => n.kind === "catalogue_family"), 380);
-  eq("graph content nodes", count(nodes, (n) => n.kind !== "discipline_hub"), 382);
-  eq("graph meta content_nodes", graph.meta?.counts?.content_nodes, 382);
-  eq("graph edges", edges.length, 1227);
+  eq("graph content nodes", count(nodes, (n) => n.kind !== "discipline_hub"), 383);
+  eq("graph meta content_nodes", graph.meta?.counts?.content_nodes, 383);
+  eq("graph edges", edges.length, 1228);
   const EDGE_KINDS = { discipline_in_source_catalogue: 380, manuscript_in_family: 752,
-    challenge_exact_mapped: 86, named_in_history_heading: 7, discipline_cluster_assignment: 2 };
+    challenge_exact_mapped: 86, named_in_history_heading: 7, discipline_cluster_assignment: 3 };
   for (const [k, n] of Object.entries(EDGE_KINDS)) eq(`graph edges ${k}`, count(edges, (e) => e.kind === k), n);
   const nodeById = new Map(nodes.map((n) => [n.id, n]));
   if (nodeById.size !== nodes.length) err("catalogue graph: duplicate node ids");
