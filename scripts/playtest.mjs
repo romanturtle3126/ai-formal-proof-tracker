@@ -81,7 +81,7 @@ class CDP {
   async navigate(url) {
     await this.send("Page.navigate", { url });
     await this.waitFor(`document.readyState === "complete"`, "load");
-    await this.waitFor(`document.querySelectorAll(".node").length === 4`, "4 claim nodes");
+    await this.waitFor(`document.querySelectorAll(".node").length === 6`, "6 claim nodes");
     await sleep(150);
   }
   /* --- real input --- */
@@ -176,7 +176,7 @@ async function main(){
   async function run(label,W,H,mobile){
    await cdp.setViewport(W,H,mobile); await cdp.navigate(url); await sleep(300);
    let a=await align(); check(label+" nav pill/label/cell centres aligned (<1px)",a.length===4&&a.every(x=>Math.abs(x.pill-x.cell)<1&&Math.abs(x.label-x.cell)<1.5),JSON.stringify(a.map(x=>[x.tab.split("\n").pop(),+(x.pill-x.cell).toFixed(2),+(x.label-x.cell).toFixed(2)])));
-   let t=await text(); check(label+" map latest, 4 nodes, data date",/Latest/.test(t)&&/Dec 16, 2026/.test(t)&&(await cdp.eval(`document.querySelectorAll(".node").length`))===4);
+   let t=await text(); check(label+" map latest, 6 nodes, data date",/Latest/.test(t)&&/Dec 16, 2026/.test(t)&&(await cdp.eval(`document.querySelectorAll(".node").length`))===6);
    check(label+" glyph nodes A + lab badge",await cdp.eval(`[...document.querySelectorAll(".node")].every(n=>n.querySelector(".core .katex")&&["OpenAI","ETP"].includes(n.querySelector(".labbadge").innerText))`));
    await cdp.shot(label+"-01-map.png");
    // timeline: real tap/click near left end of range
