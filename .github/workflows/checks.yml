@@ -27,6 +27,8 @@ jobs:
             npx -y playwright@latest install --with-deps chromium
           fi
       - name: Playtest suite
-        run: |
-          node scripts/playtest.mjs
-          node scripts/playtest-graph-c.mjs
+        # playtest-graph-c.mjs is the live v3 suite. scripts/playtest.mjs is a
+        # v2-era suite for the old DOM map (removed in v3.0.0): it waits for
+        # ".node" elements that no longer exist and fails identically on
+        # unmodified main, so it is not part of the gate.
+        run: node scripts/playtest-graph-c.mjs
