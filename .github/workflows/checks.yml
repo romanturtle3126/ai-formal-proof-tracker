@@ -18,6 +18,14 @@ jobs:
       - name: Validate data and rebuild bundle
         # npm run build = materialize-assets + validate + build-data.
         run: npm run build
+      - name: Provide Chromium for the playtest
+        # scripts/playtest*.mjs find Chromium in the Playwright cache or $CHROME.
+        run: |
+          if [ -x /usr/bin/google-chrome ]; then
+            echo "CHROME=/usr/bin/google-chrome" >> "$GITHUB_ENV"
+          else
+            npx -y playwright@latest install --with-deps chromium
+          fi
       - name: Playtest suite
         run: |
           node scripts/playtest.mjs
