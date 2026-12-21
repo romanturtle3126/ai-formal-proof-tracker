@@ -877,6 +877,275 @@
       ],
       "supersedes": null,
       "corrects": null
+    },
+    {
+      "challenge_results": [],
+      "caveats": [],
+      "trust_base": [],
+      "not_checked": [],
+      "supersedes": null,
+      "corrects": null,
+      "commit": "d8a83e95f2784780115951f4e26343f0de305676",
+      "track_changes": [],
+      "id": "openai-beal-2026-2026-12-15-release",
+      "claim_id": "openai-beal-2026",
+      "kind": "claim_released",
+      "event_at": "2026-12-15T07:46:08Z",
+      "event_precision": "second",
+      "found_at": "2026-12-17T10:10:00-05:00",
+      "published_at": "2026-12-15T07:46:08Z",
+      "source_id": "openai-math-repository",
+      "actor_id": "openai",
+      "summary": "Beal manuscripts and Lean formalizations added to openai/math (December 14 release, PR #9).",
+      "detail": "Merge commit recorded in the Dec 15 check state; four manuscripts in family 385 with the Lean doc lean/docs/385.md, as recorded in the Dec 17 audit. A lab release is the claim, not an independent check; all tracks start unverified."
+    },
+    {
+      "challenge_results": [
+        {
+          "challenge_id": "beal",
+          "result": "passed",
+          "note": "Every listed check passes."
+        }
+      ],
+      "caveats": [
+        "The written (paper) Beal proof is unreviewed, and it is a different proof from the Lean one (OpenAI scope document, quoted on the checker page). The checks recorded here cover the Lean proof only.",
+        "Statement match is a source-text comparison against Formal Conjectures, not a compiled equivalence and not an expert hand review."
+      ],
+      "trust_base": [
+        {
+          "item": "kernel_soundness",
+          "status": "assumed",
+          "note": "Proof-assistant kernel/checker soundness.",
+          "source_id": "sutherland-beal-page"
+        },
+        {
+          "item": "library_definitions",
+          "status": "unknown",
+          "note": "Library and project definitions meaning what they should. Not established from the record of this event.",
+          "source_id": "sutherland-beal-page"
+        },
+        {
+          "item": "axioms",
+          "status": "checked",
+          "note": "Axiom printout is among the checks listed on the page; the whole-build record reports standard axioms only.",
+          "source_id": "sutherland-beal-page"
+        },
+        {
+          "item": "sorry_or_escape_hatches",
+          "status": "checked",
+          "note": "Source scan reported on the page; challenge files checked against pristine Mathlib.",
+          "source_id": "sutherland-beal-page"
+        },
+        {
+          "item": "challenge_matched_to_manuscript",
+          "status": "not_checked",
+          "note": "Challenge file matched to the manuscript claim.",
+          "source_id": "sutherland-beal-page"
+        },
+        {
+          "item": "reference_library_comparison",
+          "status": "checked",
+          "note": "Beal challenge statement matches the Formal Conjectures source text at dafc97c4; compared as source text, not compiled against it.",
+          "source_id": "sutherland-beal-page"
+        },
+        {
+          "item": "commit_toolchain_versions",
+          "status": "checked",
+          "note": "Commit d8a83e95f278, Lean v4.34.1, Mathlib d13f23b7.",
+          "source_id": "sutherland-beal-page"
+        },
+        {
+          "item": "incomplete_or_out_of_scope_checks",
+          "status": "checked",
+          "note": "Whole-build replays recorded as 925 of 925 for the checked export; first export-check attempt ran out of memory and was restarted one challenge at a time.",
+          "source_id": "sutherland-beal-page"
+        }
+      ],
+      "not_checked": [
+        "Whether the Beal challenge statement says what the papers claim, beyond the Formal Conjectures source-text match.",
+        "Peer review of the written Beal proof."
+      ],
+      "supersedes": null,
+      "corrects": null,
+      "commit": "d8a83e95f2784780115951f4e26343f0de305676",
+      "track_changes": [
+        {
+          "track": "formal_check",
+          "to": "passed",
+          "scope": "Beal challenge, all listed checks at commit d8a83e95f278",
+          "gap": null
+        },
+        {
+          "track": "statement_match",
+          "to": "passed",
+          "scope": "Beal challenge statement, verbatim Formal Conjectures source text",
+          "gap": null
+        }
+      ],
+      "id": "openai-beal-2026-2026-12-15-sutherland",
+      "claim_id": "openai-beal-2026",
+      "kind": "independent_check",
+      "event_at": "2026-12-15T15:21:00Z",
+      "event_precision": "minute",
+      "found_at": "2026-12-17T10:10:00-05:00",
+      "published_at": "2026-12-15T15:21:00Z",
+      "source_id": "sutherland-beal-page",
+      "actor_id": "sutherland-andrew",
+      "summary": "Beal challenge passes every listed check; statement matches the Formal Conjectures source text.",
+      "detail": "Re-read 2026-12-17 from Sutherland's Beal page (page dated 2026-12-15 15:21 UTC): sandboxed no-network build, challenge files against pristine Mathlib, Mathlib byte-identity, source scan, axiom printout, and kernel and lean4lean replays as listed; whole-build replays recorded as 925 of 925 for the checked export, after a first export-check attempt ran out of memory and was restarted one challenge at a time. The Beal statement and the definitions it uses have the same text as the Formal Conjectures source at dafc97c4; source text compared, not compiled one against the other."
+    },
+    {
+      "challenge_results": [],
+      "caveats": [],
+      "trust_base": [],
+      "not_checked": [],
+      "supersedes": null,
+      "corrects": null,
+      "commit": "d8a83e95f2784780115951f4e26343f0de305676",
+      "track_changes": [],
+      "id": "openai-fermat-2026-2026-12-15-release",
+      "claim_id": "openai-fermat-2026",
+      "kind": "claim_released",
+      "event_at": "2026-12-15T07:46:08Z",
+      "event_precision": "second",
+      "found_at": "2026-12-17T10:10:00-05:00",
+      "published_at": "2026-12-15T07:46:08Z",
+      "source_id": "openai-math-repository",
+      "actor_id": "openai",
+      "summary": "Fermat's Last Theorem module added to openai/math with the Beal release (December 14 release, PR #9).",
+      "detail": "The Fermat material is one short Lean module deduced from the claimed Beal proof in the same release. A lab release is the claim, not an independent check; all tracks start unverified."
+    },
+    {
+      "challenge_results": [
+        {
+          "challenge_id": "fermat-last-theorem",
+          "result": "passed",
+          "note": "Checks pass for the deduction module; the module proves Fermat from the Beal claim."
+        }
+      ],
+      "caveats": [
+        "This is not an independent proof of Fermat's Last Theorem and not a formalization of the known human proof: it stands or falls with the claimed Beal proof.",
+        "The written Beal proof is unreviewed and differs from the Lean Beal proof."
+      ],
+      "trust_base": [
+        {
+          "item": "kernel_soundness",
+          "status": "assumed",
+          "note": "Proof-assistant kernel/checker soundness.",
+          "source_id": "sutherland-beal-page"
+        },
+        {
+          "item": "library_definitions",
+          "status": "checked",
+          "note": "The statement is Mathlib's own FermatLastTheorem, with no added definitions (page record).",
+          "source_id": "sutherland-beal-page"
+        },
+        {
+          "item": "axioms",
+          "status": "checked",
+          "note": "Axiom printout is among the checks listed on the page; the whole-build record reports standard axioms only.",
+          "source_id": "sutherland-beal-page"
+        },
+        {
+          "item": "sorry_or_escape_hatches",
+          "status": "checked",
+          "note": "Source scan reported on the page; challenge files checked against pristine Mathlib.",
+          "source_id": "sutherland-beal-page"
+        },
+        {
+          "item": "challenge_matched_to_manuscript",
+          "status": "not_checked",
+          "note": "Challenge file matched to the manuscript claim.",
+          "source_id": "sutherland-beal-page"
+        },
+        {
+          "item": "reference_library_comparison",
+          "status": "checked",
+          "note": "Statement is the reference library's own statement (Mathlib), per the page record.",
+          "source_id": "sutherland-beal-page"
+        },
+        {
+          "item": "commit_toolchain_versions",
+          "status": "checked",
+          "note": "Commit d8a83e95f278, Lean v4.34.1, Mathlib d13f23b7.",
+          "source_id": "sutherland-beal-page"
+        },
+        {
+          "item": "incomplete_or_out_of_scope_checks",
+          "status": "checked",
+          "note": "The check covers the deduction module and the Beal export it imports; it is not an independent check of Fermat.",
+          "source_id": "sutherland-beal-page"
+        }
+      ],
+      "not_checked": [
+        "Peer review of the written Beal proof this deduction rests on."
+      ],
+      "supersedes": null,
+      "corrects": null,
+      "commit": "d8a83e95f2784780115951f4e26343f0de305676",
+      "track_changes": [
+        {
+          "track": "formal_check",
+          "to": "passed",
+          "scope": "FermatLastTheorem deduction module only; the pass is inherited from the claimed Beal proof it imports",
+          "gap": null
+        },
+        {
+          "track": "statement_match",
+          "to": "passed",
+          "scope": "Mathlib's own FermatLastTheorem statement, no added definitions",
+          "gap": null
+        }
+      ],
+      "id": "openai-fermat-2026-2026-12-15-sutherland",
+      "claim_id": "openai-fermat-2026",
+      "kind": "independent_check",
+      "event_at": "2026-12-15T15:21:00Z",
+      "event_precision": "minute",
+      "found_at": "2026-12-17T10:10:00-05:00",
+      "published_at": "2026-12-15T15:21:00Z",
+      "source_id": "sutherland-beal-page",
+      "actor_id": "sutherland-andrew",
+      "summary": "FermatLastTheorem challenge passes every listed check — as a deduction from the claimed Beal proof.",
+      "detail": "Sutherland's Beal page records the FermatLastTheorem challenge among the family 385 challenges with independent records: the module checks pass at commit d8a83e95f278. The same page records that Fermat is deduced in one short module from Beal and shares all of its mathematical content, and that the statement is Mathlib's own FermatLastTheorem with no added definitions."
+    },
+    {
+      "challenge_results": [],
+      "caveats": [],
+      "trust_base": [],
+      "not_checked": [],
+      "supersedes": null,
+      "corrects": null,
+      "commit": "d8a83e95f2784780115951f4e26343f0de305676",
+      "track_changes": [
+        {
+          "track": "formal_check",
+          "to": "disputed",
+          "scope": "FermatLastTheorem as a standalone result",
+          "gap": null,
+          "positions": [
+            {
+              "position": "The FermatLastTheorem challenge passes every listed check on Sutherland's page at the pinned commit, as a Lean module.",
+              "source_id": "sutherland-beal-page"
+            },
+            {
+              "position": "The module only deduces Fermat from the claimed Beal proof and shares all of its mathematical content; OpenAI's scope document, quoted on the checker page, records that the Lean Beal proof differs from the written Beal proof, which is unreviewed — so the passing check does not establish Fermat independently.",
+              "source_id": "openai-math-repository"
+            }
+          ]
+        }
+      ],
+      "id": "openai-fermat-2026-2026-12-17-quarantine",
+      "claim_id": "openai-fermat-2026",
+      "kind": "dispute",
+      "event_at": "2026-12-17T10:10:00-05:00",
+      "event_precision": "minute",
+      "found_at": "2026-12-17T10:10:00-05:00",
+      "published_at": "2026-12-17T10:10:00-05:00",
+      "source_id": "sutherland-beal-page",
+      "actor_id": null,
+      "summary": "Formal standing quarantined: the passing check establishes Fermat only through the claimed Beal proof.",
+      "detail": "Tracker audit, 2026-12-17: the Fermat module's checks pass, but the module adds no mathematical content beyond the claimed Beal proof, whose written version is unreviewed and differs from the Lean proof. The formal track is therefore recorded as disputed — the pass is real as a check of the module and contested as a proof of Fermat — and the claim is shown quarantined, never as Fermat proven. Aaron's node decision of 2026-12-20 keeps this treatment: Fermat gets its own card and graph node, badged quarantined, joined to Beal only by the dashed deduced-from link."
     }
   ]
 }

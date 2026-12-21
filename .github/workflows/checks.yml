@@ -1,0 +1,22 @@
+name: Checks (validate + playtest)
+on:
+  pull_request:
+  push: { branches: [main] }
+permissions: { contents: read }
+concurrency: { group: checks-${{ github.ref }}, cancel-in-progress: true }
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Install dependencies
+        run: npm ci
+      - name: Validate data and rebuild bundle
+        # npm run build = materialize-assets + validate + build-data.
+        run: npm run build
+      - name: Playtest suite
+        run: |
+          node scripts/playtest.mjs
+          node scripts/playtest-graph-c.mjs

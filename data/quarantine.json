@@ -40,32 +40,6 @@
       "verdicts": null
     },
     {
-      "id": "openai-beal-2026",
-      "kind": "candidate_claim",
-      "title": "Beal's conjecture (OpenAI, PR #9)",
-      "primary_links": [
-        "https://math.mit.edu/~drew/beal/",
-        "https://github.com/openai/math"
-      ],
-      "reason": "Primary Sutherland page found and read 2026-12-17 (page 2026-12-15 15:21 UTC). Node decision still pending; Fermat corollary held with it. No verdict encoded in quarantine.",
-      "status": "awaiting_aaron",
-      "recorded_at": "2026-12-16",
-      "verdicts": null
-    },
-    {
-      "id": "openai-flt-2026",
-      "kind": "candidate_claim",
-      "title": "Fermat's Last Theorem from Beal (OpenAI) — node decision pending",
-      "primary_links": [
-        "https://math.mit.edu/~drew/beal/",
-        "https://github.com/openai/math"
-      ],
-      "reason": "Audited 2026-12-17 from Sutherland's primary page (2026-12-15 15:21 UTC, commit d8a83e95f278): NOT ai_formalized_human_proof and not a formalization of Wiles. Fermat is deduced in one short module from the claimed Beal proof, sharing all its mathematical content; statement is Mathlib's FermatLastTheorem. AI-formalized-human-proof is eligible in scope (editorial decision, 2026-12-17), but this material is not an example. Held with its parent Beal node decision rather than promoted alone as a corollary; no verdict encoded in quarantine.",
-      "status": "awaiting_aaron",
-      "recorded_at": "2026-12-16",
-      "verdicts": null
-    },
-    {
       "id": "openai-family-385-others",
       "kind": "candidate_claim",
       "title": "Powerful progressions; simultaneous adelic comparison; absolute spectral height inequalities",
