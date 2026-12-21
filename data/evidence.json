@@ -75,6 +75,25 @@
       "alt_text": null,
       "shows": "What the checker reported running and its results.",
       "does_not_establish": "Peer review, or statement fidelity beyond the scope the page states."
+    },
+    {
+      "id": "sutherland-bsd-page-link",
+      "claim_id": "openai-bsd-2026",
+      "event_id": null,
+      "challenge_id": null,
+      "kind": "document",
+      "title": "Sutherland BSD verification status",
+      "caption": "Primary checker page, link only; page dated 2026-12-20T22:42:00Z, re-read 2026-12-20.",
+      "source_id": "sutherland-bsd-page",
+      "url": "https://math.mit.edu/~drew/openai-bsd/",
+      "link_only": true,
+      "retrieved_at": "2026-12-20T18:32:00-05:00",
+      "source_date": "2026-12-20T22:42:00Z",
+      "rights_basis": "link_only_rights_unresolved",
+      "summary": "Checker tables, caveats, commit and toolchain as transcribed into events; the linked page controls if they disagree.",
+      "alt_text": null,
+      "shows": "What the checker reported running and its results.",
+      "does_not_establish": "Peer review, or statement fidelity beyond the scope the page states."
     }
   ]
 }

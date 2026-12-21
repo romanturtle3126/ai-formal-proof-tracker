@@ -1,6 +1,6 @@
 {
   "name": "ai-formal-proof-tracker",
-  "version": "3.2.1",
+  "version": "3.3.0",
   "private": true,
   "description": "Map of major AI-produced mathematical proofs with formal artifacts: formal check, statement match, and peer review kept separate.",
   "scripts": {

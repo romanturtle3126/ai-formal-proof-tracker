@@ -877,6 +877,123 @@
       ],
       "supersedes": null,
       "corrects": null
+    },
+    {
+      "challenge_results": [],
+      "caveats": [],
+      "trust_base": [],
+      "not_checked": [],
+      "supersedes": null,
+      "corrects": null,
+      "commit": "25d68c071b4859f800ddbe07a3d51f37830104d2",
+      "track_changes": [],
+      "id": "openai-bsd-2026-2026-12-20-release",
+      "claim_id": "openai-bsd-2026",
+      "kind": "claim_released",
+      "event_at": "2026-12-20T01:19:00Z",
+      "event_precision": "minute",
+      "found_at": "2026-12-20T17:00:00-05:00",
+      "published_at": "2026-12-20T01:19:00Z",
+      "source_id": "openai-math-repository",
+      "actor_id": "openai",
+      "summary": "Manuscript and Lean formalization added to openai/math (December 19 release).",
+      "detail": "Merge of PR #10, 'Add December 19 mathematics manuscripts and Lean formalizations', committed 2026-12-20 01:19 UTC; the paper is dated December 19, 2026 and was announced by Sam Altman that day. A lab release is the claim, not an independent check; all tracks start unverified."
+    },
+    {
+      "challenge_results": [
+        {
+          "challenge_id": "weak-bsd",
+          "result": "passed",
+          "note": "8 of 8 checks exit 0 (comparator, both --compare checks, four further kernels); only propext, Classical.choice, Quot.sound. The same run passed all 48 checks across the package's six challenges."
+        }
+      ],
+      "caveats": [
+        "Weak BSD only: the rank equality plus meromorphic continuation. Nothing in the checked claim determines the leading coefficient of $L(E, s)$ at $s = 1$; the full BSD formula over $\\mathbb{Q}$ remains open.",
+        "The statements checked are those in OpenAI's challenge files; whether they say what the paper claims is a separate question, not settled by these checks."
+      ],
+      "trust_base": [
+        {
+          "item": "kernel_soundness",
+          "status": "assumed",
+          "note": "Proof-assistant kernel/checker soundness.",
+          "source_id": "sutherland-bsd-page"
+        },
+        {
+          "item": "library_definitions",
+          "status": "unknown",
+          "note": "Library and project definitions meaning what they should. The definitions are reproduced and unfolded on the checker page; that they mean what they should is the statement-match question, graded separately.",
+          "source_id": "sutherland-bsd-page"
+        },
+        {
+          "item": "axioms",
+          "status": "checked",
+          "note": "The BSD solution export depends on exactly propext, Classical.choice, Quot.sound.",
+          "source_id": "sutherland-bsd-page"
+        },
+        {
+          "item": "sorry_or_escape_hatches",
+          "status": "checked",
+          "note": "No sorryAx among the export's axioms — the three standard axioms only.",
+          "source_id": "sutherland-bsd-page"
+        },
+        {
+          "item": "challenge_matched_to_manuscript",
+          "status": "not_checked",
+          "note": "Challenge matched to the manuscript claim. The package's scope document (386) governs the release; not separately graded in the audit.",
+          "source_id": "sutherland-bsd-page"
+        },
+        {
+          "item": "reference_library_comparison",
+          "status": "checked",
+          "note": "Word-for-word vs Formal Conjectures Millennium/BSD.lean at 6d4b1f31; unfolded statement exhibited, equality accepted by Lean rfl.",
+          "source_id": "sutherland-bsd-page"
+        },
+        {
+          "item": "commit_toolchain_versions",
+          "status": "checked",
+          "note": "Commit 25d68c071b48; challenge on Lean v4.34.1 / Mathlib v4.34.1 (d13f23b7); comparator on Lean v4.36.0, --compare checks on v4.37.0-rc2.",
+          "source_id": "sutherland-bsd-page"
+        },
+        {
+          "item": "incomplete_or_out_of_scope_checks",
+          "status": "checked",
+          "note": "The checker page itself notes what his run does not cover; see not_checked.",
+          "source_id": "sutherland-bsd-page"
+        }
+      ],
+      "not_checked": [
+        "The manuscript's mathematics has not been humanly refereed; the Lean check covers the formalization, not a reading of the paper.",
+        "Companion claims in the same package (Tate–Shafarevich finiteness, the function-field BSD formula, the Tate conjecture for divisors, the elliptic-curve Riemann hypothesis) are separate challenges and are not graded on this claim.",
+        "Riemann hypothesis for symmetric powers of elliptic curves: noted on the checker page as claimed in the paper but not formalized; not graded here."
+      ],
+      "supersedes": null,
+      "corrects": null,
+      "commit": "25d68c071b4859f800ddbe07a3d51f37830104d2",
+      "track_changes": [
+        {
+          "track": "formal_check",
+          "to": "passed",
+          "scope": "the WeakBSD challenge (8 of 8 checks)",
+          "gap": null
+        },
+        {
+          "track": "statement_match",
+          "to": "partial",
+          "scope": "word-for-word source-text match to Formal Conjectures' weakBSD, definitions unfolded to Mathlib notions only",
+          "gap": "Source-text comparison — Formal Conjectures' own files were not compiled; the fidelity of Mathlib's definitions to the intended mathematics rests on those definitions."
+        }
+      ],
+      "id": "openai-bsd-2026-2026-12-20-sutherland",
+      "claim_id": "openai-bsd-2026",
+      "kind": "independent_check",
+      "event_at": "2026-12-20T04:24:00Z",
+      "event_precision": "minute",
+      "found_at": "2026-12-20T17:00:00-05:00",
+      "published_at": "2026-12-20T04:24:00Z",
+      "source_id": "sutherland-bsd-page",
+      "actor_id": "sutherland-andrew",
+      "summary": "WeakBSD passes all 8 independent checks; statement matches Formal Conjectures word for word.",
+      "detail": "Andrew Sutherland (MIT), with Claude Code, exported the BSD proof (solution module OAI.NumberTheory.BSD.WeakBSD) and checked it on an isolated machine against the challenge built independently there: comparator, both --compare checks and four further kernels each rechecked every declaration — 8 of 8 exit 0, axioms exactly propext, Classical.choice, Quot.sound. The challenge statement is word for word that of Formal Conjectures' weakBSD (Millennium/BSD.lean at 6d4b1f31), with the same WeakBSD and HasMeromorphicContinuation definitions; with the definitions unfolded, only Mathlib notions remain, and Sutherland exhibits the unfolded statement and Lean's rfl acceptance of its equality with the challenge statement. The same run passed all 48 checks across the package's six challenges."
     }
   ]
 }

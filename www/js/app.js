@@ -96,7 +96,8 @@ const logoImg=(labId,cls)=>{const l=labLogo(labId);return l?`<img class="${cls}"
 const ART={"openai-extended-riemann-2026":{img:"assets/erh-manuscript.png",ms:1,glyph:"\\zeta",alt:"Real manuscript first page with abstract",cap:"Manuscript · Apache-2.0"},
 "openai-abc-2026":{img:"assets/abc-manuscript.png",ms:1,glyph:"a{+}b{=}c",alt:"Real manuscript first page with abstract",cap:"Manuscript · Apache-2.0"},
 "openai-schanuel-2026":{img:"assets/schanuel-manuscript.png",ms:1,glyph:"e^{z}",alt:"Real manuscript first page with abstract",cap:"Manuscript · Apache-2.0"},
-"equational-theories-2025":{img:"assets/etp-graph.png",glyph:"\\diamond",alt:"Computed schematic of an implication graph",cap:"Computed schematic · static · not project data"}};
+"equational-theories-2025":{img:"assets/etp-graph.png",glyph:"\\diamond",alt:"Computed schematic of an implication graph",cap:"Computed schematic · static · not project data"},
+"openai-bsd-2026":{img:"assets/bsd-manuscript.png",ms:1,glyph:"L(E,1)",alt:"Real manuscript first page with abstract",cap:"Manuscript · Apache-2.0"}};
 const art=c=>ART[c.id]||{img:"assets/zeta-3d.png",glyph:"\\vdash",alt:"Computed mathematical diagram",cap:"Computed 3D · static"};
 /* Computed figures (v3.1): plots the tracker computed itself from the
    mathematics — zeta values via mpmath, abc quality from the triples'
