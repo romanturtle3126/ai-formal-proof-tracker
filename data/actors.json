@@ -79,6 +79,31 @@
       "kind": "collaboration",
       "affiliation": "Attribution as stated in Sutherland's readable edition; no lab entry established there",
       "relationships": []
+    },
+    {
+      "id": "eto-tokuhiro",
+      "name": "Tokuhiro Eto",
+      "kind": "person",
+      "affiliation": "INSA Lyon / Université Claude Bernard Lyon 1 (as stated in his paper, read 2026-12-22)",
+      "relationships": [
+        {
+          "to": "openai",
+          "kind": "unknown",
+          "note": "No relationship to OpenAI established in the paper checked 2026-12-22.",
+          "source_id": "eto-bsd-paper",
+          "dated": "2026-12-22"
+        }
+      ],
+      "checker_profile": {
+        "pages": [
+          "https://hexagonmath.org/abs/2612.05339"
+        ],
+        "methods": "From-source build of the rank theorem and everything it depends on at the pinned commit, with the dependency closure computed two ways (traversal inside the Lean environment, and parsing an independent export) and audited for its axioms and for sorryAx. The paper's provenance statement says the build and analysis were carried out with AI tools under the author's direction.",
+        "scope_limits": [
+          "Did not run the Comparator tool or an independent kernel (his §C.2); the build was accepted by the standard Lean kernel on a single machine.",
+          "His identification of the proof's internal zeta functions with the classical ones is a classical computation, not formalized in Lean; it concerns the proof's internal mechanism, not the main theorem's statement."
+        ]
+      }
     }
   ]
 }

@@ -431,6 +431,8 @@ async function main(){
    check(label+" family 002: not-the-BSD-claim card links to the promoted BSD claim",s.id==="openai-family-002"&&/Not the December 2026 BSD claim/.test(t)&&await cdp.eval(`!!document.querySelector("[data-testid=family002-bsd]")`));
    await cdp.eval(`location.hash="#/checker/openai"`); await sleep(250); t=await text();
    check(label+" audit fix: OpenAI page is the lab, not an independent checker",!/independent checker, not the lab/.test(t)&&/RECORDED RELEASES ON PROMOTED CLAIMS/.test(t)&&/the lab/.test(t));
+   await cdp.eval(`location.hash="#/stage/openai-bsd-2026/formal_check"`); await sleep(250); t=await text();
+   check(label+" BSD formal stage: Eto corroboration recorded, grade still Passed",/Tokuhiro Eto/.test(t)&&/14,694/.test(t)&&/no grade moves/.test(t));
    await cdp.eval(`location.hash="#/family/openai-family-385"`); await sleep(250); t=await text();
    check(label+" audit fix: family 385 page has no internal note",!/Aaron/.test(t)&&!/Option B/.test(t)&&/tracked as their own claims beside this family/.test(t));
    await cdp.eval(`location.hash="#/claim/openai-beal-2026"`); await sleep(250);
