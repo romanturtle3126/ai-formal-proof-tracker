@@ -1173,7 +1173,7 @@
         {
           "challenge_id": "weak-bsd",
           "result": "passed",
-          "note": "8 of 8 checks exit 0 (comparator, both --compare checks, four further kernels); only propext, Classical.choice, Quot.sound. The same run passed all 48 checks across the package's six challenges."
+          "note": "8 of 8 checks exit 0 (comparator, both --compare checks, four further kernels); only propext, Classical.choice, Quot.sound. The same run passed 40 of 40 checks across the release's five comparator challenges — 48 of 48 across six, counting the elliptic-curve Riemann hypothesis challenge Sutherland extracted from the BSD proof himself."
         }
       ],
       "caveats": [
@@ -1262,7 +1262,7 @@
       "source_id": "sutherland-bsd-page",
       "actor_id": "sutherland-andrew",
       "summary": "WeakBSD passes all 8 independent checks; statement matches Formal Conjectures word for word.",
-      "detail": "Andrew Sutherland (MIT), with Claude Code, exported the BSD proof (solution module OAI.NumberTheory.BSD.WeakBSD) and checked it on an isolated machine against the challenge built independently there: comparator, both --compare checks and four further kernels each rechecked every declaration — 8 of 8 exit 0, axioms exactly propext, Classical.choice, Quot.sound. The challenge statement is word for word that of Formal Conjectures' weakBSD (Millennium/BSD.lean at 6d4b1f31), with the same WeakBSD and HasMeromorphicContinuation definitions; with the definitions unfolded, only Mathlib notions remain, and Sutherland exhibits the unfolded statement and Lean's rfl acceptance of its equality with the challenge statement. The same run passed all 48 checks across the package's six challenges."
+      "detail": "Andrew Sutherland (MIT), with Claude Code, exported the BSD proof (solution module OAI.NumberTheory.BSD.WeakBSD) and checked it on an isolated machine against the challenge built independently there: comparator, both --compare checks and four further kernels each rechecked every declaration — 8 of 8 exit 0, axioms exactly propext, Classical.choice, Quot.sound. The challenge statement is word for word that of Formal Conjectures' weakBSD (Millennium/BSD.lean at 6d4b1f31), with the same WeakBSD and HasMeromorphicContinuation definitions; with the definitions unfolded, only Mathlib notions remain, and Sutherland exhibits the unfolded statement and Lean's rfl acceptance of its equality with the challenge statement. The same run passed 40 of 40 checks across the release's five comparator challenges — 48 of 48 across six, counting the elliptic-curve Riemann hypothesis challenge Sutherland extracted from the BSD proof himself."
     },
     {
       "challenge_results": [],
