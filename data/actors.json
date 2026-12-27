@@ -104,6 +104,28 @@
           "His identification of the proof's internal zeta functions with the classical ones is a classical computation, not formalized in Lean; it concerns the proof's internal mechanism, not the main theorem's statement."
         ]
       }
+    },
+    {
+      "id": "granville-andrew",
+      "name": "Andrew Granville",
+      "kind": "person",
+      "affiliation": "As named on the Hexagon deposit (2612.06917, submitted by Andrew Granville, 2026-12-24); the abstract page checked 2026-12-26 states no affiliation",
+      "relationships": [
+        {
+          "to": "axiom-math",
+          "kind": "collaborator",
+          "note": "His paper's provenance statement: the questions were developed by the author, the mathematical proofs primarily used Claude with some help from ChatGPT, and Lean verification was provided by AxiomMath. AxiomMath is the paper's own verification provider, not an independent checker.",
+          "source_id": "granville-abcd-paper",
+          "dated": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "id": "axiom-math",
+      "name": "Axiom Math (AxiomProver)",
+      "kind": "lab",
+      "affiliation": "GitHub organization AxiomMath",
+      "relationships": []
     }
   ]
 }

@@ -180,8 +180,8 @@
       "payload": "binary-assets/data/catalogue.json.gz.b64",
       "output": "data/catalogue.json",
       "encoding": "gzip-base64",
-      "bytes": 4325154,
-      "sha256": "73a8fcaee00306652624f712144eb9b14903cb70d447d148a13c7f953d3b92e5"
+      "bytes": 4617611,
+      "sha256": "ec7d41650c92064fbf727254e7e0279c587db6d0ed5f5a183d71b0546aa52100"
     },
     {
       "payload": "binary-assets/android-resources/icon-only.png.b64",
