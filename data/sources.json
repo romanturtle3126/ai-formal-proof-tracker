@@ -214,6 +214,36 @@
         "page_dated": "2026-12-21",
         "hash": null
       }
+    },
+    {
+      "id": "granville-abcd-paper",
+      "kind": "manuscript",
+      "actor_id": "granville-andrew",
+      "url": "https://hexagonmath.org/pdf/2612.06917v1",
+      "registered_for": [
+        "granville-abcd-2026"
+      ],
+      "check_method": "Hexagon v1, 31 pages, deposited 2026-12-24. Abstract and provenance statement read on the Hexagon abstract page 2026-12-26; the paper's claims, its Vojta dependency and its §10 comparison with Theorem V recorded by the daily proof-confirmation check 2026-12-26.",
+      "last_seen": {
+        "at": "2026-12-26T22:15:00-05:00",
+        "page_dated": "2026-12-24",
+        "hash": null
+      }
+    },
+    {
+      "id": "axiom-abcd-repository",
+      "kind": "repository",
+      "actor_id": "axiom-math",
+      "url": "https://github.com/AxiomMath/AbcDConjecture",
+      "registered_for": [
+        "granville-abcd-2026"
+      ],
+      "check_method": "README verified via the GitHub connector by the daily proof-confirmation check 2026-12-26: the library proves every numbered result of the paper plus Theorem V and Inputs A-E, and the main results depend only on propext, Classical.choice, Quot.sound - AxiomMath's own report; no independent rebuild has been found.",
+      "last_seen": {
+        "at": "2026-12-26T22:15:00-05:00",
+        "page_dated": null,
+        "hash": null
+      }
     }
   ]
 }

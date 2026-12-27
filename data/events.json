@@ -1328,6 +1328,33 @@
       "actor_id": "eto-tokuhiro",
       "summary": "Tokuhiro Eto rebuilt the rank theorem and its dependencies from source at the same commit: 14,694 modules, exit code 0, no sorryAx in the closure. A second independent build; the formal grade was already Passed on Sutherland's stronger run, so no grade moves.",
       "detail": "Eto's paper (Hexagon, v1 deposited December 21, 2026) reports a from-source build on a single machine with Lean 4.34.1 and Mathlib d13f23b7 at commit 25d68c07, with the repository's official build options. The dependency closure was computed twice — by traversal inside the Lean environment (470,764 constants) and by parsing an independent export (480,278 declarations) — and the two agree once generated recursors and built-in constants are set aside. The closure contains none of the four main theorems of OpenAI's extended Riemann hypothesis development: the formal proof does not import them. He states plainly that he did not run the Comparator tool or an independent kernel. His paper is an examination of the proof, not a review of it, and it is unrefereed."
+    },
+    {
+      "id": "granville-abcd-2026-2026-12-24-release",
+      "claim_id": "granville-abcd-2026",
+      "kind": "claim_released",
+      "event_at": "2026-12-24T00:00:00Z",
+      "event_precision": "day",
+      "found_at": "2026-12-26T22:15:00-05:00",
+      "published_at": "2026-12-24T00:00:00Z",
+      "source_id": "granville-abcd-paper",
+      "actor_id": "granville-andrew",
+      "summary": "Granville posts 'The $abc\\ldots d$-conjecture and beyond' on Hexagon; AxiomProver formalizes its results in Lean.",
+      "detail": "Andrew Granville posted 'The $abc\\ldots d$-conjecture and beyond' on Hexagon on 24 December 2026 (2612.06917v1, 31 pages). The paper derives $abc$-type bounds - Wooley's conjecture in general, the four-term Browkin-Brzeziński case with best-possible exponent $3$, a five-term partial analogue, and a multi-term Fermat finiteness theorem - from Vojta's conjecture with truncated counting functions (its Theorem V), which it states was proved in the December 2026 OpenAI manuscript and its Lean formalization; its §10 restates OpenAI's Lean truncated-Vojta statement in ordinary notation and identifies it with Theorem V over number fields. The paper's provenance statement says the questions were developed by the author, the mathematical proofs primarily used Claude with some help from ChatGPT, and Lean verification was provided by AxiomMath. AxiomProver's formalization covers every numbered result of the paper; that is the authors' side of the record, not an independent check. A release is the claim, not a check; all tracks start unverified.",
+      "challenge_results": [],
+      "caveats": [
+        "Every result in the paper is conditional on Vojta's conjecture, which the paper takes as proved by OpenAI's December 2026 manuscript and Lean formalization; that input is a separate claim with its own record, in family 383.",
+        "The Lean formalization is AxiomProver's own work for the paper; AxiomMath's report that the main results use only the standard axioms has not been independently rebuilt or checked."
+      ],
+      "trust_base": [],
+      "not_checked": [
+        "Independent check of the AxiomProver formalization: none found in the sources checked through 2026-12-26.",
+        "Peer review: the paper is an unrefereed Hexagon preprint; no journal or expert-review record found."
+      ],
+      "supersedes": null,
+      "corrects": null,
+      "commit": null,
+      "track_changes": []
     }
   ]
 }

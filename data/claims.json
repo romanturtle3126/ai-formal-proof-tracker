@@ -771,6 +771,102 @@
         "elliptic curve",
         "elliptic curves"
       ]
+    },
+    {
+      "id": "granville-abcd-2026",
+      "title": "The $abc\\ldots d$-conjecture and beyond",
+      "claim_summary": "Andrew Granville derives $abc$-type bounds for sums of arbitrarily many terms - Wooley's conjecture in general, and the four-term Browkin-Brzeziński case with best-possible exponent $3$ - from Vojta's conjecture, which the paper takes as proved by OpenAI's December 2026 manuscript and Lean formalization. AxiomProver formalized the paper's results in Lean; that formalization is the authors' own side of the record and has not been independently checked. The paper is unrefereed.",
+      "lab": "Granville",
+      "lab_id": "granville-andrew",
+      "authors": [],
+      "ai_role": {
+        "primary": "human_ai_collaboration",
+        "secondary": [],
+        "source_id": "granville-abcd-paper",
+        "note": "The paper's provenance statement: the questions asked and answered were developed by the author; the mathematical proofs primarily used Claude, with some help from ChatGPT; Lean verification was provided by AxiomMath. Human-led work whose proofs were primarily produced with AI help - not an AI discovery claim, and not a formalization of a pre-existing human proof."
+      },
+      "proof_assistant": "Lean",
+      "result_class": "research",
+      "release_id": null,
+      "targets_landmark_id": null,
+      "fields": [
+        "number-theory"
+      ],
+      "secondary_fields": [],
+      "position": {
+        "x": 172,
+        "y": 282,
+        "placed_by": "hand",
+        "note": "Number theory, beside the BSD node; the claim builds on family 383's Vojta material."
+      },
+      "artifact": {
+        "repository": "https://github.com/AxiomMath/AbcDConjecture",
+        "public": true,
+        "access_note": "Public Lean formalization by AxiomProver (Axiom Math). Its README's account of what it proves is the formalizer's own report; no independent rebuild has been found."
+      },
+      "challenges": [
+        {
+          "id": "axiom-formalization",
+          "name": "AxiomProver formalization",
+          "named_result": "Every numbered result of the paper, plus Theorem V and Inputs A-E (AxiomMath's own report)"
+        }
+      ],
+      "resources": [
+        {
+          "kind": "manuscript",
+          "label": "Paper, Hexagon 2612.06917v1 (PDF)",
+          "url": "https://hexagonmath.org/pdf/2612.06917v1"
+        },
+        {
+          "kind": "repository",
+          "label": "AxiomProver formalization (AxiomMath/AbcDConjecture)",
+          "url": "https://github.com/AxiomMath/AbcDConjecture"
+        }
+      ],
+      "settlement_requirements": [
+        {
+          "id": "granville-formal",
+          "track": "formal_check",
+          "requirement": "An independent rebuild or kernel-level check of AxiomProver's formalization by someone other than AxiomMath. The only formal evidence on record is AxiomProver's own formalization and AxiomMath's own report that the main results depend only on propext, Classical.choice and Quot.sound.",
+          "basis": "Track definition; a formalizer's own report is not an independent check.",
+          "source_id": "axiom-abcd-repository",
+          "recorded_at": "2026-12-26",
+          "satisfied_by_event_id": null
+        },
+        {
+          "id": "granville-statement",
+          "track": "statement_match",
+          "requirement": "Independent statement-fidelity review of AxiomProver's formalized statements against the paper's theorems. The paper's own §10 assesses OpenAI's Vojta statement, not Granville's statements.",
+          "basis": "Track definition.",
+          "source_id": "granville-abcd-paper",
+          "recorded_at": "2026-12-26",
+          "satisfied_by_event_id": null
+        },
+        {
+          "id": "granville-peer-review",
+          "track": "peer_review",
+          "requirement": "A journal or equivalent expert peer-review record. None found in the sources checked through 2026-12-26; the paper is an unrefereed Hexagon preprint.",
+          "basis": "Track definition; absence in sources checked, not proof none exists.",
+          "source_id": "granville-abcd-paper",
+          "recorded_at": "2026-12-26",
+          "satisfied_by_event_id": null
+        }
+      ],
+      "statement_view": {
+        "ordinary_statement": "Fix an integer $n \\ge 2$ and $\\varepsilon \\in (0,1)$. There exists a nonzero homogeneous polynomial $P \\in \\mathbb{Z}[x_1,\\ldots,x_n]$ such that if $a_0 + a_1 + \\cdots + a_n = 0$ in nonzero integers with $\\gcd(a_0,\\ldots,a_n) = 1$ and $P(a_1,\\ldots,a_n) \\ne 0$, then each $|a_i|$ is at most a constant depending on $n$ and $\\varepsilon$ times $\\big(\\prod_{p \\mid a_0 \\cdots a_n} p\\big)^{1+\\varepsilon}$.",
+        "ordinary_kind": "The paper's central theorem (its Theorem 3), following the abstract of Hexagon 2612.06917v1; no formal text is shown because the tracker has not audited AxiomProver's formalized statements."
+      },
+      "entered": {
+        "approved_by": "aaron",
+        "approved_at": "2026-12-26",
+        "inclusion_note": "Entered on Aaron's direct instruction (2026-12-26) as a monitored claim. The five-part gate's recordable-content test is not yet met - the only formal evidence is the formalizer's own report, with no independent check - so every track starts unverified and the entry records what would settle each one."
+      },
+      "node_glyph": "$abc\\ldots d$",
+      "search_aliases": [
+        "Granville",
+        "abcd",
+        "Wooley"
+      ]
     }
   ]
 }
