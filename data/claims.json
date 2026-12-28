@@ -867,6 +867,164 @@
         "abcd",
         "Wooley"
       ]
+    },
+    {
+      "id": "openai-full-bsd-2026",
+      "title": "The Birch and Swinnerton-Dyer conjecture in full",
+      "claim_summary": "OpenAI's December 25 manuscripts claim the complete Birch and Swinnerton-Dyer formula - rank and leading coefficient together - for every abelian variety over a number field, with strong BSD for elliptic curves over $\\mathbb{Q}$: the leading coefficient the December 19 rank claim left undetermined. Andrew Sutherland's independent check is under way and incomplete: $70$ of $88$ checks passed so far, none rejected, the main challenge at $6$ of $8$ with its two heaviest checks still running. Whether the formal statements say what the papers claim is unassessed, and there is no peer review.",
+      "lab": "OpenAI",
+      "lab_id": "openai",
+      "authors": [],
+      "ai_role": {
+        "primary": "ai_discovered_proof",
+        "secondary": [],
+        "source_id": "openai-math-repository",
+        "note": "Repository-level classification for the December 25 release (family 387): eight manuscripts with Lean formalizations; scope document lean/docs/387.md at commit 0364b3e, read directly 2026-12-27."
+      },
+      "proof_assistant": "Lean",
+      "result_class": "research",
+      "release_id": "openai-2026-12-25-manuscripts",
+      "targets_landmark_id": null,
+      "fields": [
+        "number-theory"
+      ],
+      "secondary_fields": [
+        "algebraic-geometry"
+      ],
+      "position": {
+        "x": 336,
+        "y": 300,
+        "placed_by": "hand",
+        "note": "Number theory, beside the BSD rank node; the full formula extends the December 19 rank claim."
+      },
+      "artifact": {
+        "repository": "https://github.com/openai/math",
+        "public": true,
+        "access_note": "Family 387 at commit 0364b3e06d1c3b91010358658966a9ae79491f15 (merge of PR #11, 2026-12-27). Scope document lean/docs/387.md; eleven Comparator challenges under lean/ComparatorChallenges/."
+      },
+      "challenges": [
+        {
+          "id": "number-field-bsd",
+          "name": "NumberFieldBSD",
+          "named_result": "The Birch and Swinnerton-Dyer conjecture for every abelian variety over a number field: the rank is the order of vanishing of the Hasse-Weil $L$-function at $1$, the Tate-Shafarevich group is finite, and the leading coefficient is given by the BSD formula"
+        },
+        {
+          "id": "abelian-variety-l-function-nonvanishing",
+          "name": "AbelianVarietyLFunctionNonvanishing",
+          "named_result": "The Hasse-Weil $L$-function of an abelian variety over a number field exists and is nonzero for $\\mathrm{Re}(s) > 1$"
+        },
+        {
+          "id": "strong-bsd",
+          "name": "StrongBSD",
+          "named_result": "The BSD formula for elliptic curves over $\\mathbb{Q}$, for any global minimal Weierstrass equation"
+        },
+        {
+          "id": "fc-strong-bsd",
+          "name": "FCStrongBSD",
+          "named_result": "The BSD formula for elliptic curves over $\\mathbb{Q}$, in the formulation of Formal Conjectures (finite generation of the rational points taken as a hypothesis)"
+        },
+        {
+          "id": "elliptic-curve-riemann-hypothesis",
+          "name": "EllipticCurveRiemannHypothesis",
+          "named_result": "The Riemann hypothesis for elliptic curves over $\\mathbb{Q}$: every zero of the completed $L$-function has real part $1$"
+        },
+        {
+          "id": "conjugate-eigenform-ranks",
+          "name": "ConjugateEigenformRanks",
+          "named_result": "All Galois conjugates of a normalized weight-two cuspidal eigenform have the same analytic rank"
+        },
+        {
+          "id": "equivariant-bsd-rank",
+          "name": "EquivariantBSDRank",
+          "named_result": "The order of vanishing at $s = 1$ of the $L$-function twisted by an Artin representation is the multiplicity of the representation in the complexified Mordell-Weil group - the order only, not the twisted leading coefficient"
+        },
+        {
+          "id": "sato-tate",
+          "name": "SatoTate",
+          "named_result": "Sato-Tate equidistribution for abelian varieties over number fields"
+        },
+        {
+          "id": "monodromy-independence",
+          "name": "MonodromyIndependence",
+          "named_result": "Independence of $\\ell$ for connected monodromy groups, and compatibility of abelian parts"
+        },
+        {
+          "id": "prescribed-sha",
+          "name": "PrescribedSha",
+          "named_result": "Every finite abelian $p$-group is the $p$-primary part of the Tate-Shafarevich group of an abelian variety over $\\mathbb{Q}$"
+        },
+        {
+          "id": "kato-main-conjecture",
+          "name": "KatoMainConjecture",
+          "named_result": "The cyclotomic length formula for zeta classes characterized by their periods, at height-one primes not containing $2$; identifying those classes with Kato's original classes uses comparison results outside Lean"
+        }
+      ],
+      "resources": [
+        {
+          "kind": "repository",
+          "label": "openai/math at the family 387 commit",
+          "url": "https://github.com/openai/math/tree/0364b3e06d1c3b91010358658966a9ae79491f15"
+        },
+        {
+          "kind": "checker_page",
+          "label": "Sutherland's verification page for the full-BSD proofs",
+          "url": "https://math.mit.edu/~drew/full-bsd/"
+        }
+      ],
+      "settlement_requirements": [
+        {
+          "id": "full-bsd-formal",
+          "track": "formal_check",
+          "requirement": "Completion of an independent check of all eleven challenges. As of 2026-12-27 Sutherland's run stands at 70 of 88 checks passed, none rejected, with comparator and the Lean paranoid kernel still running on nine challenges, including the main NumberFieldBSD theorem.",
+          "basis": "Track definition; a run in progress is Partial, not Passed.",
+          "source_id": "sutherland-full-bsd-page",
+          "recorded_at": "2026-12-27",
+          "satisfied_by_event_id": null
+        },
+        {
+          "id": "full-bsd-statement",
+          "track": "statement_match",
+          "requirement": "Independent statement-fidelity assessment of the eleven challenge statements against the eight papers. Sutherland's page states the checks cover OpenAI's challenge files only and do not answer whether they say what the scope document and papers claim; no such assessment found.",
+          "basis": "Track definition; the checker's own disclaimer.",
+          "source_id": "openai-387-scope",
+          "recorded_at": "2026-12-27",
+          "satisfied_by_event_id": null
+        },
+        {
+          "id": "full-bsd-peer-review",
+          "track": "peer_review",
+          "requirement": "A journal or equivalent expert peer-review record. None found in the sources checked through 2026-12-27; the manuscripts are unrefereed repository preprints.",
+          "basis": "Track definition; absence in sources checked, not proof none exists.",
+          "source_id": "openai-math-repository",
+          "recorded_at": "2026-12-27",
+          "satisfied_by_event_id": null
+        }
+      ],
+      "statement_view": {
+        "ordinary_statement": "For every abelian variety $A$ over a number field $K$, the Hasse-Weil $L$-function is nonzero for $\\mathrm{Re}(s) > 1$ and extends holomorphically to a neighbourhood of $1$. Its order of vanishing at $1$ is the rank of $A(K)$, and its leading Taylor coefficient is the positive value given by the Birch and Swinnerton-Dyer formula: the product of the period, the regulator, the order of the finite Tate-Shafarevich group and the Tamagawa numbers, divided by the product of the rational torsion orders of $A$ and its dual.",
+        "ordinary_kind": "The main theorem as stated in the release's scope document (lean/docs/387.md at commit 0364b3e)",
+        "formal_text": "/-- Strong BSD for an abelian variety over a number field. All choices of\narithmetic data give the same positive leading coefficient. -/\ntheorem birchSwinnertonDyer (A : Points K) (hA : A.IsAV) :\n    Module.Finite ℤ A.rational ∧ (∀ C, Finite (Sha A C)) ∧\n    Nonempty (Arithmetic A) ∧ (∃ L, IsHasseWeilLFunction A L) ∧\n    ∃ c : ℝ, 0 < c ∧ (∀ X : Arithmetic A, X.B = c) ∧\n      ∀ L, IsHasseWeilLFunction A L →\n        analyticOrderAt L 1 = A.rank ∧ iteratedDeriv A.rank L 1 / A.rank.factorial = (c : ℂ) := by\n  sorry",
+        "declaration": "OAI.AlgebraicGeometry.AbelianVariety.birchSwinnertonDyer",
+        "file": "lean/ComparatorChallenges/NumberFieldBSD.lean",
+        "repository": "https://github.com/openai/math",
+        "commit": "0364b3e06d1c3b91010358658966a9ae79491f15",
+        "url": "https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/NumberFieldBSD.lean",
+        "proof_assistant": "Lean",
+        "captured_at": "2026-12-27",
+        "note": "The challenge file's own statement, shown verbatim; the challenge ends in sorry, as a Comparator challenge does - solutions are checked against it. No independent assessment of whether it says what the papers claim exists: Sutherland's page states his checks do not answer that question."
+      },
+      "entered": {
+        "approved_by": "muse",
+        "approved_at": "2026-12-27",
+        "inclusion_note": "Qualifies under the five-part gate (Aaron's delegated entry rule, 2026-12-21): a primary artifact is released (eight papers and eleven Comparator statements at a pinned commit); it is independently checkable and is in fact being checked; the problem is of the first standing - the full BSD formula, including the leading coefficient the December 19 claim left open; the formal lane has recordable, sourced content on day one (Sutherland's in-progress run); and the scope is exactly statable, including its limits. The nightly run's entry lane was blocked by a stale checkout; the entry was completed the same night from the tracker's fresh working copy."
+      },
+      "node_glyph": "$L^{*}(A,1)$",
+      "search_aliases": [
+        "full BSD",
+        "strong BSD",
+        "abelian variety",
+        "387"
+      ]
     }
   ]
 }

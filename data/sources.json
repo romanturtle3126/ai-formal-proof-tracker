@@ -244,6 +244,36 @@
         "page_dated": null,
         "hash": null
       }
+    },
+    {
+      "id": "openai-387-scope",
+      "kind": "reference",
+      "actor_id": "openai",
+      "url": "https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/387.md",
+      "registered_for": [
+        "openai-full-bsd-2026"
+      ],
+      "check_method": "Scope document for family 387 read directly at the pinned commit 2026-12-27: the claimed scope, the eleven Comparator challenges with links, and the stated limits (Artin twists give the order only; the Kato class identification uses results outside Lean).",
+      "last_seen": {
+        "at": "2026-12-27T20:47:00-05:00",
+        "page_dated": "2026-12-27",
+        "hash": null
+      }
+    },
+    {
+      "id": "sutherland-full-bsd-page",
+      "kind": "checker_page",
+      "actor_id": "sutherland-andrew",
+      "url": "https://math.mit.edu/~drew/full-bsd/",
+      "registered_for": [
+        "openai-full-bsd-2026"
+      ],
+      "check_method": "Isolated-machine protocol as on his earlier pages: proofs built and exported on network-cut build machines (the last terminated 15:46 UTC, 27 December 2026), every export rechecked from scratch on fresh check machines created afterwards, in different zones. Page read directly 2026-12-27 (last updated 17:27 UTC): 70 of 88 checks passed, none rejected; comparator and the Lean paranoid kernel still running on nine challenges.",
+      "last_seen": {
+        "at": "2026-12-27T20:47:00-05:00",
+        "page_dated": "2026-12-27",
+        "hash": null
+      }
     }
   ]
 }
