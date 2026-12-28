@@ -403,7 +403,7 @@ async function main(){
    await tapSel('[data-tab="updates"]',mobile); t=await text();
    check(label+" Latest: followed first + changed-since-last-visit card",/FOLLOWING/.test(t)&&/Changed since your last visit/.test(t)&&
      await cdp.eval(`document.querySelector("[data-testid=latest-card]").getAttribute("data-claim-open")==="openai-abc-2026"`));
-   check(label+" Latest: dated plain cards, newest first, no slider",await cdp.eval(`document.querySelectorAll("[data-testid=latest-card]").length===9`)&&/DEC/i.test(t)&&await cdp.eval(`!document.querySelector("input[type=range]")`));
+   check(label+" Latest: dated plain cards, newest first, no slider",await cdp.eval(`document.querySelectorAll("[data-testid=latest-card]").length===10`)&&/DEC/i.test(t)&&await cdp.eval(`!document.querySelector("input[type=range]")`));
    check(label+" Latest Option B: Fermat card badged quarantined + dashed, Beal card carries the written-proof note",
      await cdp.eval(`(()=>{const f=document.querySelector("[data-testid=latest-card][data-claim-open=openai-fermat-2026]"),b=document.querySelector("[data-testid=latest-card][data-claim-open=openai-beal-2026]");
       return !!f&&!!b&&f.closest(".card").classList.contains("qcard")&&/Quarantined — deduced from a claim/.test(f.textContent)&&/Not an independent proof/.test(f.textContent)&&/unreviewed/.test(b.textContent)&&/different proof/.test(b.textContent)})()`));
@@ -442,9 +442,9 @@ async function main(){
    await cdp.shot(label+"-11-family385.png");
    // Claims list + exact list filters + B2 scroll preserved
    await tapSel('[data-tab="claims"]',mobile); t=await text();
-   check(label+" Claims counts, never double-counted",/8 promoted claims/.test(t)&&/380 catalogue families/.test(t)&&/never double-counted/.test(t));
-   check(label+" Results cards: tracker bars on all 8 claim cards + the collection card",
-     await cdp.eval(`document.querySelectorAll(".claimsgrid [data-testid=tracker-bars]").length===8&&!!document.querySelector("[data-collection] [data-testid=tracker-bars]")`));
+   check(label+" Claims counts, never double-counted",/9 promoted claims/.test(t)&&/380 catalogue families/.test(t)&&/never double-counted/.test(t));
+   check(label+" Results cards: tracker bars on all 9 claim cards + the collection card",
+     await cdp.eval(`document.querySelectorAll(".claimsgrid [data-testid=tracker-bars]").length===9&&!!document.querySelector("[data-collection] [data-testid=tracker-bars]")`));
    check(label+" Results Option B bars: Fermat formal in quarantine colour, statement a genuine pass; Beal formal passed",
      await cdp.eval(`(()=>{const bar=(id,n)=>{const card=document.querySelector("[data-claim-open="+id+"]").closest(".card");const b=[...card.querySelectorAll(".tbar")].find(x=>x.querySelector(".tbname").textContent===n);return b?[...b.querySelectorAll(".tbfill")].map(f=>f.className):[]};
       const ff=bar("openai-fermat-2026","Formal"),fs=bar("openai-fermat-2026","Statement"),bf=bar("openai-beal-2026","Formal");

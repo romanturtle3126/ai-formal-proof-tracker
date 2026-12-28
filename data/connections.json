@@ -46,6 +46,15 @@
       "source_id": "granville-abcd-paper",
       "valid_from": "2026-12-24",
       "note": "Every result in Granville's paper is derived from Vojta's conjecture (Theorem V), which the paper states was proved in OpenAI's December 2026 manuscript and its Lean formalization; its §10 identifies OpenAI's first family-383 theorem - the Lean truncated height inequality - with Theorem V over number fields. The $abc$ claim is family 383's promoted claim. Sutherland's Vojta page (version of 15 December 2026, cited in the paper) records the Vojta challenges all passing after the challenge files were corrected; that record belongs to the input, not to Granville's own results."
+    },
+    {
+      "id": "full-bsd-implies-weak-bsd",
+      "from_claim_id": "openai-full-bsd-2026",
+      "to_claim_id": "openai-bsd-2026",
+      "kind": "implies",
+      "source_id": "openai-387-scope",
+      "valid_from": "2026-12-27",
+      "note": "The full formula's order-of-vanishing component is the rank equality the December 19 claim recorded for elliptic curves over $\\mathbb{Q}$; the family 387 main theorem extends it to abelian varieties over number fields and adds the leading coefficient. The December 19 claim and its completed check record stand unchanged."
     }
   ],
   "note": "Same-release lines are derived from release_id (spec §4.7); the three hand-stored connections above are shared-checker/shared-method links between promoted claims, each with its checker-page source."

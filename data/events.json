@@ -1355,6 +1355,192 @@
       "corrects": null,
       "commit": null,
       "track_changes": []
+    },
+    {
+      "id": "openai-full-bsd-2026-2026-12-27-release",
+      "claim_id": "openai-full-bsd-2026",
+      "kind": "claim_released",
+      "event_at": "2026-12-27T07:10:00Z",
+      "event_precision": "minute",
+      "found_at": "2026-12-27T20:47:00-05:00",
+      "published_at": "2026-12-27T07:10:00Z",
+      "source_id": "openai-math-repository",
+      "actor_id": "openai",
+      "summary": "OpenAI posts eight manuscripts claiming the full Birch and Swinnerton-Dyer formula for abelian varieties over number fields.",
+      "detail": "OpenAI merged eight manuscripts dated 25 December 2026 into openai/math on 27 December 2026 (PR #11, commit 0364b3e; scope document 387). The main paper claims the full Birch and Swinnerton-Dyer formula for every abelian variety over a number field - the order of vanishing of the Hasse-Weil $L$-function at $1$ equals the rank, and the leading Taylor coefficient is the predicted arithmetic value - and a companion paper proves strong BSD for elliptic curves over $\\mathbb{Q}$. This is the leading coefficient the December 19 rank claim explicitly left undetermined. The general case rests on a new theory the papers call synthetic arithmetic cohomology (four of the eight papers). Eleven Comparator challenges carry the formal statements. Stated limits, from the scope document: for Artin twists the formal statement gives the order of vanishing only, not the twisted leading coefficient; the cyclotomic length formula covers zeta classes characterized by their periods at height-one primes not containing $2$, and identifying them with Kato's original classes uses comparison results outside Lean; for a general abelian variety the $L$-function is claimed nonzero for $\\mathrm{Re}(s) > 1$ and holomorphic near $1$ - no full meromorphic continuation or functional equation is claimed in general. A release is the claim, not a check.",
+      "challenge_results": [],
+      "caveats": [
+        "The same merge corrects one item in a December 19 companion paper (Proposition 18.3 of the Sha-finiteness paper; its theorem statement is unchanged) - recorded on the BSD rank claim."
+      ],
+      "trust_base": [],
+      "not_checked": [],
+      "supersedes": null,
+      "corrects": null,
+      "commit": "0364b3e06d1c3b91010358658966a9ae79491f15",
+      "track_changes": []
+    },
+    {
+      "id": "openai-full-bsd-2026-2026-12-27-sutherland",
+      "claim_id": "openai-full-bsd-2026",
+      "kind": "independent_check",
+      "event_at": "2026-12-27T17:27:00Z",
+      "event_precision": "minute",
+      "found_at": "2026-12-27T20:47:00-05:00",
+      "published_at": "2026-12-27T17:27:00Z",
+      "source_id": "sutherland-full-bsd-page",
+      "actor_id": "sutherland-andrew",
+      "summary": "Sutherland's independent check is under way: 70 of 88 checks passed, none rejected; the main challenge is at 6 of 8.",
+      "detail": "Andrew Sutherland's verification page for the family 387 proofs (last updated 27 December 2026, 17:27 UTC) reports $70$ of $88$ checks passed so far and none rejected, under the same isolated-machine protocol as his earlier runs: build machines terminated before any check machine was created, and each export rechecked from scratch. Two challenges are complete - EllipticCurveRiemannHypothesis (17:08 UTC) and MonodromyIndependence (16:24 UTC), all $8$ checks exit $0$. The other nine, including the main NumberFieldBSD challenge ($12{,}858$ modules), stand at $6$ of $8$: comparator and the Lean paranoid kernel still running. The formal lane is therefore Partial - a run in progress with no rejections, not a completed pass.",
+      "challenge_results": [
+        {
+          "challenge_id": "number-field-bsd",
+          "result": "running",
+          "note": "6 of 8 checks passed so far (challenge export, both --compare checks, nanoda, con-leche, con-ron); comparator and the Lean paranoid kernel still running. The main theorem's closure is 12,858 modules."
+        },
+        {
+          "challenge_id": "abelian-variety-l-function-nonvanishing",
+          "result": "running",
+          "note": "6 of 8 checks passed so far (challenge export, both --compare checks, nanoda, con-leche, con-ron); comparator and the Lean paranoid kernel still running."
+        },
+        {
+          "challenge_id": "strong-bsd",
+          "result": "running",
+          "note": "6 of 8 checks passed so far (challenge export, both --compare checks, nanoda, con-leche, con-ron); comparator and the Lean paranoid kernel still running."
+        },
+        {
+          "challenge_id": "fc-strong-bsd",
+          "result": "running",
+          "note": "6 of 8 checks passed so far (challenge export, both --compare checks, nanoda, con-leche, con-ron); comparator and the Lean paranoid kernel still running."
+        },
+        {
+          "challenge_id": "elliptic-curve-riemann-hypothesis",
+          "result": "passed",
+          "note": "8 of 8 checks exit 0 (verdict 17:08 UTC); only propext, Classical.choice, Quot.sound."
+        },
+        {
+          "challenge_id": "conjugate-eigenform-ranks",
+          "result": "running",
+          "note": "6 of 8 checks passed so far (challenge export, both --compare checks, nanoda, con-leche, con-ron); comparator and the Lean paranoid kernel still running."
+        },
+        {
+          "challenge_id": "equivariant-bsd-rank",
+          "result": "running",
+          "note": "6 of 8 checks passed so far (challenge export, both --compare checks, nanoda, con-leche, con-ron); comparator and the Lean paranoid kernel still running."
+        },
+        {
+          "challenge_id": "sato-tate",
+          "result": "running",
+          "note": "6 of 8 checks passed so far (challenge export, both --compare checks, nanoda, con-leche, con-ron); comparator and the Lean paranoid kernel still running."
+        },
+        {
+          "challenge_id": "monodromy-independence",
+          "result": "passed",
+          "note": "8 of 8 checks exit 0 (verdict 16:24 UTC); only propext, Classical.choice, Quot.sound."
+        },
+        {
+          "challenge_id": "prescribed-sha",
+          "result": "running",
+          "note": "6 of 8 checks passed so far (challenge export, both --compare checks, nanoda, con-leche, con-ron); comparator and the Lean paranoid kernel still running."
+        },
+        {
+          "challenge_id": "kato-main-conjecture",
+          "result": "running",
+          "note": "6 of 8 checks passed so far (challenge export, both --compare checks, nanoda, con-leche, con-ron); comparator and the Lean paranoid kernel still running."
+        }
+      ],
+      "caveats": [
+        "con-leche and con-ron as bundled with Lean v4.36.0 decline all eleven exports (an inductive-type limit); Sutherland states this is not a rejection - the counted checks use the v4.37.0-rc2 versions.",
+        "The Lean paranoid kernel was stopped once by a memory guard on nine challenges and re-run alone; a stopped run gives no verdict.",
+        "Sutherland's page states the checks cover OpenAI's challenge files only: whether they say what the scope document and the papers claim is a separate question these checks do not answer."
+      ],
+      "trust_base": [
+        {
+          "item": "kernel_soundness",
+          "status": "assumed",
+          "note": "Proof-assistant kernel/checker soundness.",
+          "source_id": "sutherland-full-bsd-page"
+        },
+        {
+          "item": "library_definitions",
+          "status": "unknown",
+          "note": "Library and project definitions meaning what they should is the statement-match question, graded separately; Sutherland states his checks do not answer it.",
+          "source_id": "sutherland-full-bsd-page"
+        },
+        {
+          "item": "axioms",
+          "status": "checked",
+          "note": "Comparator verifies each solution theorem uses only the permitted axioms (propext, Classical.choice, Quot.sound); fully verified so far for the two completed challenges, with comparator still running on the other nine.",
+          "source_id": "sutherland-full-bsd-page"
+        },
+        {
+          "item": "sorry_or_escape_hatches",
+          "status": "checked",
+          "note": "Each export is rechecked from scratch by independent kernels, and comparator requires each solution theorem to have exactly the challenge's statement. The run is incomplete: comparator and the Lean paranoid kernel are still running on nine challenges.",
+          "source_id": "sutherland-full-bsd-page"
+        },
+        {
+          "item": "challenge_matched_to_manuscript",
+          "status": "not_checked",
+          "note": "Whether the challenge statements say what the scope document and the papers claim is expressly not answered by these checks, on the checker's own statement.",
+          "source_id": "sutherland-full-bsd-page"
+        },
+        {
+          "item": "reference_library_comparison",
+          "status": "checked",
+          "note": "Mathlib and its dependencies are compiled from source on each check machine, with no build cache, and are part of every export's dependency closure.",
+          "source_id": "sutherland-full-bsd-page"
+        },
+        {
+          "item": "commit_toolchain_versions",
+          "status": "checked",
+          "note": "Pinned to commit 0364b3e; Lean v4.34.1 with Mathlib at its tag v4.34.1; comparator and the further kernels at v4.36.0 and v4.37.0-rc2, as recorded on the page.",
+          "source_id": "sutherland-full-bsd-page"
+        },
+        {
+          "item": "incomplete_or_out_of_scope_checks",
+          "status": "checked",
+          "note": "The page itself records the incomplete state (70 of 88 passed; two checks still running on nine challenges) and records the v4.36.0 con-leche/con-ron declines and the memory-stopped paranoid run as giving no verdict.",
+          "source_id": "sutherland-full-bsd-page"
+        }
+      ],
+      "not_checked": [
+        "Statement fidelity of the eleven challenge statements against the papers: not assessed by this check, on the checker's own statement.",
+        "Peer review: none; the manuscripts are unrefereed."
+      ],
+      "supersedes": null,
+      "corrects": null,
+      "commit": "0364b3e06d1c3b91010358658966a9ae79491f15",
+      "track_changes": [
+        {
+          "track": "formal_check",
+          "to": "partial",
+          "scope": "70 of 88 checks passed so far across the eleven challenges, none rejected; two challenges complete at 8 of 8",
+          "gap": "Comparator and the Lean paranoid kernel still running on nine challenges, including the main NumberFieldBSD theorem; the lane can move to Passed only when the run completes with no rejection."
+        }
+      ]
+    },
+    {
+      "id": "openai-bsd-2026-2026-12-27-correction",
+      "claim_id": "openai-bsd-2026",
+      "kind": "correction",
+      "event_at": "2026-12-27T07:10:00Z",
+      "event_precision": "minute",
+      "found_at": "2026-12-27T20:47:00-05:00",
+      "published_at": "2026-12-27T07:10:00Z",
+      "source_id": "openai-math-repository",
+      "actor_id": "openai",
+      "summary": "The December 27 merge corrects Proposition 18.3 of the December 19 Sha-finiteness companion paper; its theorem statement is unchanged.",
+      "detail": "PR #11 in openai/math (merged 27 December 2026, the family 387 release) also edits one December 19 manuscript: the finiteness-of-Sha companion paper. The correction to Proposition 18.3 (p. 479) bounds the generator count separately from the size of the station list; the PR states the theorem statement is unchanged. The December 19 BSD proof file now imports the shared definition of meromorphic continuation, and the Sha-finiteness proof reuses shared Galois-cohomology definitions and factors out a lemma - code sharing, with no statement change reported.",
+      "challenge_results": [],
+      "caveats": [
+        "Sutherland's 48 of 48 checks were run on the December 19-20 commits, before this correction; the correction changes no statement he checked, and no grade on this claim changes."
+      ],
+      "trust_base": [],
+      "not_checked": [],
+      "supersedes": null,
+      "corrects": null,
+      "commit": "0364b3e06d1c3b91010358658966a9ae79491f15",
+      "track_changes": []
     }
   ]
 }

@@ -32,6 +32,17 @@
       "event_precision": "minute",
       "commit": "25d68c071b4859f800ddbe07a3d51f37830104d2",
       "note": "Merge of PR #10 in openai/math, committed 2026-12-20 01:19 UTC; the manuscripts are dated December 19, 2026. Only the BSD rank claim is a member here; the release's other manuscripts are not encoded as claims."
+    },
+    {
+      "id": "openai-2026-12-25-manuscripts",
+      "title": "December 25 mathematics manuscripts and Lean formalizations",
+      "lab": "OpenAI",
+      "lab_id": "openai",
+      "source_id": "openai-math-repository",
+      "event_at": "2026-12-27T07:10:00Z",
+      "event_precision": "minute",
+      "commit": "0364b3e06d1c3b91010358658966a9ae79491f15",
+      "note": "Merge of PR #11 in openai/math, committed 2026-12-27 07:10 UTC; the eight manuscripts are dated December 25, 2026. Only the full-BSD claim (family 387) is a member here; the release's other results are recorded as the claim's own challenges."
     }
   ]
 }
