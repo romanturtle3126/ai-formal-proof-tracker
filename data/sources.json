@@ -268,10 +268,25 @@
       "registered_for": [
         "openai-full-bsd-2026"
       ],
-      "check_method": "Isolated-machine protocol as on his earlier pages: proofs built and exported on network-cut build machines (the last terminated 15:46 UTC, 27 December 2026), every export rechecked from scratch on fresh check machines created afterwards, in different zones. Page read directly 2026-12-27 (last updated 17:27 UTC): 70 of 88 checks passed, none rejected; comparator and the Lean paranoid kernel still running on nine challenges.",
+      "check_method": "Isolated-machine protocol as on his earlier pages: proofs built and exported on network-cut build machines (terminated before any check machine was created), every export rechecked from scratch on fresh check machines created afterwards, in different zones. Page read directly 2026-12-29 (last updated 06:46 UTC): all 88 checks passed, none rejected - 2 challenges on the published commit, 9 on that commit with two author patches applied (six solution files, no challenge file).",
       "last_seen": {
-        "at": "2026-12-27T20:47:00-05:00",
-        "page_dated": "2026-12-27",
+        "at": "2026-12-29T20:45:00-05:00",
+        "page_dated": "2026-12-29",
+        "hash": null
+      }
+    },
+    {
+      "id": "rubinstein-bsd-page",
+      "kind": "checker_page",
+      "actor_id": "rubinstein-michael",
+      "url": "https://mrubinst.github.io/openai-bsd-lean-check/",
+      "registered_for": [
+        "openai-full-bsd-2026"
+      ],
+      "check_method": "Independent check at the University of Waterloo, reported separately for the published commit and for a two-patch tree. Page read directly 2026-12-29 (last updated 2026-12-30 01:44 UTC): published commit compiled 18,108 modules with 0 errors, --compare 11 of 11, replay 18,085 of 18,108, Comparator 2 of 11, still running; two-patch tree replay complete at 18,108 of 18,108, combined export 6 of 6 kernels, Comparator and paranoid runs still running.",
+      "last_seen": {
+        "at": "2026-12-29T20:45:00-05:00",
+        "page_dated": "2026-12-30",
         "hash": null
       }
     }
