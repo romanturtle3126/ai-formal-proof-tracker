@@ -1541,6 +1541,216 @@
       "corrects": null,
       "commit": "0364b3e06d1c3b91010358658966a9ae79491f15",
       "track_changes": []
+    },
+    {
+      "id": "openai-full-bsd-2026-2026-12-29-sutherland-complete",
+      "claim_id": "openai-full-bsd-2026",
+      "kind": "independent_check",
+      "event_at": "2026-12-29T06:46:00Z",
+      "event_precision": "minute",
+      "found_at": "2026-12-29T20:45:00-05:00",
+      "published_at": "2026-12-29T06:46:00Z",
+      "source_id": "sutherland-full-bsd-page",
+      "actor_id": "sutherland-andrew",
+      "summary": "Sutherland's independent check is complete: all 88 checks passed, none rejected - 2 challenges on the published commit, 9 on that commit with two author patches applied.",
+      "detail": "Andrew Sutherland's verification page for the family 387 proofs (last updated 29 December 2026, 06:46 UTC) reports every check passed for all eleven challenges: $88$ of $88$ checks exit $0$, the last verdicts on 29 December (PrescribedSha at 03:04 UTC; the main NumberFieldBSD theorem at 02:31 UTC). Two challenges - EllipticCurveRiemannHypothesis and MonodromyIndependence - passed all $8$ checks on the published commit $0364b3e$. For the other nine, the completed checks were run on that commit with two patches from the authors applied. On the published commit, Lean's own kernel could not complete its check of those nine exports: it was stopped by memory guards on machines with up to $1.5$ TB, and a further attempt on a $4$ TB machine was stopped while still growing - in every case a run that could not complete, not a rejection; the independent kernels nanoda, con-leche and con-ron accepted every declaration of the published exports, as did both --compare checks. Checking prefixes of the Sato-Tate export, Sutherland found a first declaration at which the kernel's memory jumps and reported it to the authors on 28 December; the two patches they sent the same day change six files of the solution ($31$ lines added, $12$ removed) and none of the challenge files, and the challenge exports on the new check machines have the same sha256 as in the first run. On the patched exports all $8$ checks pass on each of the nine challenges, with comparator peaking at $10$ to $14$ GB. When the page was written the repository was still at the published commit: the patches are not merged there. The formal lane therefore moves to Passed, on the scope stated in the track change: the statements checked are byte-identical, and the proof exports checked are the published ones for two challenges and the authors' patched ones for nine. Sutherland's page repeats that the checks cover OpenAI's challenge files only and do not answer whether they say what the scope document and the papers claim, so the statement-match lane is untouched, and there is still no peer review.",
+      "challenge_results": [
+        {
+          "challenge_id": "number-field-bsd",
+          "result": "passed",
+          "note": "8 of 8 checks exit 0 on the commit with the authors' two patches applied (verdict 29 Dec 02:31 UTC). The main theorem's closure is 12,858 modules."
+        },
+        {
+          "challenge_id": "abelian-variety-l-function-nonvanishing",
+          "result": "passed",
+          "note": "8 of 8 checks exit 0 on the commit with the authors' two patches applied (verdict 29 Dec 01:49 UTC)."
+        },
+        {
+          "challenge_id": "strong-bsd",
+          "result": "passed",
+          "note": "8 of 8 checks exit 0 on the commit with the authors' two patches applied (verdict 29 Dec 02:34 UTC)."
+        },
+        {
+          "challenge_id": "fc-strong-bsd",
+          "result": "passed",
+          "note": "8 of 8 checks exit 0 on the commit with the authors' two patches applied (verdict 29 Dec 02:39 UTC)."
+        },
+        {
+          "challenge_id": "elliptic-curve-riemann-hypothesis",
+          "result": "passed",
+          "note": "8 of 8 checks exit 0 on the published commit (verdict 27 Dec 17:08 UTC); only propext, Classical.choice, Quot.sound."
+        },
+        {
+          "challenge_id": "conjugate-eigenform-ranks",
+          "result": "passed",
+          "note": "8 of 8 checks exit 0 on the commit with the authors' two patches applied (verdict 29 Dec 01:47 UTC)."
+        },
+        {
+          "challenge_id": "equivariant-bsd-rank",
+          "result": "passed",
+          "note": "8 of 8 checks exit 0 on the commit with the authors' two patches applied (verdict 29 Dec 01:44 UTC)."
+        },
+        {
+          "challenge_id": "sato-tate",
+          "result": "passed",
+          "note": "8 of 8 checks exit 0 on the commit with the authors' two patches applied (verdict 29 Dec 00:17 UTC)."
+        },
+        {
+          "challenge_id": "monodromy-independence",
+          "result": "passed",
+          "note": "8 of 8 checks exit 0 on the published commit (verdict 27 Dec 16:24 UTC); only propext, Classical.choice, Quot.sound."
+        },
+        {
+          "challenge_id": "prescribed-sha",
+          "result": "passed",
+          "note": "8 of 8 checks exit 0 on the commit with the authors' two patches applied (verdict 29 Dec 03:04 UTC)."
+        },
+        {
+          "challenge_id": "kato-main-conjecture",
+          "result": "passed",
+          "note": "8 of 8 checks exit 0 on the commit with the authors' two patches applied (verdict 29 Dec 02:58 UTC)."
+        }
+      ],
+      "caveats": [
+        "For nine of the eleven challenges the completed run is on the published commit with two author patches applied, not on the commit as published; on the published commit Lean's own kernel never completed a check of those exports (memory, on machines up to 1.5 TB and a stopped 4 TB attempt) - Sutherland records this as no verdict from those runs, not a rejection, and no checker rejected any export.",
+        "The two patches change six solution files and no challenge file; the challenge exports are sha256-identical to the first run, so the statements checked are unchanged. The patches were sent by email on 28 December 2026 and, when Sutherland's page was written, were not merged in openai/math, which remains at commit 0364b3e.",
+        "con-leche and con-ron as bundled with Lean v4.36.0 decline all eleven exports (an inductive-type limit); Sutherland states this is not a rejection - the counted checks use the v4.37.0-rc2 versions.",
+        "Sutherland's page states the checks cover OpenAI's challenge files only: whether they say what the scope document and the papers claim is a separate question these checks do not answer."
+      ],
+      "trust_base": [
+        {
+          "item": "kernel_soundness",
+          "status": "assumed",
+          "note": "Proof-assistant kernel/checker soundness.",
+          "source_id": "sutherland-full-bsd-page"
+        },
+        {
+          "item": "library_definitions",
+          "status": "unknown",
+          "note": "Library and project definitions meaning what they should is the statement-match question, graded separately; Sutherland states his checks do not answer it.",
+          "source_id": "sutherland-full-bsd-page"
+        },
+        {
+          "item": "axioms",
+          "status": "checked",
+          "note": "Comparator verifies each solution theorem uses only the permitted axioms (propext, Classical.choice, Quot.sound); now completed for all eleven challenges.",
+          "source_id": "sutherland-full-bsd-page"
+        },
+        {
+          "item": "sorry_or_escape_hatches",
+          "status": "checked",
+          "note": "Each export is rechecked from scratch by independent kernels, and comparator requires each solution theorem to have exactly the challenge's statement; all eleven challenges now complete this.",
+          "source_id": "sutherland-full-bsd-page"
+        },
+        {
+          "item": "challenge_matched_to_manuscript",
+          "status": "not_checked",
+          "note": "Whether the challenge statements say what the scope document and the papers claim is expressly not answered by these checks, on the checker's own statement.",
+          "source_id": "sutherland-full-bsd-page"
+        },
+        {
+          "item": "reference_library_comparison",
+          "status": "checked",
+          "note": "Mathlib and its dependencies are compiled from source on each check machine, with no build cache, and are part of every export's dependency closure.",
+          "source_id": "sutherland-full-bsd-page"
+        },
+        {
+          "item": "commit_toolchain_versions",
+          "status": "checked",
+          "note": "Published commit 0364b3e, with two author patches applied for nine challenges (six solution files, no challenge file; patches published on the checker page). Lean v4.34.1 with Mathlib at its tag v4.34.1; comparator and the further kernels at v4.36.0 and v4.37.0-rc2, as recorded on the page.",
+          "source_id": "sutherland-full-bsd-page"
+        },
+        {
+          "item": "incomplete_or_out_of_scope_checks",
+          "status": "checked",
+          "note": "The page itself records that on the published commit Lean's kernel did not complete a check of nine exports on any machine tried (up to 1.5 TB, and a stopped 4 TB attempt), that those stopped runs give no verdict, and that the completed 88 of 88 result for those nine is on the authors' patched exports.",
+          "source_id": "sutherland-full-bsd-page"
+        }
+      ],
+      "not_checked": [
+        "Statement fidelity of the eleven challenge statements against the papers: not assessed by this check, on the checker's own statement.",
+        "Peer review: none; the manuscripts are unrefereed."
+      ],
+      "supersedes": null,
+      "corrects": null,
+      "commit": "0364b3e06d1c3b91010358658966a9ae79491f15",
+      "track_changes": [
+        {
+          "track": "formal_check",
+          "to": "passed",
+          "scope": "all 88 checks passed across the eleven challenges, none rejected: 2 challenges on the published commit, 9 on that commit with two proof-only author patches applied (no challenge file changed; challenge exports sha256-identical)",
+          "gap": null
+        }
+      ]
+    },
+    {
+      "id": "openai-full-bsd-2026-2026-12-30-rubinstein-update",
+      "claim_id": "openai-full-bsd-2026",
+      "kind": "independent_check",
+      "event_at": "2026-12-30T01:44:00Z",
+      "event_precision": "minute",
+      "found_at": "2026-12-29T20:45:00-05:00",
+      "published_at": "2026-12-30T01:44:00Z",
+      "source_id": "rubinstein-bsd-page",
+      "actor_id": "rubinstein-michael",
+      "summary": "Rubinstein's second independent check advances: on a separate two-patch tree the module replay is complete at 18,108 of 18,108 and the combined export passes all 6 kernels; his published-commit run is still in progress.",
+      "detail": "Michael Rubinstein's independent check of family 387 at the University of Waterloo (page last updated 30 December 2026, 01:44 UTC) reports two trees separately. On the published commit $0364b3e$: all $18{,}108$ modules compiled with $0$ errors, #print axioms clean for all $11$ theorems, both --compare checks passed on all $11$ export pairs, $3$ of $6$ combined-export kernels passed, the module replay stands at $18{,}085$ of $18{,}108$ accepted with $0$ rejections, and the official Comparator has passed $2$ of $11$ - that run is still in progress. On a separate tree applying the same two author opacity patches (six proof files, $0$ challenge files; all $11$ challenge exports sha256-identical to the published commit): the module replay is complete at $18{,}108$ of $18{,}108$ with $0$ rejections, both --compare checks and nanoda pass on the $10$ affected challenges (the eleventh, MonodromyIndependence, is unchanged), the combined patched export passes all $6$ kernels, and the sandboxed Comparator stands at $9$ of $10$ with per-challenge paranoid replay at $7$ of $10$, still running. This event carries no track change: Rubinstein's run is corroborating and still incomplete on both trees, and the formal lane's move to Passed rests on Sutherland's completed run recorded the same evening. Rubinstein's page repeats that a deep semantic audit of the auxiliary definitions is a separate human task, so the statement-match lane is untouched.",
+      "challenge_results": [],
+      "caveats": [
+        "Rubinstein's published-commit run is incomplete (Comparator 2 of 11, module replay 18,085 of 18,108, 3 of 6 combined-export kernels); his completed replay and 6-of-6 combined-kernel result are on the separate two-patch tree, whose Comparator and paranoid runs were still running when the page was read."
+      ],
+      "trust_base": [
+        {
+          "item": "kernel_soundness",
+          "status": "assumed",
+          "note": "Proof-assistant kernel/checker soundness.",
+          "source_id": "rubinstein-bsd-page"
+        },
+        {
+          "item": "library_definitions",
+          "status": "unknown",
+          "note": "Library and project definitions meaning what they should is the statement-match question, graded separately; Rubinstein states a deep semantic audit of the auxiliary definitions is a separate human task.",
+          "source_id": "rubinstein-bsd-page"
+        },
+        {
+          "item": "axioms",
+          "status": "checked",
+          "note": "#print axioms for all 11 theorems shows only propext, Classical.choice, Quot.sound, on both the published commit and the two-patch tree.",
+          "source_id": "rubinstein-bsd-page"
+        },
+        {
+          "item": "sorry_or_escape_hatches",
+          "status": "checked",
+          "note": "Static scan of all 18,108 files: sorry only in the 11 challenge files, no nonstandard axioms or kernel bypasses found.",
+          "source_id": "rubinstein-bsd-page"
+        },
+        {
+          "item": "challenge_matched_to_manuscript",
+          "status": "not_checked",
+          "note": "Deep semantic audit of the auxiliary definitions is a separate human task, on the checker's own statement.",
+          "source_id": "rubinstein-bsd-page"
+        },
+        {
+          "item": "commit_toolchain_versions",
+          "status": "checked",
+          "note": "Published commit 0364b3e and a separate tree with the two author patches; Lean v4.34.1 with the pinned Mathlib, checkers at v4.37.1, as recorded on the page.",
+          "source_id": "rubinstein-bsd-page"
+        },
+        {
+          "item": "incomplete_or_out_of_scope_checks",
+          "status": "checked",
+          "note": "The page itself separates the published-commit run (still in progress) from the two-patch tree and records which runs remain outstanding on each.",
+          "source_id": "rubinstein-bsd-page"
+        }
+      ],
+      "not_checked": [
+        "Statement fidelity: Rubinstein inspected the 11 challenge files, but a deep semantic audit of the auxiliary definitions is a separate human task, on his own statement; the earlier AI-assisted statement audit on his page is not a human expert assessment.",
+        "Peer review: none; the manuscripts are unrefereed."
+      ],
+      "supersedes": null,
+      "corrects": null,
+      "commit": "0364b3e06d1c3b91010358658966a9ae79491f15",
+      "track_changes": []
     }
   ]
 }

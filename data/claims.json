@@ -871,7 +871,7 @@
     {
       "id": "openai-full-bsd-2026",
       "title": "The Birch and Swinnerton-Dyer conjecture in full",
-      "claim_summary": "OpenAI's December 25 manuscripts claim the complete Birch and Swinnerton-Dyer formula - rank and leading coefficient together - for every abelian variety over a number field, with strong BSD for elliptic curves over $\\mathbb{Q}$: the leading coefficient the December 19 rank claim left undetermined. Andrew Sutherland's independent check is under way and incomplete: $70$ of $88$ checks passed so far, none rejected, the main challenge at $6$ of $8$ with its two heaviest checks still running. Whether the formal statements say what the papers claim is unassessed, and there is no peer review.",
+      "claim_summary": "OpenAI's December 25 manuscripts claim the complete Birch and Swinnerton-Dyer formula - rank and leading coefficient together - for every abelian variety over a number field, with strong BSD for elliptic curves over $\\mathbb{Q}$: the leading coefficient the December 19 rank claim left undetermined. Andrew Sutherland's independent check is now complete: all $88$ checks passed, none rejected - $2$ challenges on the published commit, and $9$ on that commit with two proof-only author patches applied (no challenge file changed; on the published commit Lean's own kernel could not finish checking those nine exports, a memory limit, not a rejection). Whether the formal statements say what the papers claim is still unassessed by a human expert, and there is no peer review.",
       "lab": "OpenAI",
       "lab_id": "openai",
       "authors": [],
@@ -969,17 +969,22 @@
           "kind": "checker_page",
           "label": "Sutherland's verification page for the full-BSD proofs",
           "url": "https://math.mit.edu/~drew/full-bsd/"
+        },
+        {
+          "kind": "checker_page",
+          "label": "Rubinstein's verification page for the strong-BSD proofs",
+          "url": "https://mrubinst.github.io/openai-bsd-lean-check/"
         }
       ],
       "settlement_requirements": [
         {
           "id": "full-bsd-formal",
           "track": "formal_check",
-          "requirement": "Completion of an independent check of all eleven challenges. As of 2026-12-27 Sutherland's run stands at 70 of 88 checks passed, none rejected, with comparator and the Lean paranoid kernel still running on nine challenges, including the main NumberFieldBSD theorem.",
-          "basis": "Track definition; a run in progress is Partial, not Passed.",
+          "requirement": "Completion of an independent check of all eleven challenges.",
+          "basis": "Track definition; satisfied by Sutherland's completed run of 2026-12-29, on the patched scope recorded in that event.",
           "source_id": "sutherland-full-bsd-page",
           "recorded_at": "2026-12-27",
-          "satisfied_by_event_id": null
+          "satisfied_by_event_id": "openai-full-bsd-2026-2026-12-29-sutherland-complete"
         },
         {
           "id": "full-bsd-statement",
