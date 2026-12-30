@@ -981,7 +981,7 @@
           "id": "full-bsd-formal",
           "track": "formal_check",
           "requirement": "Completion of an independent check of all eleven challenges.",
-          "basis": "Track definition; a run in progress is Partial, not Passed.",
+          "basis": "Track definition; satisfied by Sutherland's completed run of 2026-12-29, on the patched scope recorded in that event.",
           "source_id": "sutherland-full-bsd-page",
           "recorded_at": "2026-12-27",
           "satisfied_by_event_id": "openai-full-bsd-2026-2026-12-29-sutherland-complete"

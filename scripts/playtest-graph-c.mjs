@@ -375,8 +375,8 @@ async function main(){
    await tapSel('[data-tab="map"]',mobile); await sleep(150);
    // Brain behaviour: slow drift, real edges, recent pulses, selection
    { const brain=await cdp.eval(`window.__TRACKER_QA__.brain()`);
-     check(label+" brain structure: 401 bodies, 398 real edges (incl. the dashed quarantine edge), 17 anchors, recent nodes present",
-       brain.ball===401&&brain.edges===398&&brain.anchors===17&&brain.recent>=3,JSON.stringify(brain));
+     check(label+" brain structure: 401 bodies, 398 real edges (incl. the dashed quarantine edge), 17 anchors, recent nodes present (2 in the 14-day window at data_date 2026-12-30: Granville and full BSD; the Dec 12-15 claims aged out)",
+       brain.ball===401&&brain.edges===398&&brain.anchors===17&&brain.recent>=2,JSON.stringify(brain));
      const pos=()=>cdp.eval(`window.__TRACKER_QA__.nodes().filter(n=>n.x!=null).map(n=>n.x+","+n.y).join("|")`);
      const p1=await pos(); await sleep(1600); const p2=await pos();
      check(label+" brain drifts slowly while visible (not frozen)",p1!==p2);
