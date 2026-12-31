@@ -1,3 +1,20 @@
+## 3.3.9 — 2026-12-30
+
+- Catalogue backfill, first completed batch: 25 more per-family Lean docs
+  fetched from openai/math at the pinned 2026-12-17 commit (families 087,
+  089–092, 094–100, 102–114), raising fetched docs from 38 to 63 of 253
+  (190 unfetched). Each newly fetched family now carries its parsed doc
+  record (title, accompanying papers, Comparator challenge files), and 19
+  manuscripts named in those docs gained doc evidence: manuscripts with
+  listed evidence 215 → 234, doc-not-fetched 300 → 281. A Lean doc listed
+  or fetched is never an independent pass; no verdicts changed.
+- The challenge pool's "fetch stopped at 38/253" wording and the shared
+  manuscript scope note no longer carry the stale audit tally; both now
+  describe the backfill as in progress.
+- The weekly backfill job now works in this long-lived copy instead of a
+  fresh clone (Aaron's decision, 2026-12-30, after the fresh clone was
+  itself blocked by an execution-risk check).
+
 ## 3.3.8 — 2026-12-30
 
 - A major new claim joins the tracker: the anonymous constantterm/gln Lean library (posted December 29), claiming Langlands reciprocity for $\mathrm{GL}_n$ over number fields together with the Ramanujan and Selberg conjectures, the grand Riemann hypothesis, automorphy for motives and Fontaine-Mazur for abelian varieties - $129{,}496$ files, $18{,}164{,}373$ lines, one challenge file, no paper and no named author. It qualifies under the five-part gate: a primary artifact with precise statements, a public check path, a problem of the first standing, and a formal lane with recordable content on day two. Andrew Sutherland's independent check stands at $6$ of $8$ checks passed and none rejected, including comparator; the two con-ron checks gave no verdict because the $99.7$ GB export is too large for that checker, so the formal track reads Partial. Statement match is unverified - the challenge file defines everything its statements use in $37{,}779$ lines of author-written definitions, which no expert has audited - and there is no peer review.
