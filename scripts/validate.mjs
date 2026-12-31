@@ -457,7 +457,11 @@ function validateCatalogue(data, err) {
   eq("meta.counts.families_without_lean_doc", meta.counts?.families_without_lean_doc, 127);
   eq("manuscripts in Lean-doc families", count(manuscripts, (m) => m.family_has_lean_doc), 515);
   eq("manuscripts in no-Lean-doc families", count(manuscripts, (m) => !m.family_has_lean_doc), 237);
-  for (const [scope, n] of [["evidence_listed", 215], ["unverified_doc_not_fetched", 300],
+  // Formal-scope tallies move as the weekly lean/docs backfill lands
+  // (215/300 at the 2026-12-17 audit; 234/281 after the 2026-12-30 batch:
+  // 19 manuscripts gained doc evidence). The cross-checks below still
+  // require the manuscripts and the meta mirror to agree exactly.
+  for (const [scope, n] of [["evidence_listed", 234], ["unverified_doc_not_fetched", 281],
       ["no_lean_doc_listed_for_family", 237]]) {
     eq(`manuscript formal_scope ${scope}`, count(manuscripts, (m) => m.formal_scope === scope), n);
     eq(`meta manuscript_formal_scope.${scope}`, meta.counts?.manuscript_formal_scope?.[scope], n);
