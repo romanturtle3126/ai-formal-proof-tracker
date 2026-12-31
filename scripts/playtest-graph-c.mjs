@@ -3,7 +3,7 @@
    No npm deps; Chromium from Playwright cache or $CHROME. Graph C screenshots in playtest-graph-c/; old playtest/ evidence untouched. */
 import { spawn } from "node:child_process";
 import { createServer } from "node:net";
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { homedir, tmpdir } from "node:os";
@@ -18,6 +18,40 @@ function check(name, ok, detail = "") {
   results.push({ name, ok: !!ok, detail: String(detail) });
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? `  — ${detail}` : ""}`);
   return !!ok;
+}
+
+/* Expected "recent" brain nodes, recomputed from the shipped bundle with
+   the app's own rule (a recorded change inside the data's last 14 days,
+   LATEST = data_date 23:59 UTC): claim nodes by their events, family nodes
+   by their promoted claim's events, the collection by its recorded dates,
+   plus quarantined claims' runtime nodes. Derived from the data on every
+   run so a data-date advance can never stale it - a hardcoded threshold
+   blocked two consecutive publishes (2026-12-29 and 2026-12-30). A mismatch
+   here means the app's window logic is wrong, not the calendar. */
+function expectedRecentCount() {
+  const raw = readFileSync(join(ROOT, "www", "data.js"), "utf8");
+  const D = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1));
+  const LATEST = new Date(D.meta.data_date + "T23:59:00Z").getTime();
+  const RECENT_MS = 14 * 864e5;
+  const ev = {};
+  for (const e of D.events) (ev[e.claim_id] ??= []).push(new Date(e.event_at).getTime());
+  const isRecent = (dates) => dates.some((t) => LATEST - t <= RECENT_MS && t <= LATEST);
+  let count = 0;
+  for (const n of D.catalogue.graph.nodes) {
+    if (n.kind === "discipline_hub") continue;
+    let dates = [];
+    if (n.kind === "promoted_claim") dates = dates.concat(ev[n.id] || []);
+    const promoted = (n.promoted_claim_ids || [])[0];
+    if (promoted) dates = dates.concat(ev[promoted] || []);
+    if (n.kind === "collection") {
+      const col = (D.collections || []).find((c) => c.id === n.id) || {};
+      dates = [col.statements_announced_at, col.proofs_released_at, col.human_proof_flag?.statement_date]
+        .filter(Boolean).map((t) => new Date(t).getTime());
+    }
+    if (isRecent(dates)) count++;
+  }
+  for (const c of D.claims) if (c.quarantine_badge && isRecent(ev[c.id] || [])) count++;
+  return count;
 }
 
 function findChrome() {
@@ -375,8 +409,8 @@ async function main(){
    await tapSel('[data-tab="map"]',mobile); await sleep(150);
    // Brain behaviour: slow drift, real edges, recent pulses, selection
    { const brain=await cdp.eval(`window.__TRACKER_QA__.brain()`);
-     check(label+" brain structure: 401 bodies, 398 real edges (incl. the dashed quarantine edge), 17 anchors, recent nodes present (2 in the 14-day window at data_date 2026-12-30: Granville and full BSD; the Dec 12-15 claims aged out)",
-       brain.ball===401&&brain.edges===398&&brain.anchors===17&&brain.recent>=2,JSON.stringify(brain));
+     check(label+" brain structure: 401 bodies, 398 real edges (incl. the dashed quarantine edge), 17 anchors, recent nodes = the 14-day window recomputed from the shipped data",
+       brain.ball===401&&brain.edges===398&&brain.anchors===17&&brain.recent===expectedRecentCount(),JSON.stringify(brain)+" expectedRecent="+expectedRecentCount());
      const pos=()=>cdp.eval(`window.__TRACKER_QA__.nodes().filter(n=>n.x!=null).map(n=>n.x+","+n.y).join("|")`);
      const p1=await pos(); await sleep(1600); const p2=await pos();
      check(label+" brain drifts slowly while visible (not frozen)",p1!==p2);
@@ -403,7 +437,7 @@ async function main(){
    await tapSel('[data-tab="updates"]',mobile); t=await text();
    check(label+" Latest: followed first + changed-since-last-visit card",/FOLLOWING/.test(t)&&/Changed since your last visit/.test(t)&&
      await cdp.eval(`document.querySelector("[data-testid=latest-card]").getAttribute("data-claim-open")==="openai-abc-2026"`));
-   check(label+" Latest: dated plain cards, newest first, no slider",await cdp.eval(`document.querySelectorAll("[data-testid=latest-card]").length===10`)&&/DEC/i.test(t)&&await cdp.eval(`!document.querySelector("input[type=range]")`));
+   check(label+" Latest: dated plain cards, newest first, no slider",await cdp.eval(`document.querySelectorAll("[data-testid=latest-card]").length===11`)&&/DEC/i.test(t)&&await cdp.eval(`!document.querySelector("input[type=range]")`));
    check(label+" Latest Option B: Fermat card badged quarantined + dashed, Beal card carries the written-proof note",
      await cdp.eval(`(()=>{const f=document.querySelector("[data-testid=latest-card][data-claim-open=openai-fermat-2026]"),b=document.querySelector("[data-testid=latest-card][data-claim-open=openai-beal-2026]");
       return !!f&&!!b&&f.closest(".card").classList.contains("qcard")&&/Quarantined — deduced from a claim/.test(f.textContent)&&/Not an independent proof/.test(f.textContent)&&/unreviewed/.test(b.textContent)&&/different proof/.test(b.textContent)})()`));
@@ -442,9 +476,9 @@ async function main(){
    await cdp.shot(label+"-11-family385.png");
    // Claims list + exact list filters + B2 scroll preserved
    await tapSel('[data-tab="claims"]',mobile); t=await text();
-   check(label+" Claims counts, never double-counted",/9 promoted claims/.test(t)&&/380 catalogue families/.test(t)&&/never double-counted/.test(t));
-   check(label+" Results cards: tracker bars on all 9 claim cards + the collection card",
-     await cdp.eval(`document.querySelectorAll(".claimsgrid [data-testid=tracker-bars]").length===9&&!!document.querySelector("[data-collection] [data-testid=tracker-bars]")`));
+   check(label+" Claims counts, never double-counted",/10 promoted claims/.test(t)&&/380 catalogue families/.test(t)&&/never double-counted/.test(t));
+   check(label+" Results cards: tracker bars on all 10 claim cards + the collection card",
+     await cdp.eval(`document.querySelectorAll(".claimsgrid [data-testid=tracker-bars]").length===10&&!!document.querySelector("[data-collection] [data-testid=tracker-bars]")`));
    check(label+" Results Option B bars: Fermat formal in quarantine colour, statement a genuine pass; Beal formal passed",
      await cdp.eval(`(()=>{const bar=(id,n)=>{const card=document.querySelector("[data-claim-open="+id+"]").closest(".card");const b=[...card.querySelectorAll(".tbar")].find(x=>x.querySelector(".tbname").textContent===n);return b?[...b.querySelectorAll(".tbfill")].map(f=>f.className):[]};
       const ff=bar("openai-fermat-2026","Formal"),fs=bar("openai-fermat-2026","Statement"),bf=bar("openai-beal-2026","Formal");
