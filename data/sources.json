@@ -283,9 +283,39 @@
       "registered_for": [
         "openai-full-bsd-2026"
       ],
-      "check_method": "Independent check at the University of Waterloo, reported separately for the published commit and for a two-patch tree. Page read directly 2026-12-29 (last updated 2026-12-30 01:44 UTC): published commit compiled 18,108 modules with 0 errors, --compare 11 of 11, replay 18,085 of 18,108, Comparator 2 of 11, still running; two-patch tree replay complete at 18,108 of 18,108, combined export 6 of 6 kernels, Comparator and paranoid runs still running.",
+      "check_method": "Independent check at the University of Waterloo, reported separately for the published commit and for a two-patch tree. Page read directly 2026-12-30 (last updated 2026-12-30 22:34 UTC): the two-patch tree verification is complete - module replay 18,108 of 18,108, both --compare checks and nanoda 10 of 10 on the affected challenges, combined patched export 6 of 6 kernels, sandboxed Comparator 11 of 11 including the unchanged challenge, per-challenge paranoid 10 of 10. Published commit: compile 18,108 modules with 0 errors, --compare 11 of 11, replay 18,085 of 18,108, Comparator 2 of 11, 3 of 6 combined-export kernels - still in progress.",
       "last_seen": {
-        "at": "2026-12-29T20:45:00-05:00",
+        "at": "2026-12-30T20:45:00-05:00",
+        "page_dated": "2026-12-30",
+        "hash": null
+      }
+    },
+    {
+      "id": "constantterm-gln-repository",
+      "kind": "repository",
+      "actor_id": "constantterm-anonymous",
+      "url": "https://github.com/constantterm/gln",
+      "registered_for": [
+        "constantterm-gln-langlands-2026"
+      ],
+      "check_method": "Repository read directly through the GitHub connector 2026-12-30: created 2026-12-29T06:10:22Z; README (commit 9924a353b78b2920c20fdf585ae0e302d6206451) signed 'anonymous' points to Challenge.lean for the claimed results; the sources commit checked by Sutherland is 2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474.",
+      "last_seen": {
+        "at": "2026-12-30T20:45:00-05:00",
+        "page_dated": "2026-12-29",
+        "hash": null
+      }
+    },
+    {
+      "id": "sutherland-gln-page",
+      "kind": "checker_page",
+      "actor_id": "sutherland-andrew",
+      "url": "https://math.mit.edu/~drew/gln/",
+      "registered_for": [
+        "constantterm-gln-langlands-2026"
+      ],
+      "check_method": "Isolated-machine protocol as on his earlier pages: the library was built and exported on a network-cut build machine (terminated 28 Dec 18:58 UTC) and the 99.7 GB export is rechecked on a fresh check machine created afterwards in a different zone (1.5 TB memory). Page read directly 2026-12-30 (last updated 15:40 UTC): 6 of 8 checks passed, none rejected; comparator passed 30 Dec 13:01 UTC on a second run with a changed memory-allocator setting for Lean's kernel; con-ron and con-ron --compare gave no verdict (export too large for con-ron).",
+      "last_seen": {
+        "at": "2026-12-30T20:45:00-05:00",
         "page_dated": "2026-12-30",
         "hash": null
       }
