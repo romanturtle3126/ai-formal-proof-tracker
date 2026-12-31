@@ -34,7 +34,8 @@
           "https://math.mit.edu/~drew/abc/",
           "https://math.mit.edu/~drew/schanuel/",
           "https://math.mit.edu/~drew/alpoge-anon-claude/",
-          "https://math.mit.edu/~drew/alpoge-anon-claude/further/index.html"
+          "https://math.mit.edu/~drew/alpoge-anon-claude/further/index.html",
+          "https://math.mit.edu/~drew/gln/"
         ],
         "methods": "Checks run with Claude Code (his pages); sandboxed builds, kernel and lean4lean replays, Comparator, axiom prints, Formal Conjectures source-text comparison where annotated. Per-event scope controls.",
         "scope_limits": [
@@ -125,6 +126,13 @@
       "name": "Axiom Math (AxiomProver)",
       "kind": "lab",
       "affiliation": "GitHub organization AxiomMath",
+      "relationships": []
+    },
+    {
+      "id": "constantterm-anonymous",
+      "name": "constantterm (anonymous)",
+      "kind": "person",
+      "affiliation": "Anonymous GitHub account created 2026-12-29; the gln repository's README is signed 'anonymous' and names no author, institution or model",
       "relationships": []
     }
   ]

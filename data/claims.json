@@ -1030,6 +1030,131 @@
         "abelian variety",
         "387"
       ]
+    },
+    {
+      "id": "constantterm-gln-langlands-2026",
+      "title": "Langlands reciprocity for $\\mathrm{GL}_n$ over number fields",
+      "claim_summary": "An anonymous GitHub account, constantterm, posted a Lean library of $129{,}496$ files and $18{,}164{,}373$ lines claiming Langlands reciprocity for $\\mathrm{GL}_n$ over number fields, the Ramanujan and Selberg conjectures, the grand Riemann hypothesis, automorphy for motives and Fontaine-Mazur for abelian varieties, all stated in a single challenge file with no accompanying paper. Andrew Sutherland's independent check stands at $6$ of $8$ checks passed and none rejected; the two con-ron checks gave no verdict because the export is too large for that checker. Whether the challenge file's $37{,}779$ lines of author-written definitions say what the named conjectures say is unassessed, and there is no peer review.",
+      "lab": "Anonymous",
+      "lab_id": "constantterm-anonymous",
+      "authors": [],
+      "ai_role": {
+        "primary": "unclassified",
+        "secondary": [],
+        "source_id": null,
+        "note": "The repository names no author and no model: the README is signed 'anonymous' and states no provenance. Secondary reporting (Scientific American, 2026-12-29) says the author used artificial intelligence, and a single comment in the sources names Alpoge, an anonymous collaborator and Claude in connection with an underlying construction; neither establishes who produced this library, so the role is recorded as unclassified rather than guessed."
+      },
+      "proof_assistant": "Lean",
+      "result_class": "research",
+      "release_id": null,
+      "targets_landmark_id": null,
+      "fields": [
+        "number-theory"
+      ],
+      "secondary_fields": [
+        "algebraic-geometry"
+      ],
+      "position": {
+        "x": 255,
+        "y": 195,
+        "placed_by": "hand",
+        "note": "Number theory, between the Extended Riemann and $abc$ nodes; the claim's grand Riemann hypothesis component neighbours the Extended Riemann claim."
+      },
+      "artifact": {
+        "repository": "https://github.com/constantterm/gln",
+        "public": true,
+        "access_note": "Repository created 2026-12-29T06:10:22Z. The checked sources commit is 2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474 (129,496 Lean files, 18,164,373 lines; Lean v4.34.1, Mathlib at its tag v4.34.1); a README-only commit followed. Challenge.lean (37,779 lines) states the results with sorry in place of proofs, and comparator.json names 3,858 theorems the library must prove with exactly the same statements using only the three standard axioms. There is no paper or proof outline."
+      },
+      "challenges": [
+        {
+          "id": "langlands-reciprocity-gln",
+          "name": "Reciprocity for GLn (Results.galois_to_automorphic, Results.automorphic_to_galois, Results.functoriality_all_representations)",
+          "named_result": "Langlands reciprocity for $\\mathrm{GL}_n$ over number fields, in both directions: suitable Galois representations correspond to cuspidal automorphic representations, with functoriality for all representations"
+        },
+        {
+          "id": "grand-riemann-hypothesis",
+          "name": "Grand Riemann hypothesis (Results.grandRiemann)",
+          "named_result": "The grand Riemann hypothesis: the nontrivial zeros of the standard automorphic $L$-functions, and of products of pairs of them, lie on the critical line, with the Sato-Tate consequences recorded in the same conjunction"
+        },
+        {
+          "id": "ramanujan-selberg",
+          "name": "Ramanujan and Selberg (Results.ramanujan_selberg, Results.ramanujan)",
+          "named_result": "The Ramanujan conjecture and the Selberg eigenvalue conjecture for $\\mathrm{GL}_n$ over number fields"
+        },
+        {
+          "id": "riemann-and-automorphy-for-motives",
+          "name": "Riemann hypothesis and automorphy for motives (Results.riemannForMotives, Results.automorphyOfMotives)",
+          "named_result": "The Riemann hypothesis for motives and automorphy of motives, as conjunctions of the reciprocity, purity and Hasse-Weil components stated in the challenge file"
+        },
+        {
+          "id": "fontaine-mazur-and-maass-quarter",
+          "name": "Fontaine-Mazur and the eigenvalue one quarter (Results.eigenvalueOneQuarter, Results.weights_zero_one_iff_abelian_varieties)",
+          "named_result": "Fontaine-Mazur for abelian varieties and the algebraicity of Maass forms with eigenvalue $1/4$, via the challenge file's eigenvalue-one-quarter and weights-zero-one components"
+        },
+        {
+          "id": "remaining-results-theorems",
+          "name": "Remaining Results theorems",
+          "named_result": "The challenge file's remaining headline theorems, among them the section conjecture, the $p$-curvature theorem, the weight-monodromy theorem and two theorems the author names as definitions (points-are-zeros and shtukas); $29$ headline theorems and $3{,}829$ auxiliary theorems in all"
+        }
+      ],
+      "resources": [
+        {
+          "kind": "repository",
+          "label": "constantterm/gln at the checked sources commit",
+          "url": "https://github.com/constantterm/gln/tree/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474"
+        },
+        {
+          "kind": "checker_page",
+          "label": "Sutherland's verification page for the gln proofs",
+          "url": "https://math.mit.edu/~drew/gln/"
+        }
+      ],
+      "settlement_requirements": [
+        {
+          "id": "gln-formal",
+          "track": "formal_check",
+          "requirement": "Completion of the two outstanding checks: con-ron and con-ron --compare gave no verdict because the $99.7$ GB export exceeds con-ron's capacity; Sutherland's page states that checking the whole export with con-ron needs it split into smaller exports, which has not been done. As of 2026-12-30 the other six checks have passed and nothing has been rejected.",
+          "basis": "Track definition; a run with outstanding no-verdict checks is Partial, not Passed.",
+          "source_id": "sutherland-gln-page",
+          "recorded_at": "2026-12-30",
+          "satisfied_by_event_id": null
+        },
+        {
+          "id": "gln-statement",
+          "track": "statement_match",
+          "requirement": "An expert audit of the $37{,}779$ lines of definitions in Challenge.lean against the classical conjectures they are named for. Sutherland's page states the checks cover the author's challenge file only and do not answer whether its statements say what their names suggest; the challenge defines everything its statements use on top of Mathlib, so the fidelity question lives in those definitions. No such audit found.",
+          "basis": "Track definition; the checker's own disclaimer.",
+          "source_id": "sutherland-gln-page",
+          "recorded_at": "2026-12-30",
+          "satisfied_by_event_id": null
+        },
+        {
+          "id": "gln-peer-review",
+          "track": "peer_review",
+          "requirement": "A journal or equivalent expert peer-review record. None found in the sources checked through 2026-12-30; there is no paper, only the repository and its three-line README.",
+          "basis": "Track definition; absence in sources checked, not proof none exists.",
+          "source_id": "constantterm-gln-repository",
+          "recorded_at": "2026-12-30",
+          "satisfied_by_event_id": null
+        }
+      ],
+      "statement_view": {
+        "ordinary_statement": "For every number field and every $n$, the irreducible $n$-dimensional geometric Galois representations of the number field correspond to the cuspidal algebraic automorphic representations of $\\mathrm{GL}_n$ over that field, with matching local data almost everywhere - together with the consequences the challenge file bundles with reciprocity, among them the Ramanujan and Selberg conjectures and the grand Riemann hypothesis.",
+        "ordinary_kind": "Paraphrase of the repository README's claim list and of the headline theorems on Sutherland's verification page; no formal text is shown because the tracker has not audited the challenge file's $37{,}779$ lines of author-written definitions, on which every statement depends."
+      },
+      "entered": {
+        "approved_by": "muse",
+        "approved_at": "2026-12-30",
+        "inclusion_note": "Qualifies under the five-part gate (Aaron's delegated entry rule, 2026-12-21): a primary artifact is released (the public repository, with Challenge.lean stating 3,858 theorems at a pinned commit); it is independently checkable in principle and is in fact being checked (Sutherland's isolated-machine audit, with the export downloadable for rechecking); the problem is of the first standing (Langlands reciprocity for GLn, the centre of the Langlands program); the formal lane has recordable, sourced content on day two (6 of 8 checks passed, none rejected); and the scope is exactly statable, including what it does not cover - it does not cover the Langlands program for reductive groups beyond GLn, and passing the checks would not by itself establish that the challenge file's definitions capture the classical conjectures."
+      },
+      "node_glyph": "$\\mathrm{GL}_n$",
+      "search_aliases": [
+        "Langlands",
+        "GLn",
+        "constantterm",
+        "gln",
+        "grand Riemann"
+      ]
     }
   ]
 }
