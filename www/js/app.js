@@ -100,7 +100,7 @@ const ART={"openai-extended-riemann-2026":{img:"assets/erh-manuscript.png",ms:1,
 "openai-beal-2026":{glyph:"x^{i}{+}y^{j}{=}z^{k}",alt:"",cap:""},
 "openai-fermat-2026":{glyph:"x^{n}{+}y^{n}{=}z^{n}",alt:"",cap:""},
 "openai-bsd-2026":{img:"assets/bsd-manuscript.png",ms:1,glyph:"L(E,1)",alt:"Real manuscript first page with abstract",cap:"Manuscript · Apache-2.0"},
-"granville-abcd-2026":{glyph:"abc\\ldots d",alt:"",cap:""},
+"granville-abcd-2026":{glyph:"abc\\ldots d",alt:"",cap:""},"constantterm-gln-langlands-2026":{glyph:"\\mathrm{GL}_n",alt:"",cap:""},
 "openai-full-bsd-2026":{glyph:"L^{*}(A,1)",alt:"",cap:""}};
 const art=c=>ART[c.id]||{glyph:"\\vdash",alt:"",cap:""};
 /* Computed figures (v3.1): plots the tracker computed itself from the
