@@ -1,3 +1,22 @@
+## 3.3.10 — 2027-01-01
+
+- Langlands GL_n claim: the statement lane moves from Not found to
+  Partial, for the bridge formulations only. Sutherland's team wrote 52
+  shorter statements over Mathlib alone (BridgesPCurvature 2,
+  BridgesLanglands 22, BridgesFurther 28), derived each in Lean from
+  gln's Results theorems - derivations 20 of 24 checks passed, 4 con-ron
+  checks no verdict, nothing rejected - and independent reviews checked
+  that the statement files say what they purport to say (descriptions
+  and comments corrected in review; one added statement unreviewed).
+  gln's own 37,779 lines of Challenge definitions remain unaudited, and
+  the formal lane is unchanged (6 of 8, con-ron outstanding).
+- Full BSD claim: Sutherland's page (updated 2027-01-01) reports the two
+  author patches are now in openai/math itself, since commit a2bbc6fd79ca
+  of 31 December 2026. The 88/88 result is unchanged, and the completed
+  formal check now stands on the repository's own content; the
+  patched-scope caveat recorded in 3.3.7 is resolved as a matter of
+  repository state.
+
 ## 3.3.9 — 2026-12-30
 
 - Catalogue backfill, first completed batch: 25 more per-family Lean docs

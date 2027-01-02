@@ -1,324 +1,339 @@
 {
-  "sources": [
-    {
-      "id": "openai-math-repository",
-      "kind": "repository",
-      "actor_id": "openai",
-      "url": "https://github.com/openai/math",
-      "registered_for": [
-        "openai-extended-riemann-2026",
-        "openai-abc-2026",
-        "openai-schanuel-2026"
-      ],
-      "check_method": "page timestamp and content re-read",
-      "last_seen": {
-        "at": "2026-12-16T22:05:00-05:00",
-        "page_dated": null,
-        "hash": null
-      }
-    },
-    {
-      "id": "sutherland-erh-page",
-      "kind": "checker_page",
-      "actor_id": "sutherland-andrew",
-      "url": "https://math.mit.edu/~drew/erh/",
-      "registered_for": [
-        "openai-extended-riemann-2026"
-      ],
-      "check_method": "page timestamp and content re-read",
-      "last_seen": {
-        "at": "2026-12-16T22:05:00-05:00",
-        "page_dated": "2026-12-14T01:05:00Z",
-        "hash": null
-      }
-    },
-    {
-      "id": "sutherland-abc-page",
-      "kind": "checker_page",
-      "actor_id": "sutherland-andrew",
-      "url": "https://math.mit.edu/~drew/abc/",
-      "registered_for": [
-        "openai-abc-2026"
-      ],
-      "check_method": "page timestamp and content re-read",
-      "last_seen": {
-        "at": "2026-12-16T22:05:00-05:00",
-        "page_dated": "2026-12-15T14:23:00Z",
-        "hash": null
-      }
-    },
-    {
-      "id": "sutherland-schanuel-page",
-      "kind": "checker_page",
-      "actor_id": "sutherland-andrew",
-      "url": "https://math.mit.edu/~drew/schanuel/",
-      "registered_for": [
-        "openai-schanuel-2026"
-      ],
-      "check_method": "page timestamp and content re-read",
-      "last_seen": {
-        "at": "2026-12-16T22:05:00-05:00",
-        "page_dated": "2026-12-14T01:05:00Z",
-        "hash": null
-      }
-    },
-    {
-      "id": "rubinstein-erh-page",
-      "kind": "statement_review",
-      "actor_id": "rubinstein-michael",
-      "url": "https://mrubinst.github.io/openai-erh-lean-check/",
-      "registered_for": [
-        "openai-extended-riemann-2026"
-      ],
-      "check_method": "page timestamp and content re-read",
-      "last_seen": {
-        "at": "2026-12-16T22:05:00-05:00",
-        "page_dated": "2026-12-12T22:19:00Z",
-        "hash": null
-      }
-    },
-    {
-      "id": "etp-paper",
-      "kind": "manuscript",
-      "actor_id": "equational-theories-project",
-      "url": "https://arxiv.org/abs/2512.07087v2",
-      "registered_for": [
-        "equational-theories-2025"
-      ],
-      "check_method": "arXiv connector + HTML paper re-read 2026-12-17",
-      "last_seen": {
-        "at": "2026-12-17T01:58:00-05:00",
-        "page_dated": "2025-12-16T14:29:54Z",
-        "hash": null
-      }
-    },
-    {
-      "id": "sutherland-aac-page",
-      "kind": "checker_page",
-      "actor_id": "sutherland-andrew",
-      "url": "https://math.mit.edu/~drew/alpoge-anon-claude/",
-      "registered_for": [
-        "alpoge-anonymous-claude-2026"
-      ],
-      "check_method": "page timestamp and content re-read",
-      "last_seen": {
-        "at": "2026-12-17T01:58:00-05:00",
-        "page_dated": "2026-12-16T16:08:00Z",
-        "hash": null
-      }
-    },
-    {
-      "id": "sutherland-aac-further",
-      "kind": "checker_page",
-      "actor_id": "sutherland-andrew",
-      "url": "https://math.mit.edu/~drew/alpoge-anon-claude/further/index.html",
-      "registered_for": [
-        "alpoge-anonymous-claude-2026"
-      ],
-      "check_method": "page timestamp and content re-read",
-      "last_seen": {
-        "at": "2026-12-17T01:58:00-05:00",
-        "page_dated": "2026-12-16T15:38:00Z",
-        "hash": null
-      }
-    },
-    {
-      "id": "sutherland-aac-repo",
-      "kind": "repository",
-      "actor_id": "sutherland-andrew",
-      "url": "https://github.com/AndrewVSutherland/alpoge-anon-claude",
-      "registered_for": [
-        "alpoge-anonymous-claude-2026"
-      ],
-      "check_method": "README re-read; commit copied from repository page",
-      "last_seen": {
-        "at": "2026-12-17T01:58:00-05:00",
-        "page_dated": null,
-        "hash": "91ea0fd91b5fa65ae27c3b5a743ea0b3a856fb14"
-      }
-    },
-    {
-      "id": "quanta-aac-obfuscation-update",
-      "kind": "reference",
-      "actor_id": null,
-      "url": "https://www.quantamagazine.org/updates/transformation/among-a-new-set-of-huge-ai-generated-proofs-evidence-of-intentional-obfuscation/",
-      "registered_for": [
-        "alpoge-anonymous-claude-2026"
-      ],
-      "check_method": "Quanta Magazine update supplied and approved for the human-proof lane 2026-12-17; secondary source, human-proof lane only — carries the Advisory Group on Mathematics and Artificial Intelligence statement of 2026-12-15 on obfuscation and readability; establishes no formal, statement-match, or peer-review verdict",
-      "last_seen": {
-        "at": "2026-12-17T21:26:00-05:00",
-        "page_dated": null,
-        "hash": null
-      }
-    },
-    {
-      "id": "open-status-2026",
-      "kind": "reference",
-      "actor_id": null,
-      "url": "https://cairn-commons.com/status",
-      "registered_for": [
-        "goldbach",
-        "twin-primes",
-        "collatz"
-      ],
-      "check_method": "December 2026 status page re-read 2026-12-17",
-      "last_seen": {
-        "at": "2026-12-17T02:02:00-05:00",
-        "page_dated": null,
-        "hash": null
-      }
-    },
-    {
-      "id": "sutherland-beal-page",
-      "kind": "checker_page",
-      "actor_id": "sutherland-andrew",
-      "url": "https://math.mit.edu/~drew/beal/",
-      "registered_for": [
-        "openai-beal-2026",
-        "openai-fermat-2026"
-      ],
-      "check_method": "page timestamp and content re-read",
-      "last_seen": {
-        "at": "2026-12-17T10:10:00-05:00",
-        "page_dated": "2026-12-15T15:21:00Z",
-        "hash": null
-      }
-    },
-    {
-      "id": "sutherland-bsd-page",
-      "kind": "checker_page",
-      "actor_id": "sutherland-andrew",
-      "url": "https://math.mit.edu/~drew/openai-bsd/",
-      "registered_for": [
-        "openai-bsd-2026"
-      ],
-      "check_method": "page timestamp and content re-read",
-      "last_seen": {
-        "at": "2026-12-20T18:32:00-05:00",
-        "page_dated": "2026-12-20T22:42:00Z",
-        "hash": null
-      }
-    },
-    {
-      "id": "eto-bsd-paper",
-      "kind": "manuscript",
-      "actor_id": "eto-tokuhiro",
-      "url": "https://hexagonmath.org/pdf/2612.05339v1",
-      "registered_for": [
-        "openai-bsd-2026"
-      ],
-      "check_method": "Paper read in full 2026-12-22 (Hexagon v1, deposited 2026-12-21); build table and axiom audit in its §C.2",
-      "last_seen": {
-        "at": "2026-12-22T23:35:00-05:00",
-        "page_dated": "2026-12-21",
-        "hash": null
-      }
-    },
-    {
-      "id": "granville-abcd-paper",
-      "kind": "manuscript",
-      "actor_id": "granville-andrew",
-      "url": "https://hexagonmath.org/pdf/2612.06917v1",
-      "registered_for": [
-        "granville-abcd-2026"
-      ],
-      "check_method": "Hexagon v1, 31 pages, deposited 2026-12-24. Abstract and provenance statement read on the Hexagon abstract page 2026-12-26; the paper's claims, its Vojta dependency and its §10 comparison with Theorem V recorded by the daily proof-confirmation check 2026-12-26.",
-      "last_seen": {
-        "at": "2026-12-26T22:15:00-05:00",
-        "page_dated": "2026-12-24",
-        "hash": null
-      }
-    },
-    {
-      "id": "axiom-abcd-repository",
-      "kind": "repository",
-      "actor_id": "axiom-math",
-      "url": "https://github.com/AxiomMath/AbcDConjecture",
-      "registered_for": [
-        "granville-abcd-2026"
-      ],
-      "check_method": "README verified via the GitHub connector by the daily proof-confirmation check 2026-12-26: the library proves every numbered result of the paper plus Theorem V and Inputs A-E, and the main results depend only on propext, Classical.choice, Quot.sound - AxiomMath's own report; no independent rebuild has been found.",
-      "last_seen": {
-        "at": "2026-12-26T22:15:00-05:00",
-        "page_dated": null,
-        "hash": null
-      }
-    },
-    {
-      "id": "openai-387-scope",
-      "kind": "reference",
-      "actor_id": "openai",
-      "url": "https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/387.md",
-      "registered_for": [
-        "openai-full-bsd-2026"
-      ],
-      "check_method": "Scope document for family 387 read directly at the pinned commit 2026-12-27: the claimed scope, the eleven Comparator challenges with links, and the stated limits (Artin twists give the order only; the Kato class identification uses results outside Lean).",
-      "last_seen": {
-        "at": "2026-12-27T20:47:00-05:00",
-        "page_dated": "2026-12-27",
-        "hash": null
-      }
-    },
-    {
-      "id": "sutherland-full-bsd-page",
-      "kind": "checker_page",
-      "actor_id": "sutherland-andrew",
-      "url": "https://math.mit.edu/~drew/full-bsd/",
-      "registered_for": [
-        "openai-full-bsd-2026"
-      ],
-      "check_method": "Isolated-machine protocol as on his earlier pages: proofs built and exported on network-cut build machines (terminated before any check machine was created), every export rechecked from scratch on fresh check machines created afterwards, in different zones. Page read directly 2026-12-29 (last updated 06:46 UTC): all 88 checks passed, none rejected - 2 challenges on the published commit, 9 on that commit with two author patches applied (six solution files, no challenge file).",
-      "last_seen": {
-        "at": "2026-12-29T20:45:00-05:00",
-        "page_dated": "2026-12-29",
-        "hash": null
-      }
-    },
-    {
-      "id": "rubinstein-bsd-page",
-      "kind": "checker_page",
-      "actor_id": "rubinstein-michael",
-      "url": "https://mrubinst.github.io/openai-bsd-lean-check/",
-      "registered_for": [
-        "openai-full-bsd-2026"
-      ],
-      "check_method": "Independent check at the University of Waterloo, reported separately for the published commit and for a two-patch tree. Page read directly 2026-12-30 (last updated 2026-12-30 22:34 UTC): the two-patch tree verification is complete - module replay 18,108 of 18,108, both --compare checks and nanoda 10 of 10 on the affected challenges, combined patched export 6 of 6 kernels, sandboxed Comparator 11 of 11 including the unchanged challenge, per-challenge paranoid 10 of 10. Published commit: compile 18,108 modules with 0 errors, --compare 11 of 11, replay 18,085 of 18,108, Comparator 2 of 11, 3 of 6 combined-export kernels - still in progress.",
-      "last_seen": {
-        "at": "2026-12-30T20:45:00-05:00",
-        "page_dated": "2026-12-30",
-        "hash": null
-      }
-    },
-    {
-      "id": "constantterm-gln-repository",
-      "kind": "repository",
-      "actor_id": "constantterm-anonymous",
-      "url": "https://github.com/constantterm/gln",
-      "registered_for": [
-        "constantterm-gln-langlands-2026"
-      ],
-      "check_method": "Repository read directly through the GitHub connector 2026-12-30: created 2026-12-29T06:10:22Z; README (commit 9924a353b78b2920c20fdf585ae0e302d6206451) signed 'anonymous' points to Challenge.lean for the claimed results; the sources commit checked by Sutherland is 2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474.",
-      "last_seen": {
-        "at": "2026-12-30T20:45:00-05:00",
-        "page_dated": "2026-12-29",
-        "hash": null
-      }
-    },
-    {
-      "id": "sutherland-gln-page",
-      "kind": "checker_page",
-      "actor_id": "sutherland-andrew",
-      "url": "https://math.mit.edu/~drew/gln/",
-      "registered_for": [
-        "constantterm-gln-langlands-2026"
-      ],
-      "check_method": "Isolated-machine protocol as on his earlier pages: the library was built and exported on a network-cut build machine (terminated 28 Dec 18:58 UTC) and the 99.7 GB export is rechecked on a fresh check machine created afterwards in a different zone (1.5 TB memory). Page read directly 2026-12-30 (last updated 15:40 UTC): 6 of 8 checks passed, none rejected; comparator passed 30 Dec 13:01 UTC on a second run with a changed memory-allocator setting for Lean's kernel; con-ron and con-ron --compare gave no verdict (export too large for con-ron).",
-      "last_seen": {
-        "at": "2026-12-30T20:45:00-05:00",
-        "page_dated": "2026-12-30",
-        "hash": null
-      }
-    }
-  ]
+ "sources": [
+  {
+   "id": "openai-math-repository",
+   "kind": "repository",
+   "actor_id": "openai",
+   "url": "https://github.com/openai/math",
+   "registered_for": [
+    "openai-extended-riemann-2026",
+    "openai-abc-2026",
+    "openai-schanuel-2026"
+   ],
+   "check_method": "page timestamp and content re-read",
+   "last_seen": {
+    "at": "2026-12-16T22:05:00-05:00",
+    "page_dated": null,
+    "hash": null
+   }
+  },
+  {
+   "id": "sutherland-erh-page",
+   "kind": "checker_page",
+   "actor_id": "sutherland-andrew",
+   "url": "https://math.mit.edu/~drew/erh/",
+   "registered_for": [
+    "openai-extended-riemann-2026"
+   ],
+   "check_method": "page timestamp and content re-read",
+   "last_seen": {
+    "at": "2026-12-16T22:05:00-05:00",
+    "page_dated": "2026-12-14T01:05:00Z",
+    "hash": null
+   }
+  },
+  {
+   "id": "sutherland-abc-page",
+   "kind": "checker_page",
+   "actor_id": "sutherland-andrew",
+   "url": "https://math.mit.edu/~drew/abc/",
+   "registered_for": [
+    "openai-abc-2026"
+   ],
+   "check_method": "page timestamp and content re-read",
+   "last_seen": {
+    "at": "2026-12-16T22:05:00-05:00",
+    "page_dated": "2026-12-15T14:23:00Z",
+    "hash": null
+   }
+  },
+  {
+   "id": "sutherland-schanuel-page",
+   "kind": "checker_page",
+   "actor_id": "sutherland-andrew",
+   "url": "https://math.mit.edu/~drew/schanuel/",
+   "registered_for": [
+    "openai-schanuel-2026"
+   ],
+   "check_method": "page timestamp and content re-read",
+   "last_seen": {
+    "at": "2026-12-16T22:05:00-05:00",
+    "page_dated": "2026-12-14T01:05:00Z",
+    "hash": null
+   }
+  },
+  {
+   "id": "rubinstein-erh-page",
+   "kind": "statement_review",
+   "actor_id": "rubinstein-michael",
+   "url": "https://mrubinst.github.io/openai-erh-lean-check/",
+   "registered_for": [
+    "openai-extended-riemann-2026"
+   ],
+   "check_method": "page timestamp and content re-read",
+   "last_seen": {
+    "at": "2026-12-16T22:05:00-05:00",
+    "page_dated": "2026-12-12T22:19:00Z",
+    "hash": null
+   }
+  },
+  {
+   "id": "etp-paper",
+   "kind": "manuscript",
+   "actor_id": "equational-theories-project",
+   "url": "https://arxiv.org/abs/2512.07087v2",
+   "registered_for": [
+    "equational-theories-2025"
+   ],
+   "check_method": "arXiv connector + HTML paper re-read 2026-12-17",
+   "last_seen": {
+    "at": "2026-12-17T01:58:00-05:00",
+    "page_dated": "2025-12-16T14:29:54Z",
+    "hash": null
+   }
+  },
+  {
+   "id": "sutherland-aac-page",
+   "kind": "checker_page",
+   "actor_id": "sutherland-andrew",
+   "url": "https://math.mit.edu/~drew/alpoge-anon-claude/",
+   "registered_for": [
+    "alpoge-anonymous-claude-2026"
+   ],
+   "check_method": "page timestamp and content re-read",
+   "last_seen": {
+    "at": "2026-12-17T01:58:00-05:00",
+    "page_dated": "2026-12-16T16:08:00Z",
+    "hash": null
+   }
+  },
+  {
+   "id": "sutherland-aac-further",
+   "kind": "checker_page",
+   "actor_id": "sutherland-andrew",
+   "url": "https://math.mit.edu/~drew/alpoge-anon-claude/further/index.html",
+   "registered_for": [
+    "alpoge-anonymous-claude-2026"
+   ],
+   "check_method": "page timestamp and content re-read",
+   "last_seen": {
+    "at": "2026-12-17T01:58:00-05:00",
+    "page_dated": "2026-12-16T15:38:00Z",
+    "hash": null
+   }
+  },
+  {
+   "id": "sutherland-aac-repo",
+   "kind": "repository",
+   "actor_id": "sutherland-andrew",
+   "url": "https://github.com/AndrewVSutherland/alpoge-anon-claude",
+   "registered_for": [
+    "alpoge-anonymous-claude-2026"
+   ],
+   "check_method": "README re-read; commit copied from repository page",
+   "last_seen": {
+    "at": "2026-12-17T01:58:00-05:00",
+    "page_dated": null,
+    "hash": "91ea0fd91b5fa65ae27c3b5a743ea0b3a856fb14"
+   }
+  },
+  {
+   "id": "quanta-aac-obfuscation-update",
+   "kind": "reference",
+   "actor_id": null,
+   "url": "https://www.quantamagazine.org/updates/transformation/among-a-new-set-of-huge-ai-generated-proofs-evidence-of-intentional-obfuscation/",
+   "registered_for": [
+    "alpoge-anonymous-claude-2026"
+   ],
+   "check_method": "Quanta Magazine update supplied and approved for the human-proof lane 2026-12-17; secondary source, human-proof lane only — carries the Advisory Group on Mathematics and Artificial Intelligence statement of 2026-12-15 on obfuscation and readability; establishes no formal, statement-match, or peer-review verdict",
+   "last_seen": {
+    "at": "2026-12-17T21:26:00-05:00",
+    "page_dated": null,
+    "hash": null
+   }
+  },
+  {
+   "id": "open-status-2026",
+   "kind": "reference",
+   "actor_id": null,
+   "url": "https://cairn-commons.com/status",
+   "registered_for": [
+    "goldbach",
+    "twin-primes",
+    "collatz"
+   ],
+   "check_method": "December 2026 status page re-read 2026-12-17",
+   "last_seen": {
+    "at": "2026-12-17T02:02:00-05:00",
+    "page_dated": null,
+    "hash": null
+   }
+  },
+  {
+   "id": "sutherland-beal-page",
+   "kind": "checker_page",
+   "actor_id": "sutherland-andrew",
+   "url": "https://math.mit.edu/~drew/beal/",
+   "registered_for": [
+    "openai-beal-2026",
+    "openai-fermat-2026"
+   ],
+   "check_method": "page timestamp and content re-read",
+   "last_seen": {
+    "at": "2026-12-17T10:10:00-05:00",
+    "page_dated": "2026-12-15T15:21:00Z",
+    "hash": null
+   }
+  },
+  {
+   "id": "sutherland-bsd-page",
+   "kind": "checker_page",
+   "actor_id": "sutherland-andrew",
+   "url": "https://math.mit.edu/~drew/openai-bsd/",
+   "registered_for": [
+    "openai-bsd-2026"
+   ],
+   "check_method": "page timestamp and content re-read",
+   "last_seen": {
+    "at": "2026-12-20T18:32:00-05:00",
+    "page_dated": "2026-12-20T22:42:00Z",
+    "hash": null
+   }
+  },
+  {
+   "id": "eto-bsd-paper",
+   "kind": "manuscript",
+   "actor_id": "eto-tokuhiro",
+   "url": "https://hexagonmath.org/pdf/2612.05339v1",
+   "registered_for": [
+    "openai-bsd-2026"
+   ],
+   "check_method": "Paper read in full 2026-12-22 (Hexagon v1, deposited 2026-12-21); build table and axiom audit in its §C.2",
+   "last_seen": {
+    "at": "2026-12-22T23:35:00-05:00",
+    "page_dated": "2026-12-21",
+    "hash": null
+   }
+  },
+  {
+   "id": "granville-abcd-paper",
+   "kind": "manuscript",
+   "actor_id": "granville-andrew",
+   "url": "https://hexagonmath.org/pdf/2612.06917v1",
+   "registered_for": [
+    "granville-abcd-2026"
+   ],
+   "check_method": "Hexagon v1, 31 pages, deposited 2026-12-24. Abstract and provenance statement read on the Hexagon abstract page 2026-12-26; the paper's claims, its Vojta dependency and its §10 comparison with Theorem V recorded by the daily proof-confirmation check 2026-12-26.",
+   "last_seen": {
+    "at": "2026-12-26T22:15:00-05:00",
+    "page_dated": "2026-12-24",
+    "hash": null
+   }
+  },
+  {
+   "id": "axiom-abcd-repository",
+   "kind": "repository",
+   "actor_id": "axiom-math",
+   "url": "https://github.com/AxiomMath/AbcDConjecture",
+   "registered_for": [
+    "granville-abcd-2026"
+   ],
+   "check_method": "README verified via the GitHub connector by the daily proof-confirmation check 2026-12-26: the library proves every numbered result of the paper plus Theorem V and Inputs A-E, and the main results depend only on propext, Classical.choice, Quot.sound - AxiomMath's own report; no independent rebuild has been found.",
+   "last_seen": {
+    "at": "2026-12-26T22:15:00-05:00",
+    "page_dated": null,
+    "hash": null
+   }
+  },
+  {
+   "id": "openai-387-scope",
+   "kind": "reference",
+   "actor_id": "openai",
+   "url": "https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/387.md",
+   "registered_for": [
+    "openai-full-bsd-2026"
+   ],
+   "check_method": "Scope document for family 387 read directly at the pinned commit 2026-12-27: the claimed scope, the eleven Comparator challenges with links, and the stated limits (Artin twists give the order only; the Kato class identification uses results outside Lean).",
+   "last_seen": {
+    "at": "2026-12-27T20:47:00-05:00",
+    "page_dated": "2026-12-27",
+    "hash": null
+   }
+  },
+  {
+   "id": "sutherland-full-bsd-page",
+   "kind": "checker_page",
+   "actor_id": "sutherland-andrew",
+   "url": "https://math.mit.edu/~drew/full-bsd/",
+   "registered_for": [
+    "openai-full-bsd-2026"
+   ],
+   "check_method": "Isolated-machine protocol as on his earlier pages: proofs built and exported on network-cut build machines (terminated before any check machine was created), every export rechecked from scratch on fresh check machines created afterwards, in different zones. Page read directly 2026-12-29 (last updated 06:46 UTC): all 88 checks passed, none rejected - 2 challenges on the published commit, 9 on that commit with two author patches applied (six solution files, no challenge file).",
+   "last_seen": {
+    "at": "2027-01-01T20:50:00-05:00",
+    "page_dated": "2027-01-01T01:46:00Z",
+    "hash": null
+   }
+  },
+  {
+   "id": "rubinstein-bsd-page",
+   "kind": "checker_page",
+   "actor_id": "rubinstein-michael",
+   "url": "https://mrubinst.github.io/openai-bsd-lean-check/",
+   "registered_for": [
+    "openai-full-bsd-2026"
+   ],
+   "check_method": "Independent check at the University of Waterloo, reported separately for the published commit and for a two-patch tree. Page read directly 2026-12-30 (last updated 2026-12-30 22:34 UTC): the two-patch tree verification is complete - module replay 18,108 of 18,108, both --compare checks and nanoda 10 of 10 on the affected challenges, combined patched export 6 of 6 kernels, sandboxed Comparator 11 of 11 including the unchanged challenge, per-challenge paranoid 10 of 10. Published commit: compile 18,108 modules with 0 errors, --compare 11 of 11, replay 18,085 of 18,108, Comparator 2 of 11, 3 of 6 combined-export kernels - still in progress.",
+   "last_seen": {
+    "at": "2026-12-30T20:45:00-05:00",
+    "page_dated": "2026-12-30",
+    "hash": null
+   }
+  },
+  {
+   "id": "constantterm-gln-repository",
+   "kind": "repository",
+   "actor_id": "constantterm-anonymous",
+   "url": "https://github.com/constantterm/gln",
+   "registered_for": [
+    "constantterm-gln-langlands-2026"
+   ],
+   "check_method": "Repository read directly through the GitHub connector 2026-12-30: created 2026-12-29T06:10:22Z; README (commit 9924a353b78b2920c20fdf585ae0e302d6206451) signed 'anonymous' points to Challenge.lean for the claimed results; the sources commit checked by Sutherland is 2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474.",
+   "last_seen": {
+    "at": "2026-12-30T20:45:00-05:00",
+    "page_dated": "2026-12-29",
+    "hash": null
+   }
+  },
+  {
+   "id": "sutherland-gln-page",
+   "kind": "checker_page",
+   "actor_id": "sutherland-andrew",
+   "url": "https://math.mit.edu/~drew/gln/",
+   "registered_for": [
+    "constantterm-gln-langlands-2026"
+   ],
+   "check_method": "Isolated-machine protocol as on his earlier pages: the library was built and exported on a network-cut build machine (terminated 28 Dec 18:58 UTC) and the 99.7 GB export is rechecked on a fresh check machine created afterwards in a different zone (1.5 TB memory). Page read directly 2026-12-30 (last updated 15:40 UTC): 6 of 8 checks passed, none rejected; comparator passed 30 Dec 13:01 UTC on a second run with a changed memory-allocator setting for Lean's kernel; con-ron and con-ron --compare gave no verdict (export too large for con-ron).",
+   "last_seen": {
+    "at": "2027-01-01T20:50:00-05:00",
+    "page_dated": "2027-01-01T16:41:00Z",
+    "hash": null
+   }
+  },
+  {
+   "id": "sutherland-gln-bridges-page",
+   "kind": "checker_page",
+   "actor_id": "sutherland-andrew",
+   "url": "https://math.mit.edu/~drew/gln/bridges/index.html",
+   "registered_for": [
+    "constantterm-gln-langlands-2026"
+   ],
+   "check_method": "Page read directly 2027-01-01: 52 statements in 3 challenge sets, each written over Mathlib alone and derived in Lean from gln's Results theorems, with the record of their checks and of the independent reviews of the statements.",
+   "last_seen": {
+    "at": "2027-01-01T20:50:00-05:00",
+    "page_dated": "2027-01-01T16:24:00Z",
+    "hash": null
+   }
+  }
+ ]
 }
