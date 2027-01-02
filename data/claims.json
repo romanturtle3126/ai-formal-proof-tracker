@@ -1,1160 +1,1160 @@
 {
-  "claims": [
+ "claims": [
+  {
+   "id": "openai-extended-riemann-2026",
+   "title": "Extended Riemann hypothesis",
+   "claim_summary": "OpenAI claims: for every number field, every zero of the analytic continuation of its Dedekind zeta function in the critical strip has real part $\\tfrac12$; the Lean material also states classical RH, GRH for primitive Dirichlet characters, and Hecke and Artin $L$-function statements (family 384).",
+   "lab": "OpenAI",
+   "lab_id": "openai",
+   "authors": [],
+   "ai_role": {
+    "primary": "ai_discovered_proof",
+    "secondary": [],
+    "source_id": "openai-math-repository",
+    "note": "Repository-level primary text, re-read 2026-12-16: the repository 'contains mathematical manuscripts and supporting proof artifacts produced by an unnamed internal OpenAI model'; 'the vast majority of results were obtained with the same procedure using an unreleased internal OpenAI model' posed about 4,000 problems. Per-manuscript procedure for this claim is not individually stated, and the README names exceptions (a zero-free region for the Riemann zeta function and Hodge Conjecture for CM abelian varieties); classification rests on the repository-level statement and should be confirmed per manuscript."
+   },
+   "proof_assistant": "Lean",
+   "result_class": "research",
+   "release_id": "openai-2026-12-12-manuscripts",
+   "targets_landmark_id": null,
+   "fields": [
+    "number-theory"
+   ],
+   "secondary_fields": [
+    "analysis"
+   ],
+   "position": {
+    "x": 175,
+    "y": 160,
+    "placed_by": "hand",
+    "note": "Number theory, upper area; analytic number theory."
+   },
+   "artifact": {
+    "repository": "https://github.com/openai/math",
+    "public": true,
+    "access_note": null,
+    "family": "384",
+    "commit": "0a7d702ba75db81ba09de7600adeefcd637588c1"
+   },
+   "challenges": [
     {
-      "id": "openai-extended-riemann-2026",
-      "title": "Extended Riemann hypothesis",
-      "claim_summary": "OpenAI claims: for every number field, every zero of the analytic continuation of its Dedekind zeta function in the critical strip has real part $\\tfrac12$; the Lean material also states classical RH, GRH for primitive Dirichlet characters, and Hecke and Artin $L$-function statements (family 384).",
-      "lab": "OpenAI",
-      "lab_id": "openai",
-      "authors": [],
-      "ai_role": {
-        "primary": "ai_discovered_proof",
-        "secondary": [],
-        "source_id": "openai-math-repository",
-        "note": "Repository-level primary text, re-read 2026-12-16: the repository 'contains mathematical manuscripts and supporting proof artifacts produced by an unnamed internal OpenAI model'; 'the vast majority of results were obtained with the same procedure using an unreleased internal OpenAI model' posed about 4,000 problems. Per-manuscript procedure for this claim is not individually stated, and the README names exceptions (a zero-free region for the Riemann zeta function and Hodge Conjecture for CM abelian varieties); classification rests on the repository-level statement and should be confirmed per manuscript."
-      },
-      "proof_assistant": "Lean",
-      "result_class": "research",
-      "release_id": "openai-2026-12-12-manuscripts",
-      "targets_landmark_id": null,
-      "fields": [
-        "number-theory"
-      ],
-      "secondary_fields": [
-        "analysis"
-      ],
-      "position": {
-        "x": 175,
-        "y": 160,
-        "placed_by": "hand",
-        "note": "Number theory, upper area; analytic number theory."
-      },
-      "artifact": {
-        "repository": "https://github.com/openai/math",
-        "public": true,
-        "access_note": null,
-        "family": "384",
-        "commit": "0a7d702ba75db81ba09de7600adeefcd637588c1"
-      },
-      "challenges": [
-        {
-          "id": "extended-riemann-hypothesis",
-          "name": "ExtendedRiemannHypothesis",
-          "named_result": "RH, GRH for primitive Dirichlet characters, and ERH for Dedekind zeta functions"
-        },
-        {
-          "id": "hecke-artin",
-          "name": "HeckeArtin",
-          "named_result": "Hecke and Artin $L$-functions"
-        }
-      ],
-      "resources": [
-        {
-          "kind": "repository",
-          "label": "openai/math",
-          "url": "https://github.com/openai/math"
-        },
-        {
-          "kind": "repository",
-          "label": "Scope document docs/384.md (pinned)",
-          "url": "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/docs/384.md"
-        },
-        {
-          "kind": "checker_page",
-          "label": "Andrew Sutherland — ERH verification status",
-          "url": "https://math.mit.edu/~drew/erh/"
-        },
-        {
-          "kind": "statement_review",
-          "label": "Michael Rubinstein — OpenAI ERH Lean Check",
-          "url": "https://mrubinst.github.io/openai-erh-lean-check/"
-        }
-      ],
-      "settlement_requirements": [
-        {
-          "id": "erh-statement",
-          "track": "statement_match",
-          "requirement": "No further statement-match evidence is named as missing in v0: Rubinstein hand-read the statements (2026-12-12) under his stated trust base; his limits stand: assumes Lean kernel soundness and Mathlib definitions mean what they should, and says nothing about the manuscript beyond the main theorem.",
-          "basis": "Recorded checker caveat and track definition (spec §4.8).",
-          "source_id": "rubinstein-erh-page",
-          "recorded_at": "2026-12-16",
-          "satisfied_by_event_id": null
-        },
-        {
-          "id": "erh-peer-review",
-          "track": "peer_review",
-          "requirement": "A journal or equivalent expert peer-review record. None found in the sources checked through 2026-12-22.",
-          "basis": "Track definition; absence in sources checked, not proof none exists.",
-          "source_id": "rubinstein-erh-page",
-          "recorded_at": "2026-12-16",
-          "satisfied_by_event_id": null
-        }
-      ],
-      "statement_view": {
-        "ordinary_statement": "For every number field $K$, all zeros of the Dedekind zeta function in the critical strip $0 < \\operatorname{Re} s < 1$ have real part $\\tfrac12$.",
-        "ordinary_kind": "paraphrase of the challenge file docstring",
-        "formal_text": "def ExtendedRiemannHypothesis (K : Type*) [Field K] [NumberField K] : Prop :=\n  ∀ Z : ℂ → ℂ, IsDedekindZeta K Z → ∀ s : ℂ, 0 < s.re → s.re < 1 → Z s = 0 → s.re = 1 / 2\n\ntheorem extended_riemann_hypothesis (K : Type*) [Field K] [NumberField K] : ExtendedRiemannHypothesis K",
-        "declaration": "OAI.NumberTheory.ERH.extended_riemann_hypothesis",
-        "file": "lean/ComparatorChallenges/ExtendedRiemannHypothesis.lean",
-        "repository": "https://github.com/openai/math",
-        "commit": "0a7d702ba75db81ba09de7600adeefcd637588c1",
-        "url": "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/ComparatorChallenges/ExtendedRiemannHypothesis.lean#L110-L111",
-        "proof_assistant": "Lean v4.34.1",
-        "captured_at": "2026-12-16T22:05:00-05:00",
-        "note": "Short excerpt only; IsDedekindZeta and other definitions are in the pinned file. Challenge file uses sorry in place of proofs."
-      },
-      "entered": {
-        "approved_by": "aaron",
-        "approved_at": "2026-12-16",
-        "inclusion_note": "Audited claim; included in local v0 with the audited claims (spec §3.1.1, §10.1)."
-      },
-      "node_glyph": "$\\zeta$",
-      "search_aliases": [
-        "zeta",
-        "Dedekind",
-        "Dedekind zeta"
-      ]
+     "id": "extended-riemann-hypothesis",
+     "name": "ExtendedRiemannHypothesis",
+     "named_result": "RH, GRH for primitive Dirichlet characters, and ERH for Dedekind zeta functions"
     },
     {
-      "id": "openai-abc-2026",
-      "title": "$abc$ conjecture",
-      "claim_summary": "OpenAI claims: $abc$ over the integers in classical, effective and optimal forms, higher $abc$, and the four-term exception (family 383, as described on Sutherland's page).",
-      "lab": "OpenAI",
-      "lab_id": "openai",
-      "authors": [],
-      "ai_role": {
-        "primary": "ai_discovered_proof",
-        "secondary": [],
-        "source_id": "openai-math-repository",
-        "note": "Repository-level primary text, re-read 2026-12-16: the repository 'contains mathematical manuscripts and supporting proof artifacts produced by an unnamed internal OpenAI model'; 'the vast majority of results were obtained with the same procedure using an unreleased internal OpenAI model' posed about 4,000 problems. Per-manuscript procedure for this claim is not individually stated, and the README names exceptions (a zero-free region for the Riemann zeta function and Hodge Conjecture for CM abelian varieties); classification rests on the repository-level statement and should be confirmed per manuscript."
-      },
-      "proof_assistant": "Lean",
-      "result_class": "research",
-      "release_id": "openai-2026-12-12-manuscripts",
-      "targets_landmark_id": null,
-      "fields": [
-        "number-theory"
-      ],
-      "secondary_fields": [
-        "algebraic-geometry"
-      ],
-      "position": {
-        "x": 325,
-        "y": 260,
-        "placed_by": "hand",
-        "note": "Number theory, toward algebraic geometry border (Diophantine)."
-      },
-      "artifact": {
-        "repository": "https://github.com/openai/math",
-        "public": true,
-        "access_note": null,
-        "family": "383",
-        "commit": "d8a83e95f2784780115951f4e26343f0de305676"
-      },
-      "challenges": [
-        {
-          "id": "classical-abc",
-          "name": "ClassicalABC",
-          "named_result": "$abc$ conjecture, classical form"
-        },
-        {
-          "id": "effective-abc",
-          "name": "EffectiveABC",
-          "named_result": "Effective / explicit $abc$"
-        },
-        {
-          "id": "sharp-higher-abc",
-          "name": "SharpHigherABC",
-          "named_result": "Higher $abc$"
-        },
-        {
-          "id": "minimal-four-term-exception",
-          "name": "MinimalFourTermException",
-          "named_result": "Four-term exceptional locus"
-        }
-      ],
-      "resources": [
-        {
-          "kind": "repository",
-          "label": "openai/math",
-          "url": "https://github.com/openai/math"
-        },
-        {
-          "kind": "repository",
-          "label": "Scope document docs/383.md (pinned)",
-          "url": "https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/docs/383.md"
-        },
-        {
-          "kind": "checker_page",
-          "label": "Andrew Sutherland — $abc$ verification status",
-          "url": "https://math.mit.edu/~drew/abc/"
-        }
-      ],
-      "settlement_requirements": [
-        {
-          "id": "abc-statement",
-          "track": "statement_match",
-          "requirement": "Expert statement-fidelity review beyond the ClassicalABC Formal Conjectures source-text match: EffectiveABC, SharpHigherABC and MinimalFourTermException, and whether the challenge statements say what the papers claim.",
-          "basis": "Recorded checker caveat and track definition (spec §4.8).",
-          "source_id": "sutherland-abc-page",
-          "recorded_at": "2026-12-16",
-          "satisfied_by_event_id": null
-        },
-        {
-          "id": "abc-peer-review",
-          "track": "peer_review",
-          "requirement": "A journal or equivalent expert peer-review record. None found in the sources checked through 2026-12-22.",
-          "basis": "Track definition; absence in sources checked, not proof none exists.",
-          "source_id": "sutherland-abc-page",
-          "recorded_at": "2026-12-16",
-          "satisfied_by_event_id": null
-        }
-      ],
-      "statement_view": {
-        "ordinary_statement": "For every positive real $\\varepsilon$, only finitely many coprime positive triples $a+b=c$ satisfy $c > \\operatorname{rad}(abc)^{1+\\varepsilon}$.",
-        "ordinary_kind": "paraphrase of the challenge file docstring",
-        "formal_text": "theorem abc (ε : ℝ) (hε : 0 < ε) :\n    {(a, b, c) : ℕ × ℕ × ℕ | 0 < a ∧ 0 < b ∧ 0 < c ∧ ({a, b, c} : Set ℕ).Pairwise Nat.Coprime ∧\n    a + b = c ∧ (radical <| a * b * c : ℝ)^(1 + ε) < c}.Finite",
-        "declaration": "OAI.NumberTheory.ABC.abc",
-        "file": "lean/ComparatorChallenges/ClassicalABC.lean",
-        "repository": "https://github.com/openai/math",
-        "commit": "d8a83e95f2784780115951f4e26343f0de305676",
-        "url": "https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/ComparatorChallenges/ClassicalABC.lean#L46-L66",
-        "proof_assistant": "Lean v4.34.1",
-        "captured_at": "2026-12-16T22:05:00-05:00",
-        "note": "ClassicalABC only; radical/quality definitions and variants in the pinned file. Challenge file uses sorry in place of proofs."
-      },
-      "entered": {
-        "approved_by": "aaron",
-        "approved_at": "2026-12-16",
-        "inclusion_note": "Audited claim; included in local v0 with the audited claims (spec §3.1.1, §10.1)."
-      },
-      "node_glyph": "$a{+}b{=}c$"
-    },
-    {
-      "id": "openai-schanuel-2026",
-      "title": "Schanuel's conjecture",
-      "claim_summary": "OpenAI claims: complex Schanuel, algebraic independence of $e$ and $\\pi$, $e^{e}$, four exponentials, and complex logarithms (family 382, as described on Sutherland's page); nine listed challenges.",
-      "lab": "OpenAI",
-      "lab_id": "openai",
-      "authors": [],
-      "ai_role": {
-        "primary": "ai_discovered_proof",
-        "secondary": [],
-        "source_id": "openai-math-repository",
-        "note": "Repository-level primary text, re-read 2026-12-16: the repository 'contains mathematical manuscripts and supporting proof artifacts produced by an unnamed internal OpenAI model'; 'the vast majority of results were obtained with the same procedure using an unreleased internal OpenAI model' posed about 4,000 problems. Per-manuscript procedure for this claim is not individually stated, and the README names exceptions (a zero-free region for the Riemann zeta function and Hodge Conjecture for CM abelian varieties); classification rests on the repository-level statement and should be confirmed per manuscript."
-      },
-      "proof_assistant": "Lean",
-      "result_class": "research",
-      "release_id": "openai-2026-12-12-manuscripts",
-      "targets_landmark_id": null,
-      "fields": [
-        "number-theory"
-      ],
-      "secondary_fields": [],
-      "position": {
-        "x": 165,
-        "y": 340,
-        "placed_by": "hand",
-        "note": "Number theory; transcendence theory (tag, not a drawn territory in v0)."
-      },
-      "artifact": {
-        "repository": "https://github.com/openai/math",
-        "public": true,
-        "access_note": null,
-        "family": "382",
-        "commit": "0a7d702ba75db81ba09de7600adeefcd637588c1"
-      },
-      "challenges": [
-        {
-          "id": "schanuel",
-          "name": "Schanuel",
-          "named_result": "Schanuel's conjecture"
-        },
-        {
-          "id": "schanuel-discrepancies",
-          "name": "SchanuelDiscrepancies",
-          "named_result": "Exponential discrepancies"
-        },
-        {
-          "id": "algebraic-independence-e-pi",
-          "name": "AlgebraicIndependenceEPi",
-          "named_result": "Algebraic independence of $e$ and $\\pi$"
-        },
-        {
-          "id": "algebraic-independence-exp-pi",
-          "name": "AlgebraicIndependenceExpPi",
-          "named_result": "Algebraic independence involving $e^{\\beta}$ and $\\pi$"
-        },
-        {
-          "id": "transcendental-exp-exp",
-          "name": "TranscendentalExpExp",
-          "named_result": "Transcendence of $e^{e}$"
-        },
-        {
-          "id": "exponential-powers",
-          "name": "ExponentialPowers",
-          "named_result": "Exponential powers"
-        },
-        {
-          "id": "four-exponentials",
-          "name": "FourExponentials",
-          "named_result": "Four exponentials conjecture"
-        },
-        {
-          "id": "complex-four-exponentials",
-          "name": "ComplexFourExponentials",
-          "named_result": "Strong complex four exponentials"
-        },
-        {
-          "id": "complex-logarithms",
-          "name": "ComplexLogarithms",
-          "named_result": "Algebraic independence of complex logarithms"
-        }
-      ],
-      "resources": [
-        {
-          "kind": "repository",
-          "label": "openai/math",
-          "url": "https://github.com/openai/math"
-        },
-        {
-          "kind": "repository",
-          "label": "Scope document docs/382.md (pinned)",
-          "url": "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/docs/382.md"
-        },
-        {
-          "kind": "checker_page",
-          "label": "Andrew Sutherland — Schanuel verification status",
-          "url": "https://math.mit.edu/~drew/schanuel/"
-        }
-      ],
-      "settlement_requirements": [
-        {
-          "id": "schanuel-formal",
-          "track": "formal_check",
-          "requirement": "A completed Lean-kernel whole-closure replay, or a primary checker account of why the completed lean4lean replay is sufficient for the stated scope.",
-          "basis": "Gap named by the recorded checker event.",
-          "source_id": "sutherland-schanuel-page",
-          "recorded_at": "2026-12-16",
-          "satisfied_by_event_id": null
-        },
-        {
-          "id": "schanuel-statement",
-          "track": "statement_match",
-          "requirement": "Expert hand review beyond Formal Conjectures source-text matches (main challenge plus AlgebraicIndependenceEPi, TranscendentalExpExp, FourExponentials annotated), including remaining challenges and whether challenge statements say what the papers claim.",
-          "basis": "Recorded checker caveat and track definition (spec §4.8).",
-          "source_id": "sutherland-schanuel-page",
-          "recorded_at": "2026-12-16",
-          "satisfied_by_event_id": null
-        },
-        {
-          "id": "schanuel-peer-review",
-          "track": "peer_review",
-          "requirement": "A journal or equivalent expert peer-review record. None found in the sources checked through 2026-12-22.",
-          "basis": "Track definition; absence in sources checked, not proof none exists.",
-          "source_id": "sutherland-schanuel-page",
-          "recorded_at": "2026-12-16",
-          "satisfied_by_event_id": null
-        }
-      ],
-      "statement_view": {
-        "ordinary_statement": "Given $n$ complex numbers linearly independent over $\\mathbb{Q}$, the field they generate with their exponentials has transcendence degree at least $n$ over $\\mathbb{Q}$.",
-        "ordinary_kind": "paraphrase of the challenge file docstring",
-        "formal_text": "theorem schanuel (n : ℕ) (z : Fin n → ℂ) (h : LinearIndependent ℚ z) :\n    n ≤ Algebra.trdeg ℚ (adjoin ℚ (Set.range z ∪ Set.range (cexp ∘ z)))",
-        "declaration": "OAI.NumberTheory.Transcendence.schanuel",
-        "file": "lean/ComparatorChallenges/Schanuel.lean",
-        "repository": "https://github.com/openai/math",
-        "commit": "0a7d702ba75db81ba09de7600adeefcd637588c1",
-        "url": "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/ComparatorChallenges/Schanuel.lean#L40-L41",
-        "proof_assistant": "Lean v4.34.1",
-        "captured_at": "2026-12-16T22:05:00-05:00",
-        "note": "Main challenge only. Challenge file uses sorry in place of proofs."
-      },
-      "entered": {
-        "approved_by": "aaron",
-        "approved_at": "2026-12-16",
-        "inclusion_note": "Audited claim; included in local v0 with the audited claims (spec §3.1.1, §10.1)."
-      },
-      "node_glyph": "$e^{z}$"
-    },
-    {
-      "id": "equational-theories-2025",
-      "title": "Equational Theories Project",
-      "claim_summary": "Classical automation, not AI discovery: a human collaboration using automated theorem provers determined all 22,028,942 implications between 4,694 magma laws of order at most $4$.",
-      "lab": "ETP",
-      "lab_id": "equational-theories-project",
-      "authors": [],
-      "ai_role": {
-        "primary": "classical_automation",
-        "secondary": [],
-        "source_id": "etp-paper",
-        "note": "Paper: extensive automated theorem provers; modern LLMs used only in a fairly limited fashion (interfaces, some code completion). Never label this AI discovery."
-      },
-      "proof_assistant": "Lean",
-      "result_class": "research",
-      "release_id": null,
-      "targets_landmark_id": null,
-      "fields": [
-        "universal-algebra-logic"
-      ],
-      "secondary_fields": [
-        "algebra"
-      ],
-      "position": {
-        "x": 400,
-        "y": 482,
-        "placed_by": "hand",
-        "note": "Universal algebra / logic territory."
-      },
-      "artifact": {
-        "repository": "https://teorth.github.io/equational_theories/",
-        "public": true,
-        "access_note": "Project site linked from the paper; no commit pinned in this audit."
-      },
-      "challenges": [
-        {
-          "id": "implication-graph",
-          "name": "Implication graph",
-          "named_result": "All implications between 4,694 magma laws of order at most $4$"
-        }
-      ],
-      "resources": [
-        {
-          "kind": "manuscript",
-          "label": "Project paper, arXiv:2512.07087v2",
-          "url": "https://arxiv.org/abs/2512.07087v2"
-        },
-        {
-          "kind": "repository",
-          "label": "Project site",
-          "url": "https://teorth.github.io/equational_theories/"
-        }
-      ],
-      "settlement_requirements": [
-        {
-          "id": "etp-formal",
-          "track": "formal_check",
-          "requirement": "An end-to-end Lean theorem, or independent audit of the external transitivity and duality extension from the Lean generating set to the full graph.",
-          "basis": "Paper states the extension is currently done by programs external to Lean.",
-          "source_id": "etp-paper",
-          "recorded_at": "2026-12-17",
-          "satisfied_by_event_id": null
-        },
-        {
-          "id": "etp-statement",
-          "track": "statement_match",
-          "requirement": "Independent statement-match review of the custom magma class and generated law definitions against the paper's definitions. None audited here.",
-          "basis": "Track definition; project self-description is not an independent review.",
-          "source_id": "etp-paper",
-          "recorded_at": "2026-12-17",
-          "satisfied_by_event_id": null
-        },
-        {
-          "id": "etp-peer",
-          "track": "peer_review",
-          "requirement": "A journal or equivalent record. arXiv v2 has no journal reference or DOI in the record checked 2026-12-17.",
-          "basis": "arXiv connector record checked 2026-12-17; absence, not proof none exists.",
-          "source_id": "etp-paper",
-          "recorded_at": "2026-12-17",
-          "satisfied_by_event_id": null
-        }
-      ],
-      "statement_view": {
-        "ordinary_statement": "For every pair of the 4,694 equational laws of order at most $4$, determine whether $E \\models E'$ for magmas $(M,\\diamond)$.",
-        "ordinary_kind": "paraphrase of the project paper; no formal text shown because no commit was pinned in this audit"
-      },
-      "human_proof": {
-        "label": "Human + blueprint",
-        "note": "Human-generated and automated proofs, with a human-readable blueprint (project paper)."
-      },
-      "entered": {
-        "approved_by": "aaron",
-        "approved_at": "2026-12-17",
-        "inclusion_note": "Editorial decision, 2026-12-17: classical automation is in scope, labelled honestly."
-      },
-      "node_glyph": "$\\diamond$",
-      "search_aliases": [
-        "ETP"
-      ]
-    },
-    {
-      "id": "openai-beal-2026",
-      "title": "Beal's conjecture",
-      "claim_summary": "OpenAI claims: Beal's conjecture — if $x^i + y^j = z^k$ in positive integers with $i, j, k \\geq 3$, then $x$, $y$ and $z$ have a common prime divisor (family 385, as described on Sutherland's page). The family has four manuscripts; equal exponents give Fermat's Last Theorem.",
-      "lab": "OpenAI",
-      "lab_id": "openai",
-      "authors": [],
-      "ai_role": {
-        "primary": "ai_discovered_proof",
-        "secondary": [],
-        "source_id": "openai-math-repository",
-        "note": "Repository-level primary text, re-read 2026-12-16: the repository 'contains mathematical manuscripts and supporting proof artifacts produced by an unnamed internal OpenAI model'; 'the vast majority of results were obtained with the same procedure using an unreleased internal OpenAI model' posed about 4,000 problems. Per-manuscript procedure for this claim is not individually stated, and the README names exceptions (a zero-free region for the Riemann zeta function and Hodge Conjecture for CM abelian varieties); classification rests on the repository-level statement and should be confirmed per manuscript."
-      },
-      "proof_assistant": "Lean",
-      "result_class": "research",
-      "release_id": "openai-2026-12-14-manuscripts",
-      "targets_landmark_id": null,
-      "fields": [
-        "number-theory"
-      ],
-      "secondary_fields": [],
-      "position": {
-        "x": 430,
-        "y": 175,
-        "placed_by": "hand",
-        "note": "Number theory; Diophantine equations, near the $abc$ claim."
-      },
-      "artifact": {
-        "repository": "https://github.com/openai/math",
-        "public": true,
-        "access_note": null,
-        "family": "385",
-        "commit": "d8a83e95f2784780115951f4e26343f0de305676"
-      },
-      "challenges": [
-        {
-          "id": "beal",
-          "name": "Beal",
-          "named_result": "Beal's conjecture"
-        }
-      ],
-      "resources": [
-        {
-          "kind": "repository",
-          "label": "openai/math",
-          "url": "https://github.com/openai/math"
-        },
-        {
-          "kind": "repository",
-          "label": "Scope document docs/385.md (pinned)",
-          "url": "https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/docs/385.md"
-        },
-        {
-          "kind": "checker_page",
-          "label": "Andrew Sutherland — Beal verification status",
-          "url": "https://math.mit.edu/~drew/beal/"
-        }
-      ],
-      "settlement_requirements": [
-        {
-          "id": "beal-peer-review",
-          "track": "peer_review",
-          "requirement": "A journal or equivalent expert peer-review record for the written Beal proof. None found in the sources checked through 2026-12-22; the written proof is unreviewed and is a different proof from the Lean one.",
-          "basis": "Track definition; absence in sources checked, not proof none exists.",
-          "source_id": "sutherland-beal-page",
-          "recorded_at": "2026-12-17",
-          "satisfied_by_event_id": null
-        }
-      ],
-      "statement_view": {
-        "ordinary_statement": "If $x^i + y^j = z^k$ in positive integers with $i, j, k \\geq 3$, then $x$, $y$ and $z$ have a common prime divisor.",
-        "ordinary_kind": "paraphrase of the challenge file docstring",
-        "note": "No formal text is displayed: the tracker has not captured the pinned challenge file text for this claim. The challenge statement is recorded as matching the Formal Conjectures source text (see the check event)."
-      },
-      "card_note": "The written (paper) Beal proof is unreviewed, and it is a different proof from the Lean one. The checks recorded here cover the Lean proof only.",
-      "entered": {
-        "approved_by": "aaron",
-        "approved_at": "2026-12-20",
-        "inclusion_note": "Node decision by Aaron, 2026-12-20 (Option B): Beal stands as its own claim beside catalogue family 385, and Fermat sits beside it as a separate quarantined claim. The family record itself still carries no verdict and no promoted claim."
-      },
-      "node_glyph": "$x^i{+}y^j{=}z^k$"
-    },
-    {
-      "id": "openai-fermat-2026",
-      "title": "Fermat's Last Theorem",
-      "claim_summary": "OpenAI claims: Fermat's Last Theorem, deduced in one short Lean module from the claimed Beal proof (family 385, as described on Sutherland's page). The module shares all of that proof's mathematical content and adds nothing independent; the statement is Mathlib's own FermatLastTheorem.",
-      "lab": "OpenAI",
-      "lab_id": "openai",
-      "authors": [],
-      "ai_role": {
-        "primary": "ai_generated_formalization",
-        "secondary": [],
-        "source_id": "openai-math-repository",
-        "note": "The module formalizes the short deduction of Fermat from Beal inside the same release; it is not a formalization of the known human proof of Fermat's Last Theorem, and it is not an independent proof. Repository-level procedure as recorded for the other OpenAI claims; per-manuscript procedure is not individually stated."
-      },
-      "proof_assistant": "Lean",
-      "result_class": "research",
-      "release_id": "openai-2026-12-14-manuscripts",
-      "targets_landmark_id": null,
-      "fields": [
-        "number-theory"
-      ],
-      "secondary_fields": [],
-      "position": {
-        "x": 478,
-        "y": 222,
-        "placed_by": "hand",
-        "note": "Number theory; beside the Beal claim it is deduced from."
-      },
-      "artifact": {
-        "repository": "https://github.com/openai/math",
-        "public": true,
-        "access_note": null,
-        "family": "385",
-        "commit": "d8a83e95f2784780115951f4e26343f0de305676"
-      },
-      "challenges": [
-        {
-          "id": "fermat-last-theorem",
-          "name": "FermatLastTheorem",
-          "named_result": "Fermat's Last Theorem"
-        }
-      ],
-      "resources": [
-        {
-          "kind": "checker_page",
-          "label": "Andrew Sutherland — Beal verification status",
-          "url": "https://math.mit.edu/~drew/beal/"
-        },
-        {
-          "kind": "repository",
-          "label": "openai/math",
-          "url": "https://github.com/openai/math"
-        },
-        {
-          "kind": "repository",
-          "label": "Scope document docs/385.md (pinned)",
-          "url": "https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/docs/385.md"
-        }
-      ],
-      "settlement_requirements": [
-        {
-          "id": "fermat-formal",
-          "track": "formal_check",
-          "requirement": "An independent formal proof of Fermat's Last Theorem that does not rest on the claimed Beal proof — or a settled standing for the Beal claim itself. The existing module only deduces Fermat from that claim, so its passing checks do not settle Fermat.",
-          "basis": "Quarantine audit, 2026-12-17; Aaron's node decision, 2026-12-20.",
-          "source_id": "sutherland-beal-page",
-          "recorded_at": "2026-12-17",
-          "satisfied_by_event_id": null
-        },
-        {
-          "id": "fermat-peer-review",
-          "track": "peer_review",
-          "requirement": "A journal or equivalent expert peer-review record. None found in the sources checked through 2026-12-22 — and the written Beal proof this deduction rests on is itself unreviewed.",
-          "basis": "Track definition; absence in sources checked, not proof none exists.",
-          "source_id": "sutherland-beal-page",
-          "recorded_at": "2026-12-17",
-          "satisfied_by_event_id": null
-        }
-      ],
-      "statement_view": {
-        "ordinary_statement": "There are no positive integers $x$, $y$, $z$ and no integer $n \\geq 3$ with $x^n + y^n = z^n$.",
-        "ordinary_kind": "Mathlib's FermatLastTheorem, as recorded on Sutherland's page",
-        "note": "No formal text is displayed: the tracker has not captured the pinned challenge file text for this claim."
-      },
-      "quarantine_badge": {
-        "label": "Quarantined — deduced from a claim",
-        "note": "Not an independent proof. This result stands or falls with the claimed Beal proof beside it — whose written version is unreviewed and differs from the Lean proof."
-      },
-      "entered": {
-        "approved_by": "aaron",
-        "approved_at": "2026-12-20",
-        "inclusion_note": "Node decision by Aaron, 2026-12-20 (Option B): Fermat gets its own card and graph node, badged quarantined, joined to the Beal claim only by a dashed deduced-from link. It is never shown as proven."
-      },
-      "node_glyph": "$x^n{+}y^n{=}z^n$",
-      "search_aliases": [
-        "FLT",
-        "Fermat's Last Theorem"
-      ]
-    },
-    {
-      "id": "openai-bsd-2026",
-      "title": "Birch and Swinnerton-Dyer rank conjecture",
-      "claim_summary": "OpenAI claims: weak BSD over $\\mathbb{Q}$ (family 386, scope document 386) — for every elliptic curve $E$ over $\\mathbb{Q}$, the $L$-series of $E$ has a meromorphic continuation whose order of vanishing at $s = 1$ equals the rank of $E(\\mathbb{Q})$. The claim as checked is the rank part only; the leading coefficient (the full BSD formula) is not part of it.",
-      "lab": "OpenAI",
-      "lab_id": "openai",
-      "authors": [],
-      "ai_role": {
-        "primary": "ai_discovered_proof",
-        "secondary": [],
-        "source_id": "openai-math-repository",
-        "note": "Repository-level primary text, re-read 2026-12-16 for the December 12 release: the repository 'contains mathematical manuscripts and supporting proof artifacts produced by an unnamed internal OpenAI model'. Per-manuscript procedure for this claim is not individually stated; classification rests on the repository-level statement."
-      },
-      "proof_assistant": "Lean",
-      "result_class": "research",
-      "release_id": "openai-2026-12-19-manuscripts",
-      "targets_landmark_id": null,
-      "fields": [
-        "number-theory"
-      ],
-      "secondary_fields": [
-        "algebraic-geometry"
-      ],
-      "position": {
-        "x": 250,
-        "y": 335,
-        "placed_by": "hand",
-        "note": "Number theory, toward algebraic geometry (elliptic curves); beside family 383."
-      },
-      "artifact": {
-        "repository": "https://github.com/openai/math",
-        "public": true,
-        "access_note": null,
-        "family": "386",
-        "commit": "25d68c071b4859f800ddbe07a3d51f37830104d2"
-      },
-      "challenges": [
-        {
-          "id": "weak-bsd",
-          "name": "WeakBSD",
-          "named_result": "Weak BSD (rank part of Birch and Swinnerton-Dyer) over $\\mathbb{Q}$"
-        }
-      ],
-      "resources": [
-        {
-          "kind": "repository",
-          "label": "openai/math",
-          "url": "https://github.com/openai/math"
-        },
-        {
-          "kind": "repository",
-          "label": "Scope document docs/386.md (pinned)",
-          "url": "https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/docs/386.md"
-        },
-        {
-          "kind": "checker_page",
-          "label": "Andrew Sutherland — BSD verification status",
-          "url": "https://math.mit.edu/~drew/openai-bsd/"
-        }
-      ],
-      "settlement_requirements": [
-        {
-          "id": "bsd-formal",
-          "track": "formal_check",
-          "requirement": "Independent kernel-level check of the WeakBSD challenge export against an independently built challenge.",
-          "basis": "Track definition.",
-          "source_id": "sutherland-bsd-page",
-          "recorded_at": "2026-12-20",
-          "satisfied_by_event_id": "openai-bsd-2026-2026-12-20-sutherland"
-        },
-        {
-          "id": "bsd-statement",
-          "track": "statement_match",
-          "requirement": "Expert statement-fidelity review beyond the Formal Conjectures source-text match: whether Mathlib's definitions (the L-series, meromorphic continuation, order of vanishing, Mordell–Weil rank) say what the paper claims.",
-          "basis": "Recorded checker caveat and track definition (spec §4.8).",
-          "source_id": "sutherland-bsd-page",
-          "recorded_at": "2026-12-20",
-          "satisfied_by_event_id": null
-        },
-        {
-          "id": "bsd-peer-review",
-          "track": "peer_review",
-          "requirement": "A journal or equivalent expert peer-review record. None found in the sources checked through 2026-12-22.",
-          "basis": "Track definition; absence in sources checked, not proof none exists.",
-          "source_id": "sutherland-bsd-page",
-          "recorded_at": "2026-12-20",
-          "satisfied_by_event_id": null
-        }
-      ],
-      "statement_view": {
-        "ordinary_statement": "For every elliptic curve $E$ over the rational numbers, the $L$-function of $E$ continues meromorphically to $s = 1$, and its order of vanishing there equals the rank of the group of rational points on $E$.",
-        "ordinary_kind": "paraphrase of the challenge file definitions",
-        "formal_text": "def WeakBSD : Prop :=\n  ∃ L : ℂ → ℂ, HasMeromorphicContinuation E L ∧ meromorphicOrderAt L 1 = Module.finrank ℤ E.Point\n\ntheorem weakBSD : NumberField.WeakBSD E",
-        "declaration": "WeierstrassCurve.Affine.Rat.weakBSD",
-        "file": "lean/ComparatorChallenges/BSD.lean",
-        "repository": "https://github.com/openai/math",
-        "commit": "25d68c071b4859f800ddbe07a3d51f37830104d2",
-        "url": "https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/ComparatorChallenges/BSD.lean#L46-L57",
-        "proof_assistant": "Lean v4.34.1",
-        "captured_at": "2026-12-20T18:00:00-05:00",
-        "note": "Challenge file is Formal Conjectures' BSD file ('This file was modified', per its header) with everything else removed so it imports only Mathlib; the strong BSD statement was removed from it. Challenge file uses sorry in place of proofs."
-      },
-      "entered": {
-        "approved_by": "muse",
-        "approved_at": "2026-12-21",
-        "inclusion_note": "Entry decision delegated by Aaron to Muse on 2026-12-21 under the five-part gate (primary artifact released; independently checkable in principle; named problem of real standing; at least one lane with recordable sourced content; scope exactly statable). Audit entry: bsd-rank-audit-entry.md, prepared 2026-12-20 in the proof-confirmation record."
-      },
-      "node_glyph": "$L(E,1)$",
-      "search_aliases": [
-        "BSD",
-        "386",
-        "elliptic curve",
-        "elliptic curves"
-      ]
-    },
-    {
-      "id": "granville-abcd-2026",
-      "title": "The $abc\\ldots d$-conjecture and beyond",
-      "claim_summary": "Andrew Granville derives $abc$-type bounds for sums of arbitrarily many terms - Wooley's conjecture in general, and the four-term Browkin-Brzeziński case with best-possible exponent $3$ - from Vojta's conjecture, which the paper takes as proved by OpenAI's December 2026 manuscript and Lean formalization. AxiomProver formalized the paper's results in Lean; that formalization is the authors' own side of the record and has not been independently checked. The paper is unrefereed.",
-      "lab": "Granville",
-      "lab_id": "granville-andrew",
-      "authors": [],
-      "ai_role": {
-        "primary": "human_ai_collaboration",
-        "secondary": [],
-        "source_id": "granville-abcd-paper",
-        "note": "The paper's provenance statement: the questions asked and answered were developed by the author; the mathematical proofs primarily used Claude, with some help from ChatGPT; Lean verification was provided by AxiomMath. Human-led work whose proofs were primarily produced with AI help - not an AI discovery claim, and not a formalization of a pre-existing human proof."
-      },
-      "proof_assistant": "Lean",
-      "result_class": "research",
-      "release_id": null,
-      "targets_landmark_id": null,
-      "fields": [
-        "number-theory"
-      ],
-      "secondary_fields": [],
-      "position": {
-        "x": 172,
-        "y": 282,
-        "placed_by": "hand",
-        "note": "Number theory, beside the BSD node; the claim builds on family 383's Vojta material."
-      },
-      "artifact": {
-        "repository": "https://github.com/AxiomMath/AbcDConjecture",
-        "public": true,
-        "access_note": "Public Lean formalization by AxiomProver (Axiom Math). Its README's account of what it proves is the formalizer's own report; no independent rebuild has been found."
-      },
-      "challenges": [
-        {
-          "id": "axiom-formalization",
-          "name": "AxiomProver formalization",
-          "named_result": "Every numbered result of the paper, plus Theorem V and Inputs A-E (AxiomMath's own report)"
-        }
-      ],
-      "resources": [
-        {
-          "kind": "manuscript",
-          "label": "Paper, Hexagon 2612.06917v1 (PDF)",
-          "url": "https://hexagonmath.org/pdf/2612.06917v1"
-        },
-        {
-          "kind": "repository",
-          "label": "AxiomProver formalization (AxiomMath/AbcDConjecture)",
-          "url": "https://github.com/AxiomMath/AbcDConjecture"
-        }
-      ],
-      "settlement_requirements": [
-        {
-          "id": "granville-formal",
-          "track": "formal_check",
-          "requirement": "An independent rebuild or kernel-level check of AxiomProver's formalization by someone other than AxiomMath. The only formal evidence on record is AxiomProver's own formalization and AxiomMath's own report that the main results depend only on propext, Classical.choice and Quot.sound.",
-          "basis": "Track definition; a formalizer's own report is not an independent check.",
-          "source_id": "axiom-abcd-repository",
-          "recorded_at": "2026-12-26",
-          "satisfied_by_event_id": null
-        },
-        {
-          "id": "granville-statement",
-          "track": "statement_match",
-          "requirement": "Independent statement-fidelity review of AxiomProver's formalized statements against the paper's theorems. The paper's own §10 assesses OpenAI's Vojta statement, not Granville's statements.",
-          "basis": "Track definition.",
-          "source_id": "granville-abcd-paper",
-          "recorded_at": "2026-12-26",
-          "satisfied_by_event_id": null
-        },
-        {
-          "id": "granville-peer-review",
-          "track": "peer_review",
-          "requirement": "A journal or equivalent expert peer-review record. None found in the sources checked through 2026-12-26; the paper is an unrefereed Hexagon preprint.",
-          "basis": "Track definition; absence in sources checked, not proof none exists.",
-          "source_id": "granville-abcd-paper",
-          "recorded_at": "2026-12-26",
-          "satisfied_by_event_id": null
-        }
-      ],
-      "statement_view": {
-        "ordinary_statement": "Fix an integer $n \\ge 2$ and $\\varepsilon \\in (0,1)$. There exists a nonzero homogeneous polynomial $P \\in \\mathbb{Z}[x_1,\\ldots,x_n]$ such that if $a_0 + a_1 + \\cdots + a_n = 0$ in nonzero integers with $\\gcd(a_0,\\ldots,a_n) = 1$ and $P(a_1,\\ldots,a_n) \\ne 0$, then each $|a_i|$ is at most a constant depending on $n$ and $\\varepsilon$ times $\\big(\\prod_{p \\mid a_0 \\cdots a_n} p\\big)^{1+\\varepsilon}$.",
-        "ordinary_kind": "The paper's central theorem (its Theorem 3), following the abstract of Hexagon 2612.06917v1; no formal text is shown because the tracker has not audited AxiomProver's formalized statements."
-      },
-      "entered": {
-        "approved_by": "aaron",
-        "approved_at": "2026-12-26",
-        "inclusion_note": "Entered on Aaron's direct instruction (2026-12-26) as a monitored claim. The five-part gate's recordable-content test is not yet met - the only formal evidence is the formalizer's own report, with no independent check - so every track starts unverified and the entry records what would settle each one."
-      },
-      "node_glyph": "$abc\\ldots d$",
-      "search_aliases": [
-        "Granville",
-        "abcd",
-        "Wooley"
-      ]
-    },
-    {
-      "id": "openai-full-bsd-2026",
-      "title": "The Birch and Swinnerton-Dyer conjecture in full",
-      "claim_summary": "OpenAI's December 25 manuscripts claim the complete Birch and Swinnerton-Dyer formula - rank and leading coefficient together - for every abelian variety over a number field, with strong BSD for elliptic curves over $\\mathbb{Q}$: the leading coefficient the December 19 rank claim left undetermined. Andrew Sutherland's independent check is now complete: all $88$ checks passed, none rejected - $2$ challenges on the published commit, and $9$ on that commit with two proof-only author patches applied (no challenge file changed; on the published commit Lean's own kernel could not finish checking those nine exports, a memory limit, not a rejection). Whether the formal statements say what the papers claim is still unassessed by a human expert, and there is no peer review.",
-      "lab": "OpenAI",
-      "lab_id": "openai",
-      "authors": [],
-      "ai_role": {
-        "primary": "ai_discovered_proof",
-        "secondary": [],
-        "source_id": "openai-math-repository",
-        "note": "Repository-level classification for the December 25 release (family 387): eight manuscripts with Lean formalizations; scope document lean/docs/387.md at commit 0364b3e, read directly 2026-12-27."
-      },
-      "proof_assistant": "Lean",
-      "result_class": "research",
-      "release_id": "openai-2026-12-25-manuscripts",
-      "targets_landmark_id": null,
-      "fields": [
-        "number-theory"
-      ],
-      "secondary_fields": [
-        "algebraic-geometry"
-      ],
-      "position": {
-        "x": 336,
-        "y": 300,
-        "placed_by": "hand",
-        "note": "Number theory, beside the BSD rank node; the full formula extends the December 19 rank claim."
-      },
-      "artifact": {
-        "repository": "https://github.com/openai/math",
-        "public": true,
-        "access_note": "Family 387 at commit 0364b3e06d1c3b91010358658966a9ae79491f15 (merge of PR #11, 2026-12-27). Scope document lean/docs/387.md; eleven Comparator challenges under lean/ComparatorChallenges/."
-      },
-      "challenges": [
-        {
-          "id": "number-field-bsd",
-          "name": "NumberFieldBSD",
-          "named_result": "The Birch and Swinnerton-Dyer conjecture for every abelian variety over a number field: the rank is the order of vanishing of the Hasse-Weil $L$-function at $1$, the Tate-Shafarevich group is finite, and the leading coefficient is given by the BSD formula"
-        },
-        {
-          "id": "abelian-variety-l-function-nonvanishing",
-          "name": "AbelianVarietyLFunctionNonvanishing",
-          "named_result": "The Hasse-Weil $L$-function of an abelian variety over a number field exists and is nonzero for $\\mathrm{Re}(s) > 1$"
-        },
-        {
-          "id": "strong-bsd",
-          "name": "StrongBSD",
-          "named_result": "The BSD formula for elliptic curves over $\\mathbb{Q}$, for any global minimal Weierstrass equation"
-        },
-        {
-          "id": "fc-strong-bsd",
-          "name": "FCStrongBSD",
-          "named_result": "The BSD formula for elliptic curves over $\\mathbb{Q}$, in the formulation of Formal Conjectures (finite generation of the rational points taken as a hypothesis)"
-        },
-        {
-          "id": "elliptic-curve-riemann-hypothesis",
-          "name": "EllipticCurveRiemannHypothesis",
-          "named_result": "The Riemann hypothesis for elliptic curves over $\\mathbb{Q}$: every zero of the completed $L$-function has real part $1$"
-        },
-        {
-          "id": "conjugate-eigenform-ranks",
-          "name": "ConjugateEigenformRanks",
-          "named_result": "All Galois conjugates of a normalized weight-two cuspidal eigenform have the same analytic rank"
-        },
-        {
-          "id": "equivariant-bsd-rank",
-          "name": "EquivariantBSDRank",
-          "named_result": "The order of vanishing at $s = 1$ of the $L$-function twisted by an Artin representation is the multiplicity of the representation in the complexified Mordell-Weil group - the order only, not the twisted leading coefficient"
-        },
-        {
-          "id": "sato-tate",
-          "name": "SatoTate",
-          "named_result": "Sato-Tate equidistribution for abelian varieties over number fields"
-        },
-        {
-          "id": "monodromy-independence",
-          "name": "MonodromyIndependence",
-          "named_result": "Independence of $\\ell$ for connected monodromy groups, and compatibility of abelian parts"
-        },
-        {
-          "id": "prescribed-sha",
-          "name": "PrescribedSha",
-          "named_result": "Every finite abelian $p$-group is the $p$-primary part of the Tate-Shafarevich group of an abelian variety over $\\mathbb{Q}$"
-        },
-        {
-          "id": "kato-main-conjecture",
-          "name": "KatoMainConjecture",
-          "named_result": "The cyclotomic length formula for zeta classes characterized by their periods, at height-one primes not containing $2$; identifying those classes with Kato's original classes uses comparison results outside Lean"
-        }
-      ],
-      "resources": [
-        {
-          "kind": "repository",
-          "label": "openai/math at the family 387 commit",
-          "url": "https://github.com/openai/math/tree/0364b3e06d1c3b91010358658966a9ae79491f15"
-        },
-        {
-          "kind": "checker_page",
-          "label": "Sutherland's verification page for the full-BSD proofs",
-          "url": "https://math.mit.edu/~drew/full-bsd/"
-        },
-        {
-          "kind": "checker_page",
-          "label": "Rubinstein's verification page for the strong-BSD proofs",
-          "url": "https://mrubinst.github.io/openai-bsd-lean-check/"
-        }
-      ],
-      "settlement_requirements": [
-        {
-          "id": "full-bsd-formal",
-          "track": "formal_check",
-          "requirement": "Completion of an independent check of all eleven challenges.",
-          "basis": "Track definition; satisfied by Sutherland's completed run of 2026-12-29, on the patched scope recorded in that event.",
-          "source_id": "sutherland-full-bsd-page",
-          "recorded_at": "2026-12-27",
-          "satisfied_by_event_id": "openai-full-bsd-2026-2026-12-29-sutherland-complete"
-        },
-        {
-          "id": "full-bsd-statement",
-          "track": "statement_match",
-          "requirement": "Independent statement-fidelity assessment of the eleven challenge statements against the eight papers. Sutherland's page states the checks cover OpenAI's challenge files only and do not answer whether they say what the scope document and papers claim; no such assessment found.",
-          "basis": "Track definition; the checker's own disclaimer.",
-          "source_id": "openai-387-scope",
-          "recorded_at": "2026-12-27",
-          "satisfied_by_event_id": null
-        },
-        {
-          "id": "full-bsd-peer-review",
-          "track": "peer_review",
-          "requirement": "A journal or equivalent expert peer-review record. None found in the sources checked through 2026-12-27; the manuscripts are unrefereed repository preprints.",
-          "basis": "Track definition; absence in sources checked, not proof none exists.",
-          "source_id": "openai-math-repository",
-          "recorded_at": "2026-12-27",
-          "satisfied_by_event_id": null
-        }
-      ],
-      "statement_view": {
-        "ordinary_statement": "For every abelian variety $A$ over a number field $K$, the Hasse-Weil $L$-function is nonzero for $\\mathrm{Re}(s) > 1$ and extends holomorphically to a neighbourhood of $1$. Its order of vanishing at $1$ is the rank of $A(K)$, and its leading Taylor coefficient is the positive value given by the Birch and Swinnerton-Dyer formula: the product of the period, the regulator, the order of the finite Tate-Shafarevich group and the Tamagawa numbers, divided by the product of the rational torsion orders of $A$ and its dual.",
-        "ordinary_kind": "The main theorem as stated in the release's scope document (lean/docs/387.md at commit 0364b3e)",
-        "formal_text": "/-- Strong BSD for an abelian variety over a number field. All choices of\narithmetic data give the same positive leading coefficient. -/\ntheorem birchSwinnertonDyer (A : Points K) (hA : A.IsAV) :\n    Module.Finite ℤ A.rational ∧ (∀ C, Finite (Sha A C)) ∧\n    Nonempty (Arithmetic A) ∧ (∃ L, IsHasseWeilLFunction A L) ∧\n    ∃ c : ℝ, 0 < c ∧ (∀ X : Arithmetic A, X.B = c) ∧\n      ∀ L, IsHasseWeilLFunction A L →\n        analyticOrderAt L 1 = A.rank ∧ iteratedDeriv A.rank L 1 / A.rank.factorial = (c : ℂ) := by\n  sorry",
-        "declaration": "OAI.AlgebraicGeometry.AbelianVariety.birchSwinnertonDyer",
-        "file": "lean/ComparatorChallenges/NumberFieldBSD.lean",
-        "repository": "https://github.com/openai/math",
-        "commit": "0364b3e06d1c3b91010358658966a9ae79491f15",
-        "url": "https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/NumberFieldBSD.lean",
-        "proof_assistant": "Lean",
-        "captured_at": "2026-12-27",
-        "note": "The challenge file's own statement, shown verbatim; the challenge ends in sorry, as a Comparator challenge does - solutions are checked against it. No independent assessment of whether it says what the papers claim exists: Sutherland's page states his checks do not answer that question."
-      },
-      "entered": {
-        "approved_by": "muse",
-        "approved_at": "2026-12-27",
-        "inclusion_note": "Qualifies under the five-part gate (Aaron's delegated entry rule, 2026-12-21): a primary artifact is released (eight papers and eleven Comparator statements at a pinned commit); it is independently checkable and is in fact being checked; the problem is of the first standing - the full BSD formula, including the leading coefficient the December 19 claim left open; the formal lane has recordable, sourced content on day one (Sutherland's in-progress run); and the scope is exactly statable, including its limits. The nightly run's entry lane was blocked by a stale checkout; the entry was completed the same night from the tracker's fresh working copy."
-      },
-      "node_glyph": "$L^{*}(A,1)$",
-      "search_aliases": [
-        "full BSD",
-        "strong BSD",
-        "abelian variety",
-        "387"
-      ]
-    },
-    {
-      "id": "constantterm-gln-langlands-2026",
-      "title": "Langlands reciprocity for $\\mathrm{GL}_n$ over number fields",
-      "claim_summary": "An anonymous GitHub account, constantterm, posted a Lean library of $129{,}496$ files and $18{,}164{,}373$ lines claiming Langlands reciprocity for $\\mathrm{GL}_n$ over number fields, the Ramanujan and Selberg conjectures, the grand Riemann hypothesis, automorphy for motives and Fontaine-Mazur for abelian varieties, all stated in a single challenge file with no accompanying paper. Andrew Sutherland's independent check stands at $6$ of $8$ checks passed and none rejected; the two con-ron checks gave no verdict because the export is too large for that checker. Whether the challenge file's $37{,}779$ lines of author-written definitions say what the named conjectures say is unassessed, and there is no peer review.",
-      "lab": "Anonymous",
-      "lab_id": "constantterm-anonymous",
-      "authors": [],
-      "ai_role": {
-        "primary": "unclassified",
-        "secondary": [],
-        "source_id": null,
-        "note": "The repository names no author and no model: the README is signed 'anonymous' and states no provenance. Secondary reporting (Scientific American, 2026-12-29) says the author used artificial intelligence, and a single comment in the sources names Alpoge, an anonymous collaborator and Claude in connection with an underlying construction; neither establishes who produced this library, so the role is recorded as unclassified rather than guessed."
-      },
-      "proof_assistant": "Lean",
-      "result_class": "research",
-      "release_id": null,
-      "targets_landmark_id": null,
-      "fields": [
-        "number-theory"
-      ],
-      "secondary_fields": [
-        "algebraic-geometry"
-      ],
-      "position": {
-        "x": 255,
-        "y": 195,
-        "placed_by": "hand",
-        "note": "Number theory, between the Extended Riemann and $abc$ nodes; the claim's grand Riemann hypothesis component neighbours the Extended Riemann claim."
-      },
-      "artifact": {
-        "repository": "https://github.com/constantterm/gln",
-        "public": true,
-        "access_note": "Repository created 2026-12-29T06:10:22Z. The checked sources commit is 2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474 (129,496 Lean files, 18,164,373 lines; Lean v4.34.1, Mathlib at its tag v4.34.1); a README-only commit followed. Challenge.lean (37,779 lines) states the results with sorry in place of proofs, and comparator.json names 3,858 theorems the library must prove with exactly the same statements using only the three standard axioms. There is no paper or proof outline."
-      },
-      "challenges": [
-        {
-          "id": "langlands-reciprocity-gln",
-          "name": "Reciprocity for GLn (Results.galois_to_automorphic, Results.automorphic_to_galois, Results.functoriality_all_representations)",
-          "named_result": "Langlands reciprocity for $\\mathrm{GL}_n$ over number fields, in both directions: suitable Galois representations correspond to cuspidal automorphic representations, with functoriality for all representations"
-        },
-        {
-          "id": "grand-riemann-hypothesis",
-          "name": "Grand Riemann hypothesis (Results.grandRiemann)",
-          "named_result": "The grand Riemann hypothesis: the nontrivial zeros of the standard automorphic $L$-functions, and of products of pairs of them, lie on the critical line, with the Sato-Tate consequences recorded in the same conjunction"
-        },
-        {
-          "id": "ramanujan-selberg",
-          "name": "Ramanujan and Selberg (Results.ramanujan_selberg, Results.ramanujan)",
-          "named_result": "The Ramanujan conjecture and the Selberg eigenvalue conjecture for $\\mathrm{GL}_n$ over number fields"
-        },
-        {
-          "id": "riemann-and-automorphy-for-motives",
-          "name": "Riemann hypothesis and automorphy for motives (Results.riemannForMotives, Results.automorphyOfMotives)",
-          "named_result": "The Riemann hypothesis for motives and automorphy of motives, as conjunctions of the reciprocity, purity and Hasse-Weil components stated in the challenge file"
-        },
-        {
-          "id": "fontaine-mazur-and-maass-quarter",
-          "name": "Fontaine-Mazur and the eigenvalue one quarter (Results.eigenvalueOneQuarter, Results.weights_zero_one_iff_abelian_varieties)",
-          "named_result": "Fontaine-Mazur for abelian varieties and the algebraicity of Maass forms with eigenvalue $1/4$, via the challenge file's eigenvalue-one-quarter and weights-zero-one components"
-        },
-        {
-          "id": "remaining-results-theorems",
-          "name": "Remaining Results theorems",
-          "named_result": "The challenge file's remaining headline theorems, among them the section conjecture, the $p$-curvature theorem, the weight-monodromy theorem and two theorems the author names as definitions (points-are-zeros and shtukas); $29$ headline theorems and $3{,}829$ auxiliary theorems in all"
-        }
-      ],
-      "resources": [
-        {
-          "kind": "repository",
-          "label": "constantterm/gln at the checked sources commit",
-          "url": "https://github.com/constantterm/gln/tree/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474"
-        },
-        {
-          "kind": "checker_page",
-          "label": "Sutherland's verification page for the gln proofs",
-          "url": "https://math.mit.edu/~drew/gln/"
-        }
-      ],
-      "settlement_requirements": [
-        {
-          "id": "gln-formal",
-          "track": "formal_check",
-          "requirement": "Completion of the two outstanding checks: con-ron and con-ron --compare gave no verdict because the $99.7$ GB export exceeds con-ron's capacity; Sutherland's page states that checking the whole export with con-ron needs it split into smaller exports, which has not been done. As of 2026-12-30 the other six checks have passed and nothing has been rejected.",
-          "basis": "Track definition; a run with outstanding no-verdict checks is Partial, not Passed.",
-          "source_id": "sutherland-gln-page",
-          "recorded_at": "2026-12-30",
-          "satisfied_by_event_id": null
-        },
-        {
-          "id": "gln-statement",
-          "track": "statement_match",
-          "requirement": "An expert audit of the $37{,}779$ lines of definitions in Challenge.lean against the classical conjectures they are named for. Sutherland's page states the checks cover the author's challenge file only and do not answer whether its statements say what their names suggest; the challenge defines everything its statements use on top of Mathlib, so the fidelity question lives in those definitions. No such audit found.",
-          "basis": "Track definition; the checker's own disclaimer.",
-          "source_id": "sutherland-gln-page",
-          "recorded_at": "2026-12-30",
-          "satisfied_by_event_id": null
-        },
-        {
-          "id": "gln-peer-review",
-          "track": "peer_review",
-          "requirement": "A journal or equivalent expert peer-review record. None found in the sources checked through 2026-12-30; there is no paper, only the repository and its three-line README.",
-          "basis": "Track definition; absence in sources checked, not proof none exists.",
-          "source_id": "constantterm-gln-repository",
-          "recorded_at": "2026-12-30",
-          "satisfied_by_event_id": null
-        }
-      ],
-      "statement_view": {
-        "ordinary_statement": "For every number field and every $n$, the irreducible $n$-dimensional geometric Galois representations of the number field correspond to the cuspidal algebraic automorphic representations of $\\mathrm{GL}_n$ over that field, with matching local data almost everywhere - together with the consequences the challenge file bundles with reciprocity, among them the Ramanujan and Selberg conjectures and the grand Riemann hypothesis.",
-        "ordinary_kind": "Paraphrase of the repository README's claim list and of the headline theorems on Sutherland's verification page; no formal text is shown because the tracker has not audited the challenge file's $37{,}779$ lines of author-written definitions, on which every statement depends."
-      },
-      "entered": {
-        "approved_by": "muse",
-        "approved_at": "2026-12-30",
-        "inclusion_note": "Qualifies under the five-part gate (Aaron's delegated entry rule, 2026-12-21): a primary artifact is released (the public repository, with Challenge.lean stating 3,858 theorems at a pinned commit); it is independently checkable in principle and is in fact being checked (Sutherland's isolated-machine audit, with the export downloadable for rechecking); the problem is of the first standing (Langlands reciprocity for GLn, the centre of the Langlands program); the formal lane has recordable, sourced content on day two (6 of 8 checks passed, none rejected); and the scope is exactly statable, including what it does not cover - it does not cover the Langlands program for reductive groups beyond GLn, and passing the checks would not by itself establish that the challenge file's definitions capture the classical conjectures."
-      },
-      "node_glyph": "$\\mathrm{GL}_n$",
-      "search_aliases": [
-        "Langlands",
-        "GLn",
-        "constantterm",
-        "gln",
-        "grand Riemann"
-      ]
+     "id": "hecke-artin",
+     "name": "HeckeArtin",
+     "named_result": "Hecke and Artin $L$-functions"
     }
-  ]
+   ],
+   "resources": [
+    {
+     "kind": "repository",
+     "label": "openai/math",
+     "url": "https://github.com/openai/math"
+    },
+    {
+     "kind": "repository",
+     "label": "Scope document docs/384.md (pinned)",
+     "url": "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/docs/384.md"
+    },
+    {
+     "kind": "checker_page",
+     "label": "Andrew Sutherland — ERH verification status",
+     "url": "https://math.mit.edu/~drew/erh/"
+    },
+    {
+     "kind": "statement_review",
+     "label": "Michael Rubinstein — OpenAI ERH Lean Check",
+     "url": "https://mrubinst.github.io/openai-erh-lean-check/"
+    }
+   ],
+   "settlement_requirements": [
+    {
+     "id": "erh-statement",
+     "track": "statement_match",
+     "requirement": "No further statement-match evidence is named as missing in v0: Rubinstein hand-read the statements (2026-12-12) under his stated trust base; his limits stand: assumes Lean kernel soundness and Mathlib definitions mean what they should, and says nothing about the manuscript beyond the main theorem.",
+     "basis": "Recorded checker caveat and track definition (spec §4.8).",
+     "source_id": "rubinstein-erh-page",
+     "recorded_at": "2026-12-16",
+     "satisfied_by_event_id": null
+    },
+    {
+     "id": "erh-peer-review",
+     "track": "peer_review",
+     "requirement": "A journal or equivalent expert peer-review record. None found in the sources checked through 2026-12-22.",
+     "basis": "Track definition; absence in sources checked, not proof none exists.",
+     "source_id": "rubinstein-erh-page",
+     "recorded_at": "2026-12-16",
+     "satisfied_by_event_id": null
+    }
+   ],
+   "statement_view": {
+    "ordinary_statement": "For every number field $K$, all zeros of the Dedekind zeta function in the critical strip $0 < \\operatorname{Re} s < 1$ have real part $\\tfrac12$.",
+    "ordinary_kind": "paraphrase of the challenge file docstring",
+    "formal_text": "def ExtendedRiemannHypothesis (K : Type*) [Field K] [NumberField K] : Prop :=\n  ∀ Z : ℂ → ℂ, IsDedekindZeta K Z → ∀ s : ℂ, 0 < s.re → s.re < 1 → Z s = 0 → s.re = 1 / 2\n\ntheorem extended_riemann_hypothesis (K : Type*) [Field K] [NumberField K] : ExtendedRiemannHypothesis K",
+    "declaration": "OAI.NumberTheory.ERH.extended_riemann_hypothesis",
+    "file": "lean/ComparatorChallenges/ExtendedRiemannHypothesis.lean",
+    "repository": "https://github.com/openai/math",
+    "commit": "0a7d702ba75db81ba09de7600adeefcd637588c1",
+    "url": "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/ComparatorChallenges/ExtendedRiemannHypothesis.lean#L110-L111",
+    "proof_assistant": "Lean v4.34.1",
+    "captured_at": "2026-12-16T22:05:00-05:00",
+    "note": "Short excerpt only; IsDedekindZeta and other definitions are in the pinned file. Challenge file uses sorry in place of proofs."
+   },
+   "entered": {
+    "approved_by": "aaron",
+    "approved_at": "2026-12-16",
+    "inclusion_note": "Audited claim; included in local v0 with the audited claims (spec §3.1.1, §10.1)."
+   },
+   "node_glyph": "$\\zeta$",
+   "search_aliases": [
+    "zeta",
+    "Dedekind",
+    "Dedekind zeta"
+   ]
+  },
+  {
+   "id": "openai-abc-2026",
+   "title": "$abc$ conjecture",
+   "claim_summary": "OpenAI claims: $abc$ over the integers in classical, effective and optimal forms, higher $abc$, and the four-term exception (family 383, as described on Sutherland's page).",
+   "lab": "OpenAI",
+   "lab_id": "openai",
+   "authors": [],
+   "ai_role": {
+    "primary": "ai_discovered_proof",
+    "secondary": [],
+    "source_id": "openai-math-repository",
+    "note": "Repository-level primary text, re-read 2026-12-16: the repository 'contains mathematical manuscripts and supporting proof artifacts produced by an unnamed internal OpenAI model'; 'the vast majority of results were obtained with the same procedure using an unreleased internal OpenAI model' posed about 4,000 problems. Per-manuscript procedure for this claim is not individually stated, and the README names exceptions (a zero-free region for the Riemann zeta function and Hodge Conjecture for CM abelian varieties); classification rests on the repository-level statement and should be confirmed per manuscript."
+   },
+   "proof_assistant": "Lean",
+   "result_class": "research",
+   "release_id": "openai-2026-12-12-manuscripts",
+   "targets_landmark_id": null,
+   "fields": [
+    "number-theory"
+   ],
+   "secondary_fields": [
+    "algebraic-geometry"
+   ],
+   "position": {
+    "x": 325,
+    "y": 260,
+    "placed_by": "hand",
+    "note": "Number theory, toward algebraic geometry border (Diophantine)."
+   },
+   "artifact": {
+    "repository": "https://github.com/openai/math",
+    "public": true,
+    "access_note": null,
+    "family": "383",
+    "commit": "d8a83e95f2784780115951f4e26343f0de305676"
+   },
+   "challenges": [
+    {
+     "id": "classical-abc",
+     "name": "ClassicalABC",
+     "named_result": "$abc$ conjecture, classical form"
+    },
+    {
+     "id": "effective-abc",
+     "name": "EffectiveABC",
+     "named_result": "Effective / explicit $abc$"
+    },
+    {
+     "id": "sharp-higher-abc",
+     "name": "SharpHigherABC",
+     "named_result": "Higher $abc$"
+    },
+    {
+     "id": "minimal-four-term-exception",
+     "name": "MinimalFourTermException",
+     "named_result": "Four-term exceptional locus"
+    }
+   ],
+   "resources": [
+    {
+     "kind": "repository",
+     "label": "openai/math",
+     "url": "https://github.com/openai/math"
+    },
+    {
+     "kind": "repository",
+     "label": "Scope document docs/383.md (pinned)",
+     "url": "https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/docs/383.md"
+    },
+    {
+     "kind": "checker_page",
+     "label": "Andrew Sutherland — $abc$ verification status",
+     "url": "https://math.mit.edu/~drew/abc/"
+    }
+   ],
+   "settlement_requirements": [
+    {
+     "id": "abc-statement",
+     "track": "statement_match",
+     "requirement": "Expert statement-fidelity review beyond the ClassicalABC Formal Conjectures source-text match: EffectiveABC, SharpHigherABC and MinimalFourTermException, and whether the challenge statements say what the papers claim.",
+     "basis": "Recorded checker caveat and track definition (spec §4.8).",
+     "source_id": "sutherland-abc-page",
+     "recorded_at": "2026-12-16",
+     "satisfied_by_event_id": null
+    },
+    {
+     "id": "abc-peer-review",
+     "track": "peer_review",
+     "requirement": "A journal or equivalent expert peer-review record. None found in the sources checked through 2026-12-22.",
+     "basis": "Track definition; absence in sources checked, not proof none exists.",
+     "source_id": "sutherland-abc-page",
+     "recorded_at": "2026-12-16",
+     "satisfied_by_event_id": null
+    }
+   ],
+   "statement_view": {
+    "ordinary_statement": "For every positive real $\\varepsilon$, only finitely many coprime positive triples $a+b=c$ satisfy $c > \\operatorname{rad}(abc)^{1+\\varepsilon}$.",
+    "ordinary_kind": "paraphrase of the challenge file docstring",
+    "formal_text": "theorem abc (ε : ℝ) (hε : 0 < ε) :\n    {(a, b, c) : ℕ × ℕ × ℕ | 0 < a ∧ 0 < b ∧ 0 < c ∧ ({a, b, c} : Set ℕ).Pairwise Nat.Coprime ∧\n    a + b = c ∧ (radical <| a * b * c : ℝ)^(1 + ε) < c}.Finite",
+    "declaration": "OAI.NumberTheory.ABC.abc",
+    "file": "lean/ComparatorChallenges/ClassicalABC.lean",
+    "repository": "https://github.com/openai/math",
+    "commit": "d8a83e95f2784780115951f4e26343f0de305676",
+    "url": "https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/ComparatorChallenges/ClassicalABC.lean#L46-L66",
+    "proof_assistant": "Lean v4.34.1",
+    "captured_at": "2026-12-16T22:05:00-05:00",
+    "note": "ClassicalABC only; radical/quality definitions and variants in the pinned file. Challenge file uses sorry in place of proofs."
+   },
+   "entered": {
+    "approved_by": "aaron",
+    "approved_at": "2026-12-16",
+    "inclusion_note": "Audited claim; included in local v0 with the audited claims (spec §3.1.1, §10.1)."
+   },
+   "node_glyph": "$a{+}b{=}c$"
+  },
+  {
+   "id": "openai-schanuel-2026",
+   "title": "Schanuel's conjecture",
+   "claim_summary": "OpenAI claims: complex Schanuel, algebraic independence of $e$ and $\\pi$, $e^{e}$, four exponentials, and complex logarithms (family 382, as described on Sutherland's page); nine listed challenges.",
+   "lab": "OpenAI",
+   "lab_id": "openai",
+   "authors": [],
+   "ai_role": {
+    "primary": "ai_discovered_proof",
+    "secondary": [],
+    "source_id": "openai-math-repository",
+    "note": "Repository-level primary text, re-read 2026-12-16: the repository 'contains mathematical manuscripts and supporting proof artifacts produced by an unnamed internal OpenAI model'; 'the vast majority of results were obtained with the same procedure using an unreleased internal OpenAI model' posed about 4,000 problems. Per-manuscript procedure for this claim is not individually stated, and the README names exceptions (a zero-free region for the Riemann zeta function and Hodge Conjecture for CM abelian varieties); classification rests on the repository-level statement and should be confirmed per manuscript."
+   },
+   "proof_assistant": "Lean",
+   "result_class": "research",
+   "release_id": "openai-2026-12-12-manuscripts",
+   "targets_landmark_id": null,
+   "fields": [
+    "number-theory"
+   ],
+   "secondary_fields": [],
+   "position": {
+    "x": 165,
+    "y": 340,
+    "placed_by": "hand",
+    "note": "Number theory; transcendence theory (tag, not a drawn territory in v0)."
+   },
+   "artifact": {
+    "repository": "https://github.com/openai/math",
+    "public": true,
+    "access_note": null,
+    "family": "382",
+    "commit": "0a7d702ba75db81ba09de7600adeefcd637588c1"
+   },
+   "challenges": [
+    {
+     "id": "schanuel",
+     "name": "Schanuel",
+     "named_result": "Schanuel's conjecture"
+    },
+    {
+     "id": "schanuel-discrepancies",
+     "name": "SchanuelDiscrepancies",
+     "named_result": "Exponential discrepancies"
+    },
+    {
+     "id": "algebraic-independence-e-pi",
+     "name": "AlgebraicIndependenceEPi",
+     "named_result": "Algebraic independence of $e$ and $\\pi$"
+    },
+    {
+     "id": "algebraic-independence-exp-pi",
+     "name": "AlgebraicIndependenceExpPi",
+     "named_result": "Algebraic independence involving $e^{\\beta}$ and $\\pi$"
+    },
+    {
+     "id": "transcendental-exp-exp",
+     "name": "TranscendentalExpExp",
+     "named_result": "Transcendence of $e^{e}$"
+    },
+    {
+     "id": "exponential-powers",
+     "name": "ExponentialPowers",
+     "named_result": "Exponential powers"
+    },
+    {
+     "id": "four-exponentials",
+     "name": "FourExponentials",
+     "named_result": "Four exponentials conjecture"
+    },
+    {
+     "id": "complex-four-exponentials",
+     "name": "ComplexFourExponentials",
+     "named_result": "Strong complex four exponentials"
+    },
+    {
+     "id": "complex-logarithms",
+     "name": "ComplexLogarithms",
+     "named_result": "Algebraic independence of complex logarithms"
+    }
+   ],
+   "resources": [
+    {
+     "kind": "repository",
+     "label": "openai/math",
+     "url": "https://github.com/openai/math"
+    },
+    {
+     "kind": "repository",
+     "label": "Scope document docs/382.md (pinned)",
+     "url": "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/docs/382.md"
+    },
+    {
+     "kind": "checker_page",
+     "label": "Andrew Sutherland — Schanuel verification status",
+     "url": "https://math.mit.edu/~drew/schanuel/"
+    }
+   ],
+   "settlement_requirements": [
+    {
+     "id": "schanuel-formal",
+     "track": "formal_check",
+     "requirement": "A completed Lean-kernel whole-closure replay, or a primary checker account of why the completed lean4lean replay is sufficient for the stated scope.",
+     "basis": "Gap named by the recorded checker event.",
+     "source_id": "sutherland-schanuel-page",
+     "recorded_at": "2026-12-16",
+     "satisfied_by_event_id": null
+    },
+    {
+     "id": "schanuel-statement",
+     "track": "statement_match",
+     "requirement": "Expert hand review beyond Formal Conjectures source-text matches (main challenge plus AlgebraicIndependenceEPi, TranscendentalExpExp, FourExponentials annotated), including remaining challenges and whether challenge statements say what the papers claim.",
+     "basis": "Recorded checker caveat and track definition (spec §4.8).",
+     "source_id": "sutherland-schanuel-page",
+     "recorded_at": "2026-12-16",
+     "satisfied_by_event_id": null
+    },
+    {
+     "id": "schanuel-peer-review",
+     "track": "peer_review",
+     "requirement": "A journal or equivalent expert peer-review record. None found in the sources checked through 2026-12-22.",
+     "basis": "Track definition; absence in sources checked, not proof none exists.",
+     "source_id": "sutherland-schanuel-page",
+     "recorded_at": "2026-12-16",
+     "satisfied_by_event_id": null
+    }
+   ],
+   "statement_view": {
+    "ordinary_statement": "Given $n$ complex numbers linearly independent over $\\mathbb{Q}$, the field they generate with their exponentials has transcendence degree at least $n$ over $\\mathbb{Q}$.",
+    "ordinary_kind": "paraphrase of the challenge file docstring",
+    "formal_text": "theorem schanuel (n : ℕ) (z : Fin n → ℂ) (h : LinearIndependent ℚ z) :\n    n ≤ Algebra.trdeg ℚ (adjoin ℚ (Set.range z ∪ Set.range (cexp ∘ z)))",
+    "declaration": "OAI.NumberTheory.Transcendence.schanuel",
+    "file": "lean/ComparatorChallenges/Schanuel.lean",
+    "repository": "https://github.com/openai/math",
+    "commit": "0a7d702ba75db81ba09de7600adeefcd637588c1",
+    "url": "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/ComparatorChallenges/Schanuel.lean#L40-L41",
+    "proof_assistant": "Lean v4.34.1",
+    "captured_at": "2026-12-16T22:05:00-05:00",
+    "note": "Main challenge only. Challenge file uses sorry in place of proofs."
+   },
+   "entered": {
+    "approved_by": "aaron",
+    "approved_at": "2026-12-16",
+    "inclusion_note": "Audited claim; included in local v0 with the audited claims (spec §3.1.1, §10.1)."
+   },
+   "node_glyph": "$e^{z}$"
+  },
+  {
+   "id": "equational-theories-2025",
+   "title": "Equational Theories Project",
+   "claim_summary": "Classical automation, not AI discovery: a human collaboration using automated theorem provers determined all 22,028,942 implications between 4,694 magma laws of order at most $4$.",
+   "lab": "ETP",
+   "lab_id": "equational-theories-project",
+   "authors": [],
+   "ai_role": {
+    "primary": "classical_automation",
+    "secondary": [],
+    "source_id": "etp-paper",
+    "note": "Paper: extensive automated theorem provers; modern LLMs used only in a fairly limited fashion (interfaces, some code completion). Never label this AI discovery."
+   },
+   "proof_assistant": "Lean",
+   "result_class": "research",
+   "release_id": null,
+   "targets_landmark_id": null,
+   "fields": [
+    "universal-algebra-logic"
+   ],
+   "secondary_fields": [
+    "algebra"
+   ],
+   "position": {
+    "x": 400,
+    "y": 482,
+    "placed_by": "hand",
+    "note": "Universal algebra / logic territory."
+   },
+   "artifact": {
+    "repository": "https://teorth.github.io/equational_theories/",
+    "public": true,
+    "access_note": "Project site linked from the paper; no commit pinned in this audit."
+   },
+   "challenges": [
+    {
+     "id": "implication-graph",
+     "name": "Implication graph",
+     "named_result": "All implications between 4,694 magma laws of order at most $4$"
+    }
+   ],
+   "resources": [
+    {
+     "kind": "manuscript",
+     "label": "Project paper, arXiv:2512.07087v2",
+     "url": "https://arxiv.org/abs/2512.07087v2"
+    },
+    {
+     "kind": "repository",
+     "label": "Project site",
+     "url": "https://teorth.github.io/equational_theories/"
+    }
+   ],
+   "settlement_requirements": [
+    {
+     "id": "etp-formal",
+     "track": "formal_check",
+     "requirement": "An end-to-end Lean theorem, or independent audit of the external transitivity and duality extension from the Lean generating set to the full graph.",
+     "basis": "Paper states the extension is currently done by programs external to Lean.",
+     "source_id": "etp-paper",
+     "recorded_at": "2026-12-17",
+     "satisfied_by_event_id": null
+    },
+    {
+     "id": "etp-statement",
+     "track": "statement_match",
+     "requirement": "Independent statement-match review of the custom magma class and generated law definitions against the paper's definitions. None audited here.",
+     "basis": "Track definition; project self-description is not an independent review.",
+     "source_id": "etp-paper",
+     "recorded_at": "2026-12-17",
+     "satisfied_by_event_id": null
+    },
+    {
+     "id": "etp-peer",
+     "track": "peer_review",
+     "requirement": "A journal or equivalent record. arXiv v2 has no journal reference or DOI in the record checked 2026-12-17.",
+     "basis": "arXiv connector record checked 2026-12-17; absence, not proof none exists.",
+     "source_id": "etp-paper",
+     "recorded_at": "2026-12-17",
+     "satisfied_by_event_id": null
+    }
+   ],
+   "statement_view": {
+    "ordinary_statement": "For every pair of the 4,694 equational laws of order at most $4$, determine whether $E \\models E'$ for magmas $(M,\\diamond)$.",
+    "ordinary_kind": "paraphrase of the project paper; no formal text shown because no commit was pinned in this audit"
+   },
+   "human_proof": {
+    "label": "Human + blueprint",
+    "note": "Human-generated and automated proofs, with a human-readable blueprint (project paper)."
+   },
+   "entered": {
+    "approved_by": "aaron",
+    "approved_at": "2026-12-17",
+    "inclusion_note": "Editorial decision, 2026-12-17: classical automation is in scope, labelled honestly."
+   },
+   "node_glyph": "$\\diamond$",
+   "search_aliases": [
+    "ETP"
+   ]
+  },
+  {
+   "id": "openai-beal-2026",
+   "title": "Beal's conjecture",
+   "claim_summary": "OpenAI claims: Beal's conjecture — if $x^i + y^j = z^k$ in positive integers with $i, j, k \\geq 3$, then $x$, $y$ and $z$ have a common prime divisor (family 385, as described on Sutherland's page). The family has four manuscripts; equal exponents give Fermat's Last Theorem.",
+   "lab": "OpenAI",
+   "lab_id": "openai",
+   "authors": [],
+   "ai_role": {
+    "primary": "ai_discovered_proof",
+    "secondary": [],
+    "source_id": "openai-math-repository",
+    "note": "Repository-level primary text, re-read 2026-12-16: the repository 'contains mathematical manuscripts and supporting proof artifacts produced by an unnamed internal OpenAI model'; 'the vast majority of results were obtained with the same procedure using an unreleased internal OpenAI model' posed about 4,000 problems. Per-manuscript procedure for this claim is not individually stated, and the README names exceptions (a zero-free region for the Riemann zeta function and Hodge Conjecture for CM abelian varieties); classification rests on the repository-level statement and should be confirmed per manuscript."
+   },
+   "proof_assistant": "Lean",
+   "result_class": "research",
+   "release_id": "openai-2026-12-14-manuscripts",
+   "targets_landmark_id": null,
+   "fields": [
+    "number-theory"
+   ],
+   "secondary_fields": [],
+   "position": {
+    "x": 430,
+    "y": 175,
+    "placed_by": "hand",
+    "note": "Number theory; Diophantine equations, near the $abc$ claim."
+   },
+   "artifact": {
+    "repository": "https://github.com/openai/math",
+    "public": true,
+    "access_note": null,
+    "family": "385",
+    "commit": "d8a83e95f2784780115951f4e26343f0de305676"
+   },
+   "challenges": [
+    {
+     "id": "beal",
+     "name": "Beal",
+     "named_result": "Beal's conjecture"
+    }
+   ],
+   "resources": [
+    {
+     "kind": "repository",
+     "label": "openai/math",
+     "url": "https://github.com/openai/math"
+    },
+    {
+     "kind": "repository",
+     "label": "Scope document docs/385.md (pinned)",
+     "url": "https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/docs/385.md"
+    },
+    {
+     "kind": "checker_page",
+     "label": "Andrew Sutherland — Beal verification status",
+     "url": "https://math.mit.edu/~drew/beal/"
+    }
+   ],
+   "settlement_requirements": [
+    {
+     "id": "beal-peer-review",
+     "track": "peer_review",
+     "requirement": "A journal or equivalent expert peer-review record for the written Beal proof. None found in the sources checked through 2026-12-22; the written proof is unreviewed and is a different proof from the Lean one.",
+     "basis": "Track definition; absence in sources checked, not proof none exists.",
+     "source_id": "sutherland-beal-page",
+     "recorded_at": "2026-12-17",
+     "satisfied_by_event_id": null
+    }
+   ],
+   "statement_view": {
+    "ordinary_statement": "If $x^i + y^j = z^k$ in positive integers with $i, j, k \\geq 3$, then $x$, $y$ and $z$ have a common prime divisor.",
+    "ordinary_kind": "paraphrase of the challenge file docstring",
+    "note": "No formal text is displayed: the tracker has not captured the pinned challenge file text for this claim. The challenge statement is recorded as matching the Formal Conjectures source text (see the check event)."
+   },
+   "card_note": "The written (paper) Beal proof is unreviewed, and it is a different proof from the Lean one. The checks recorded here cover the Lean proof only.",
+   "entered": {
+    "approved_by": "aaron",
+    "approved_at": "2026-12-20",
+    "inclusion_note": "Node decision by Aaron, 2026-12-20 (Option B): Beal stands as its own claim beside catalogue family 385, and Fermat sits beside it as a separate quarantined claim. The family record itself still carries no verdict and no promoted claim."
+   },
+   "node_glyph": "$x^i{+}y^j{=}z^k$"
+  },
+  {
+   "id": "openai-fermat-2026",
+   "title": "Fermat's Last Theorem",
+   "claim_summary": "OpenAI claims: Fermat's Last Theorem, deduced in one short Lean module from the claimed Beal proof (family 385, as described on Sutherland's page). The module shares all of that proof's mathematical content and adds nothing independent; the statement is Mathlib's own FermatLastTheorem.",
+   "lab": "OpenAI",
+   "lab_id": "openai",
+   "authors": [],
+   "ai_role": {
+    "primary": "ai_generated_formalization",
+    "secondary": [],
+    "source_id": "openai-math-repository",
+    "note": "The module formalizes the short deduction of Fermat from Beal inside the same release; it is not a formalization of the known human proof of Fermat's Last Theorem, and it is not an independent proof. Repository-level procedure as recorded for the other OpenAI claims; per-manuscript procedure is not individually stated."
+   },
+   "proof_assistant": "Lean",
+   "result_class": "research",
+   "release_id": "openai-2026-12-14-manuscripts",
+   "targets_landmark_id": null,
+   "fields": [
+    "number-theory"
+   ],
+   "secondary_fields": [],
+   "position": {
+    "x": 478,
+    "y": 222,
+    "placed_by": "hand",
+    "note": "Number theory; beside the Beal claim it is deduced from."
+   },
+   "artifact": {
+    "repository": "https://github.com/openai/math",
+    "public": true,
+    "access_note": null,
+    "family": "385",
+    "commit": "d8a83e95f2784780115951f4e26343f0de305676"
+   },
+   "challenges": [
+    {
+     "id": "fermat-last-theorem",
+     "name": "FermatLastTheorem",
+     "named_result": "Fermat's Last Theorem"
+    }
+   ],
+   "resources": [
+    {
+     "kind": "checker_page",
+     "label": "Andrew Sutherland — Beal verification status",
+     "url": "https://math.mit.edu/~drew/beal/"
+    },
+    {
+     "kind": "repository",
+     "label": "openai/math",
+     "url": "https://github.com/openai/math"
+    },
+    {
+     "kind": "repository",
+     "label": "Scope document docs/385.md (pinned)",
+     "url": "https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/docs/385.md"
+    }
+   ],
+   "settlement_requirements": [
+    {
+     "id": "fermat-formal",
+     "track": "formal_check",
+     "requirement": "An independent formal proof of Fermat's Last Theorem that does not rest on the claimed Beal proof — or a settled standing for the Beal claim itself. The existing module only deduces Fermat from that claim, so its passing checks do not settle Fermat.",
+     "basis": "Quarantine audit, 2026-12-17; Aaron's node decision, 2026-12-20.",
+     "source_id": "sutherland-beal-page",
+     "recorded_at": "2026-12-17",
+     "satisfied_by_event_id": null
+    },
+    {
+     "id": "fermat-peer-review",
+     "track": "peer_review",
+     "requirement": "A journal or equivalent expert peer-review record. None found in the sources checked through 2026-12-22 — and the written Beal proof this deduction rests on is itself unreviewed.",
+     "basis": "Track definition; absence in sources checked, not proof none exists.",
+     "source_id": "sutherland-beal-page",
+     "recorded_at": "2026-12-17",
+     "satisfied_by_event_id": null
+    }
+   ],
+   "statement_view": {
+    "ordinary_statement": "There are no positive integers $x$, $y$, $z$ and no integer $n \\geq 3$ with $x^n + y^n = z^n$.",
+    "ordinary_kind": "Mathlib's FermatLastTheorem, as recorded on Sutherland's page",
+    "note": "No formal text is displayed: the tracker has not captured the pinned challenge file text for this claim."
+   },
+   "quarantine_badge": {
+    "label": "Quarantined — deduced from a claim",
+    "note": "Not an independent proof. This result stands or falls with the claimed Beal proof beside it — whose written version is unreviewed and differs from the Lean proof."
+   },
+   "entered": {
+    "approved_by": "aaron",
+    "approved_at": "2026-12-20",
+    "inclusion_note": "Node decision by Aaron, 2026-12-20 (Option B): Fermat gets its own card and graph node, badged quarantined, joined to the Beal claim only by a dashed deduced-from link. It is never shown as proven."
+   },
+   "node_glyph": "$x^n{+}y^n{=}z^n$",
+   "search_aliases": [
+    "FLT",
+    "Fermat's Last Theorem"
+   ]
+  },
+  {
+   "id": "openai-bsd-2026",
+   "title": "Birch and Swinnerton-Dyer rank conjecture",
+   "claim_summary": "OpenAI claims: weak BSD over $\\mathbb{Q}$ (family 386, scope document 386) — for every elliptic curve $E$ over $\\mathbb{Q}$, the $L$-series of $E$ has a meromorphic continuation whose order of vanishing at $s = 1$ equals the rank of $E(\\mathbb{Q})$. The claim as checked is the rank part only; the leading coefficient (the full BSD formula) is not part of it.",
+   "lab": "OpenAI",
+   "lab_id": "openai",
+   "authors": [],
+   "ai_role": {
+    "primary": "ai_discovered_proof",
+    "secondary": [],
+    "source_id": "openai-math-repository",
+    "note": "Repository-level primary text, re-read 2026-12-16 for the December 12 release: the repository 'contains mathematical manuscripts and supporting proof artifacts produced by an unnamed internal OpenAI model'. Per-manuscript procedure for this claim is not individually stated; classification rests on the repository-level statement."
+   },
+   "proof_assistant": "Lean",
+   "result_class": "research",
+   "release_id": "openai-2026-12-19-manuscripts",
+   "targets_landmark_id": null,
+   "fields": [
+    "number-theory"
+   ],
+   "secondary_fields": [
+    "algebraic-geometry"
+   ],
+   "position": {
+    "x": 250,
+    "y": 335,
+    "placed_by": "hand",
+    "note": "Number theory, toward algebraic geometry (elliptic curves); beside family 383."
+   },
+   "artifact": {
+    "repository": "https://github.com/openai/math",
+    "public": true,
+    "access_note": null,
+    "family": "386",
+    "commit": "25d68c071b4859f800ddbe07a3d51f37830104d2"
+   },
+   "challenges": [
+    {
+     "id": "weak-bsd",
+     "name": "WeakBSD",
+     "named_result": "Weak BSD (rank part of Birch and Swinnerton-Dyer) over $\\mathbb{Q}$"
+    }
+   ],
+   "resources": [
+    {
+     "kind": "repository",
+     "label": "openai/math",
+     "url": "https://github.com/openai/math"
+    },
+    {
+     "kind": "repository",
+     "label": "Scope document docs/386.md (pinned)",
+     "url": "https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/docs/386.md"
+    },
+    {
+     "kind": "checker_page",
+     "label": "Andrew Sutherland — BSD verification status",
+     "url": "https://math.mit.edu/~drew/openai-bsd/"
+    }
+   ],
+   "settlement_requirements": [
+    {
+     "id": "bsd-formal",
+     "track": "formal_check",
+     "requirement": "Independent kernel-level check of the WeakBSD challenge export against an independently built challenge.",
+     "basis": "Track definition.",
+     "source_id": "sutherland-bsd-page",
+     "recorded_at": "2026-12-20",
+     "satisfied_by_event_id": "openai-bsd-2026-2026-12-20-sutherland"
+    },
+    {
+     "id": "bsd-statement",
+     "track": "statement_match",
+     "requirement": "Expert statement-fidelity review beyond the Formal Conjectures source-text match: whether Mathlib's definitions (the L-series, meromorphic continuation, order of vanishing, Mordell–Weil rank) say what the paper claims.",
+     "basis": "Recorded checker caveat and track definition (spec §4.8).",
+     "source_id": "sutherland-bsd-page",
+     "recorded_at": "2026-12-20",
+     "satisfied_by_event_id": null
+    },
+    {
+     "id": "bsd-peer-review",
+     "track": "peer_review",
+     "requirement": "A journal or equivalent expert peer-review record. None found in the sources checked through 2026-12-22.",
+     "basis": "Track definition; absence in sources checked, not proof none exists.",
+     "source_id": "sutherland-bsd-page",
+     "recorded_at": "2026-12-20",
+     "satisfied_by_event_id": null
+    }
+   ],
+   "statement_view": {
+    "ordinary_statement": "For every elliptic curve $E$ over the rational numbers, the $L$-function of $E$ continues meromorphically to $s = 1$, and its order of vanishing there equals the rank of the group of rational points on $E$.",
+    "ordinary_kind": "paraphrase of the challenge file definitions",
+    "formal_text": "def WeakBSD : Prop :=\n  ∃ L : ℂ → ℂ, HasMeromorphicContinuation E L ∧ meromorphicOrderAt L 1 = Module.finrank ℤ E.Point\n\ntheorem weakBSD : NumberField.WeakBSD E",
+    "declaration": "WeierstrassCurve.Affine.Rat.weakBSD",
+    "file": "lean/ComparatorChallenges/BSD.lean",
+    "repository": "https://github.com/openai/math",
+    "commit": "25d68c071b4859f800ddbe07a3d51f37830104d2",
+    "url": "https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/ComparatorChallenges/BSD.lean#L46-L57",
+    "proof_assistant": "Lean v4.34.1",
+    "captured_at": "2026-12-20T18:00:00-05:00",
+    "note": "Challenge file is Formal Conjectures' BSD file ('This file was modified', per its header) with everything else removed so it imports only Mathlib; the strong BSD statement was removed from it. Challenge file uses sorry in place of proofs."
+   },
+   "entered": {
+    "approved_by": "muse",
+    "approved_at": "2026-12-21",
+    "inclusion_note": "Entry decision delegated by Aaron to Muse on 2026-12-21 under the five-part gate (primary artifact released; independently checkable in principle; named problem of real standing; at least one lane with recordable sourced content; scope exactly statable). Audit entry: bsd-rank-audit-entry.md, prepared 2026-12-20 in the proof-confirmation record."
+   },
+   "node_glyph": "$L(E,1)$",
+   "search_aliases": [
+    "BSD",
+    "386",
+    "elliptic curve",
+    "elliptic curves"
+   ]
+  },
+  {
+   "id": "granville-abcd-2026",
+   "title": "The $abc\\ldots d$-conjecture and beyond",
+   "claim_summary": "Andrew Granville derives $abc$-type bounds for sums of arbitrarily many terms - Wooley's conjecture in general, and the four-term Browkin-Brzeziński case with best-possible exponent $3$ - from Vojta's conjecture, which the paper takes as proved by OpenAI's December 2026 manuscript and Lean formalization. AxiomProver formalized the paper's results in Lean; that formalization is the authors' own side of the record and has not been independently checked. The paper is unrefereed.",
+   "lab": "Granville",
+   "lab_id": "granville-andrew",
+   "authors": [],
+   "ai_role": {
+    "primary": "human_ai_collaboration",
+    "secondary": [],
+    "source_id": "granville-abcd-paper",
+    "note": "The paper's provenance statement: the questions asked and answered were developed by the author; the mathematical proofs primarily used Claude, with some help from ChatGPT; Lean verification was provided by AxiomMath. Human-led work whose proofs were primarily produced with AI help - not an AI discovery claim, and not a formalization of a pre-existing human proof."
+   },
+   "proof_assistant": "Lean",
+   "result_class": "research",
+   "release_id": null,
+   "targets_landmark_id": null,
+   "fields": [
+    "number-theory"
+   ],
+   "secondary_fields": [],
+   "position": {
+    "x": 172,
+    "y": 282,
+    "placed_by": "hand",
+    "note": "Number theory, beside the BSD node; the claim builds on family 383's Vojta material."
+   },
+   "artifact": {
+    "repository": "https://github.com/AxiomMath/AbcDConjecture",
+    "public": true,
+    "access_note": "Public Lean formalization by AxiomProver (Axiom Math). Its README's account of what it proves is the formalizer's own report; no independent rebuild has been found."
+   },
+   "challenges": [
+    {
+     "id": "axiom-formalization",
+     "name": "AxiomProver formalization",
+     "named_result": "Every numbered result of the paper, plus Theorem V and Inputs A-E (AxiomMath's own report)"
+    }
+   ],
+   "resources": [
+    {
+     "kind": "manuscript",
+     "label": "Paper, Hexagon 2612.06917v1 (PDF)",
+     "url": "https://hexagonmath.org/pdf/2612.06917v1"
+    },
+    {
+     "kind": "repository",
+     "label": "AxiomProver formalization (AxiomMath/AbcDConjecture)",
+     "url": "https://github.com/AxiomMath/AbcDConjecture"
+    }
+   ],
+   "settlement_requirements": [
+    {
+     "id": "granville-formal",
+     "track": "formal_check",
+     "requirement": "An independent rebuild or kernel-level check of AxiomProver's formalization by someone other than AxiomMath. The only formal evidence on record is AxiomProver's own formalization and AxiomMath's own report that the main results depend only on propext, Classical.choice and Quot.sound.",
+     "basis": "Track definition; a formalizer's own report is not an independent check.",
+     "source_id": "axiom-abcd-repository",
+     "recorded_at": "2026-12-26",
+     "satisfied_by_event_id": null
+    },
+    {
+     "id": "granville-statement",
+     "track": "statement_match",
+     "requirement": "Independent statement-fidelity review of AxiomProver's formalized statements against the paper's theorems. The paper's own §10 assesses OpenAI's Vojta statement, not Granville's statements.",
+     "basis": "Track definition.",
+     "source_id": "granville-abcd-paper",
+     "recorded_at": "2026-12-26",
+     "satisfied_by_event_id": null
+    },
+    {
+     "id": "granville-peer-review",
+     "track": "peer_review",
+     "requirement": "A journal or equivalent expert peer-review record. None found in the sources checked through 2026-12-26; the paper is an unrefereed Hexagon preprint.",
+     "basis": "Track definition; absence in sources checked, not proof none exists.",
+     "source_id": "granville-abcd-paper",
+     "recorded_at": "2026-12-26",
+     "satisfied_by_event_id": null
+    }
+   ],
+   "statement_view": {
+    "ordinary_statement": "Fix an integer $n \\ge 2$ and $\\varepsilon \\in (0,1)$. There exists a nonzero homogeneous polynomial $P \\in \\mathbb{Z}[x_1,\\ldots,x_n]$ such that if $a_0 + a_1 + \\cdots + a_n = 0$ in nonzero integers with $\\gcd(a_0,\\ldots,a_n) = 1$ and $P(a_1,\\ldots,a_n) \\ne 0$, then each $|a_i|$ is at most a constant depending on $n$ and $\\varepsilon$ times $\\big(\\prod_{p \\mid a_0 \\cdots a_n} p\\big)^{1+\\varepsilon}$.",
+    "ordinary_kind": "The paper's central theorem (its Theorem 3), following the abstract of Hexagon 2612.06917v1; no formal text is shown because the tracker has not audited AxiomProver's formalized statements."
+   },
+   "entered": {
+    "approved_by": "aaron",
+    "approved_at": "2026-12-26",
+    "inclusion_note": "Entered on Aaron's direct instruction (2026-12-26) as a monitored claim. The five-part gate's recordable-content test is not yet met - the only formal evidence is the formalizer's own report, with no independent check - so every track starts unverified and the entry records what would settle each one."
+   },
+   "node_glyph": "$abc\\ldots d$",
+   "search_aliases": [
+    "Granville",
+    "abcd",
+    "Wooley"
+   ]
+  },
+  {
+   "id": "openai-full-bsd-2026",
+   "title": "The Birch and Swinnerton-Dyer conjecture in full",
+   "claim_summary": "OpenAI's December 25 manuscripts claim the complete Birch and Swinnerton-Dyer formula - rank and leading coefficient together - for every abelian variety over a number field, with strong BSD for elliptic curves over $\\mathbb{Q}$: the leading coefficient the December 19 rank claim left undetermined. Andrew Sutherland's independent check is now complete: all $88$ checks passed, none rejected - $2$ challenges on the published commit, and $9$ on that commit with two proof-only author patches applied (no challenge file changed; on the published commit Lean's own kernel could not finish checking those nine exports, a memory limit, not a rejection). The repository has contained the two patches since 31 December 2026 (commit $a2bbc6fd79ca$), so the completed check now stands on the repository's own content. Whether the formal statements say what the papers claim is still unassessed by a human expert, and there is no peer review.",
+   "lab": "OpenAI",
+   "lab_id": "openai",
+   "authors": [],
+   "ai_role": {
+    "primary": "ai_discovered_proof",
+    "secondary": [],
+    "source_id": "openai-math-repository",
+    "note": "Repository-level classification for the December 25 release (family 387): eight manuscripts with Lean formalizations; scope document lean/docs/387.md at commit 0364b3e, read directly 2026-12-27."
+   },
+   "proof_assistant": "Lean",
+   "result_class": "research",
+   "release_id": "openai-2026-12-25-manuscripts",
+   "targets_landmark_id": null,
+   "fields": [
+    "number-theory"
+   ],
+   "secondary_fields": [
+    "algebraic-geometry"
+   ],
+   "position": {
+    "x": 336,
+    "y": 300,
+    "placed_by": "hand",
+    "note": "Number theory, beside the BSD rank node; the full formula extends the December 19 rank claim."
+   },
+   "artifact": {
+    "repository": "https://github.com/openai/math",
+    "public": true,
+    "access_note": "Family 387 at commit 0364b3e06d1c3b91010358658966a9ae79491f15 (merge of PR #11, 2026-12-27). Scope document lean/docs/387.md; eleven Comparator challenges under lean/ComparatorChallenges/."
+   },
+   "challenges": [
+    {
+     "id": "number-field-bsd",
+     "name": "NumberFieldBSD",
+     "named_result": "The Birch and Swinnerton-Dyer conjecture for every abelian variety over a number field: the rank is the order of vanishing of the Hasse-Weil $L$-function at $1$, the Tate-Shafarevich group is finite, and the leading coefficient is given by the BSD formula"
+    },
+    {
+     "id": "abelian-variety-l-function-nonvanishing",
+     "name": "AbelianVarietyLFunctionNonvanishing",
+     "named_result": "The Hasse-Weil $L$-function of an abelian variety over a number field exists and is nonzero for $\\mathrm{Re}(s) > 1$"
+    },
+    {
+     "id": "strong-bsd",
+     "name": "StrongBSD",
+     "named_result": "The BSD formula for elliptic curves over $\\mathbb{Q}$, for any global minimal Weierstrass equation"
+    },
+    {
+     "id": "fc-strong-bsd",
+     "name": "FCStrongBSD",
+     "named_result": "The BSD formula for elliptic curves over $\\mathbb{Q}$, in the formulation of Formal Conjectures (finite generation of the rational points taken as a hypothesis)"
+    },
+    {
+     "id": "elliptic-curve-riemann-hypothesis",
+     "name": "EllipticCurveRiemannHypothesis",
+     "named_result": "The Riemann hypothesis for elliptic curves over $\\mathbb{Q}$: every zero of the completed $L$-function has real part $1$"
+    },
+    {
+     "id": "conjugate-eigenform-ranks",
+     "name": "ConjugateEigenformRanks",
+     "named_result": "All Galois conjugates of a normalized weight-two cuspidal eigenform have the same analytic rank"
+    },
+    {
+     "id": "equivariant-bsd-rank",
+     "name": "EquivariantBSDRank",
+     "named_result": "The order of vanishing at $s = 1$ of the $L$-function twisted by an Artin representation is the multiplicity of the representation in the complexified Mordell-Weil group - the order only, not the twisted leading coefficient"
+    },
+    {
+     "id": "sato-tate",
+     "name": "SatoTate",
+     "named_result": "Sato-Tate equidistribution for abelian varieties over number fields"
+    },
+    {
+     "id": "monodromy-independence",
+     "name": "MonodromyIndependence",
+     "named_result": "Independence of $\\ell$ for connected monodromy groups, and compatibility of abelian parts"
+    },
+    {
+     "id": "prescribed-sha",
+     "name": "PrescribedSha",
+     "named_result": "Every finite abelian $p$-group is the $p$-primary part of the Tate-Shafarevich group of an abelian variety over $\\mathbb{Q}$"
+    },
+    {
+     "id": "kato-main-conjecture",
+     "name": "KatoMainConjecture",
+     "named_result": "The cyclotomic length formula for zeta classes characterized by their periods, at height-one primes not containing $2$; identifying those classes with Kato's original classes uses comparison results outside Lean"
+    }
+   ],
+   "resources": [
+    {
+     "kind": "repository",
+     "label": "openai/math at the family 387 commit",
+     "url": "https://github.com/openai/math/tree/0364b3e06d1c3b91010358658966a9ae79491f15"
+    },
+    {
+     "kind": "checker_page",
+     "label": "Sutherland's verification page for the full-BSD proofs",
+     "url": "https://math.mit.edu/~drew/full-bsd/"
+    },
+    {
+     "kind": "checker_page",
+     "label": "Rubinstein's verification page for the strong-BSD proofs",
+     "url": "https://mrubinst.github.io/openai-bsd-lean-check/"
+    }
+   ],
+   "settlement_requirements": [
+    {
+     "id": "full-bsd-formal",
+     "track": "formal_check",
+     "requirement": "Completion of an independent check of all eleven challenges.",
+     "basis": "Track definition; satisfied by Sutherland's completed run of 2026-12-29, on the patched scope recorded in that event. The two author patches entered openai/math on 2026-12-31 (commit a2bbc6fd79ca), per Sutherland's page update of 2027-01-01.",
+     "source_id": "sutherland-full-bsd-page",
+     "recorded_at": "2026-12-27",
+     "satisfied_by_event_id": "openai-full-bsd-2026-2026-12-29-sutherland-complete"
+    },
+    {
+     "id": "full-bsd-statement",
+     "track": "statement_match",
+     "requirement": "Independent statement-fidelity assessment of the eleven challenge statements against the eight papers. Sutherland's page states the checks cover OpenAI's challenge files only and do not answer whether they say what the scope document and papers claim; no such assessment found.",
+     "basis": "Track definition; the checker's own disclaimer.",
+     "source_id": "openai-387-scope",
+     "recorded_at": "2026-12-27",
+     "satisfied_by_event_id": null
+    },
+    {
+     "id": "full-bsd-peer-review",
+     "track": "peer_review",
+     "requirement": "A journal or equivalent expert peer-review record. None found in the sources checked through 2026-12-27; the manuscripts are unrefereed repository preprints.",
+     "basis": "Track definition; absence in sources checked, not proof none exists.",
+     "source_id": "openai-math-repository",
+     "recorded_at": "2026-12-27",
+     "satisfied_by_event_id": null
+    }
+   ],
+   "statement_view": {
+    "ordinary_statement": "For every abelian variety $A$ over a number field $K$, the Hasse-Weil $L$-function is nonzero for $\\mathrm{Re}(s) > 1$ and extends holomorphically to a neighbourhood of $1$. Its order of vanishing at $1$ is the rank of $A(K)$, and its leading Taylor coefficient is the positive value given by the Birch and Swinnerton-Dyer formula: the product of the period, the regulator, the order of the finite Tate-Shafarevich group and the Tamagawa numbers, divided by the product of the rational torsion orders of $A$ and its dual.",
+    "ordinary_kind": "The main theorem as stated in the release's scope document (lean/docs/387.md at commit 0364b3e)",
+    "formal_text": "/-- Strong BSD for an abelian variety over a number field. All choices of\narithmetic data give the same positive leading coefficient. -/\ntheorem birchSwinnertonDyer (A : Points K) (hA : A.IsAV) :\n    Module.Finite ℤ A.rational ∧ (∀ C, Finite (Sha A C)) ∧\n    Nonempty (Arithmetic A) ∧ (∃ L, IsHasseWeilLFunction A L) ∧\n    ∃ c : ℝ, 0 < c ∧ (∀ X : Arithmetic A, X.B = c) ∧\n      ∀ L, IsHasseWeilLFunction A L →\n        analyticOrderAt L 1 = A.rank ∧ iteratedDeriv A.rank L 1 / A.rank.factorial = (c : ℂ) := by\n  sorry",
+    "declaration": "OAI.AlgebraicGeometry.AbelianVariety.birchSwinnertonDyer",
+    "file": "lean/ComparatorChallenges/NumberFieldBSD.lean",
+    "repository": "https://github.com/openai/math",
+    "commit": "0364b3e06d1c3b91010358658966a9ae79491f15",
+    "url": "https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/NumberFieldBSD.lean",
+    "proof_assistant": "Lean",
+    "captured_at": "2026-12-27",
+    "note": "The challenge file's own statement, shown verbatim; the challenge ends in sorry, as a Comparator challenge does - solutions are checked against it. No independent assessment of whether it says what the papers claim exists: Sutherland's page states his checks do not answer that question."
+   },
+   "entered": {
+    "approved_by": "muse",
+    "approved_at": "2026-12-27",
+    "inclusion_note": "Qualifies under the five-part gate (Aaron's delegated entry rule, 2026-12-21): a primary artifact is released (eight papers and eleven Comparator statements at a pinned commit); it is independently checkable and is in fact being checked; the problem is of the first standing - the full BSD formula, including the leading coefficient the December 19 claim left open; the formal lane has recordable, sourced content on day one (Sutherland's in-progress run); and the scope is exactly statable, including its limits. The nightly run's entry lane was blocked by a stale checkout; the entry was completed the same night from the tracker's fresh working copy."
+   },
+   "node_glyph": "$L^{*}(A,1)$",
+   "search_aliases": [
+    "full BSD",
+    "strong BSD",
+    "abelian variety",
+    "387"
+   ]
+  },
+  {
+   "id": "constantterm-gln-langlands-2026",
+   "title": "Langlands reciprocity for $\\mathrm{GL}_n$ over number fields",
+   "claim_summary": "An anonymous GitHub account, constantterm, posted a Lean library of $129{,}496$ files and $18{,}164{,}373$ lines claiming Langlands reciprocity for $\\mathrm{GL}_n$ over number fields, the Ramanujan and Selberg conjectures, the grand Riemann hypothesis, automorphy for motives and Fontaine-Mazur for abelian varieties, all stated in a single challenge file with no accompanying paper. Andrew Sutherland's independent check stands at $6$ of $8$ checks passed and none rejected; the two con-ron checks gave no verdict because the export is too large for that checker. On statement fidelity there is now partial support: Sutherland's team wrote $52$ shorter statements over Mathlib alone, derived each in Lean from gln's results, and independent reviews checked that they say what they purport to say - but gln's own $37{,}779$ lines of author-written definitions remain unaudited, and there is no peer review.",
+   "lab": "Anonymous",
+   "lab_id": "constantterm-anonymous",
+   "authors": [],
+   "ai_role": {
+    "primary": "unclassified",
+    "secondary": [],
+    "source_id": null,
+    "note": "The repository names no author and no model: the README is signed 'anonymous' and states no provenance. Secondary reporting (Scientific American, 2026-12-29) says the author used artificial intelligence, and a single comment in the sources names Alpoge, an anonymous collaborator and Claude in connection with an underlying construction; neither establishes who produced this library, so the role is recorded as unclassified rather than guessed."
+   },
+   "proof_assistant": "Lean",
+   "result_class": "research",
+   "release_id": null,
+   "targets_landmark_id": null,
+   "fields": [
+    "number-theory"
+   ],
+   "secondary_fields": [
+    "algebraic-geometry"
+   ],
+   "position": {
+    "x": 255,
+    "y": 195,
+    "placed_by": "hand",
+    "note": "Number theory, between the Extended Riemann and $abc$ nodes; the claim's grand Riemann hypothesis component neighbours the Extended Riemann claim."
+   },
+   "artifact": {
+    "repository": "https://github.com/constantterm/gln",
+    "public": true,
+    "access_note": "Repository created 2026-12-29T06:10:22Z. The checked sources commit is 2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474 (129,496 Lean files, 18,164,373 lines; Lean v4.34.1, Mathlib at its tag v4.34.1); a README-only commit followed. Challenge.lean (37,779 lines) states the results with sorry in place of proofs, and comparator.json names 3,858 theorems the library must prove with exactly the same statements using only the three standard axioms. There is no paper or proof outline."
+   },
+   "challenges": [
+    {
+     "id": "langlands-reciprocity-gln",
+     "name": "Reciprocity for GLn (Results.galois_to_automorphic, Results.automorphic_to_galois, Results.functoriality_all_representations)",
+     "named_result": "Langlands reciprocity for $\\mathrm{GL}_n$ over number fields, in both directions: suitable Galois representations correspond to cuspidal automorphic representations, with functoriality for all representations"
+    },
+    {
+     "id": "grand-riemann-hypothesis",
+     "name": "Grand Riemann hypothesis (Results.grandRiemann)",
+     "named_result": "The grand Riemann hypothesis: the nontrivial zeros of the standard automorphic $L$-functions, and of products of pairs of them, lie on the critical line, with the Sato-Tate consequences recorded in the same conjunction"
+    },
+    {
+     "id": "ramanujan-selberg",
+     "name": "Ramanujan and Selberg (Results.ramanujan_selberg, Results.ramanujan)",
+     "named_result": "The Ramanujan conjecture and the Selberg eigenvalue conjecture for $\\mathrm{GL}_n$ over number fields"
+    },
+    {
+     "id": "riemann-and-automorphy-for-motives",
+     "name": "Riemann hypothesis and automorphy for motives (Results.riemannForMotives, Results.automorphyOfMotives)",
+     "named_result": "The Riemann hypothesis for motives and automorphy of motives, as conjunctions of the reciprocity, purity and Hasse-Weil components stated in the challenge file"
+    },
+    {
+     "id": "fontaine-mazur-and-maass-quarter",
+     "name": "Fontaine-Mazur and the eigenvalue one quarter (Results.eigenvalueOneQuarter, Results.weights_zero_one_iff_abelian_varieties)",
+     "named_result": "Fontaine-Mazur for abelian varieties and the algebraicity of Maass forms with eigenvalue $1/4$, via the challenge file's eigenvalue-one-quarter and weights-zero-one components"
+    },
+    {
+     "id": "remaining-results-theorems",
+     "name": "Remaining Results theorems",
+     "named_result": "The challenge file's remaining headline theorems, among them the section conjecture, the $p$-curvature theorem, the weight-monodromy theorem and two theorems the author names as definitions (points-are-zeros and shtukas); $29$ headline theorems and $3{,}829$ auxiliary theorems in all"
+    }
+   ],
+   "resources": [
+    {
+     "kind": "repository",
+     "label": "constantterm/gln at the checked sources commit",
+     "url": "https://github.com/constantterm/gln/tree/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474"
+    },
+    {
+     "kind": "checker_page",
+     "label": "Sutherland's verification page for the gln proofs",
+     "url": "https://math.mit.edu/~drew/gln/"
+    }
+   ],
+   "settlement_requirements": [
+    {
+     "id": "gln-formal",
+     "track": "formal_check",
+     "requirement": "Completion of the two outstanding checks: con-ron and con-ron --compare gave no verdict because the $99.7$ GB export exceeds con-ron's capacity; Sutherland's page states that checking the whole export with con-ron needs it split into smaller exports, which has not been done. As of 2026-12-30 the other six checks have passed and nothing has been rejected.",
+     "basis": "Track definition; a run with outstanding no-verdict checks is Partial, not Passed.",
+     "source_id": "sutherland-gln-page",
+     "recorded_at": "2026-12-30",
+     "satisfied_by_event_id": null
+    },
+    {
+     "id": "gln-statement",
+     "track": "statement_match",
+     "requirement": "An expert audit of the $37{,}779$ lines of definitions in Challenge.lean against the classical conjectures they are named for. Sutherland's page states the checks cover the author's challenge file only and do not answer whether its statements say what their names suggest; the challenge defines everything its statements use on top of Mathlib, so the fidelity question lives in those definitions. No such audit found. Partially met for the bridge formulations on 2027-01-01 (52 Mathlib-only statements, derived in Lean and independently reviewed; one added statement unreviewed) - the audit itself remains outstanding, so this requirement is not satisfied.",
+     "basis": "Track definition; the checker's own disclaimer.",
+     "source_id": "sutherland-gln-page",
+     "recorded_at": "2026-12-30",
+     "satisfied_by_event_id": null
+    },
+    {
+     "id": "gln-peer-review",
+     "track": "peer_review",
+     "requirement": "A journal or equivalent expert peer-review record. None found in the sources checked through 2026-12-30; there is no paper, only the repository and its three-line README.",
+     "basis": "Track definition; absence in sources checked, not proof none exists.",
+     "source_id": "constantterm-gln-repository",
+     "recorded_at": "2026-12-30",
+     "satisfied_by_event_id": null
+    }
+   ],
+   "statement_view": {
+    "ordinary_statement": "For every number field and every $n$, the irreducible $n$-dimensional geometric Galois representations of the number field correspond to the cuspidal algebraic automorphic representations of $\\mathrm{GL}_n$ over that field, with matching local data almost everywhere - together with the consequences the challenge file bundles with reciprocity, among them the Ramanujan and Selberg conjectures and the grand Riemann hypothesis.",
+    "ordinary_kind": "Paraphrase of the repository README's claim list and of the headline theorems on Sutherland's verification page; no formal text is shown because the tracker has not audited the challenge file's $37{,}779$ lines of author-written definitions, on which every statement depends."
+   },
+   "entered": {
+    "approved_by": "muse",
+    "approved_at": "2026-12-30",
+    "inclusion_note": "Qualifies under the five-part gate (Aaron's delegated entry rule, 2026-12-21): a primary artifact is released (the public repository, with Challenge.lean stating 3,858 theorems at a pinned commit); it is independently checkable in principle and is in fact being checked (Sutherland's isolated-machine audit, with the export downloadable for rechecking); the problem is of the first standing (Langlands reciprocity for GLn, the centre of the Langlands program); the formal lane has recordable, sourced content on day two (6 of 8 checks passed, none rejected); and the scope is exactly statable, including what it does not cover - it does not cover the Langlands program for reductive groups beyond GLn, and passing the checks would not by itself establish that the challenge file's definitions capture the classical conjectures."
+   },
+   "node_glyph": "$\\mathrm{GL}_n$",
+   "search_aliases": [
+    "Langlands",
+    "GLn",
+    "constantterm",
+    "gln",
+    "grand Riemann"
+   ]
+  }
+ ]
 }
